@@ -1,0 +1,35 @@
+{
+  "identity": {
+    "engineVersion": "0.1.1",
+    "buildId": "6e31cb9dbc6b2911f161e3cbcd225a650b64d69ae7c551efd54b7c81b3636f7f",
+    "runtime": "v22.20.0",
+    "platform": "win32-x64"
+  },
+  "summaries": [
+    {
+      "samples": 999850,
+      "summaryMs": 30.949099999999817,
+      "sortMs": 26.58690000000024
+    },
+    {
+      "samples": 999850,
+      "summaryMs": 41.146799999999985,
+      "sortMs": 37.63999999999987
+    },
+    {
+      "samples": 999850,
+      "summaryMs": 31.135999999999967,
+      "sortMs": 27.38279999999986
+    },
+    {
+      "samples": 999850,
+      "summaryMs": 32.13720000000012,
+      "sortMs": 29.009100000000217
+    },
+    {
+      "samples": 999850,
+      "summaryMs": 36.31880000000001,
+      "sortMs": 28.18100000000004
+    }
+  ]
+}

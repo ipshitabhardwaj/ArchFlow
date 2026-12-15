@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "semantics": {
+      "type": "string",
+      "const": "serial-v1"
+    },
+    "architecture": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "nodes": {
+          "minItems": 2,
+          "maxItems": 256,
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "client"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "app"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "queueCapacity": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "service": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "fixed"
+                          },
+                          "ms": {
+                            "type": "number",
+                            "minimum": 0.001,
+                            "maximum": 3600000
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "ms"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "exponential"
+                          },
+                          "meanMs": {
+                            "type": "number",
+                            "minimum": 0.001,
+                            "maximum": 3600000
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "meanMs"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "workers": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4096
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "queueCapacity",
+                  "service",
+                  "workers"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "sql"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "queueCapacity": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "service": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "fixed"
+                          },
+                          "ms": {
+                            "type": "number",
+                            "minimum": 0.001,
+                            "maximum": 3600000
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "ms"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "exponential"
+                          },
+                          "meanMs": {
+                            "type": "number",
+                            "minimum": 0.001,
+                            "maximum": 3600000
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "meanMs"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "connections": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4096
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "queueCapacity",
+                  "service",
+                  "connections"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "edges": {
+          "maxItems": 255,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "request"
+              },
+              "from": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "delayMs": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600000
+              }
+            },
+            "required": [
+              "kind",
+              "from",
+              "to",
+              "delayMs"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "version",
+        "nodes",
+        "edges"
+      ],
+      "additionalProperties": false
+    },
+    "workload": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "arrivals": {
+          "type": "string",
+          "enum": [
+            "constant",
+            "poisson"
+          ]
+        },
+        "ratePerSecond": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 100000
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "warmupMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86399999
+        }
+      },
+      "required": [
+        "version",
+        "source",
+        "arrivals",
+        "ratePerSecond",
+        "durationMs",
+        "warmupMs"
+      ],
+      "additionalProperties": false
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "maxEvents": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50000000
+        },
+        "maxInFlight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "maxPending": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100001
+        },
+        "maxSamples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "maxEvents",
+        "maxInFlight"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "semantics",
+    "architecture",
+    "workload",
+    "seed",
+    "limits"
+  ],
+  "additionalProperties": false
+}

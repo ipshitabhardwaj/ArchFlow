@@ -1,0 +1,9 @@
+# Scope and limitations
+
+- A single traffic source and a serial acyclic chain only. No fork/join, retries, timeouts, failure injection, replication, caches, priorities, load balancing, asynchronous jobs, adaptive scaling or request cancellation. Queue rejection is the only unsuccessful root outcome.
+- Slots describe capacity and timing. SQL locks, query plans, transactions, cache state, CPU contention and resource coupling are absent. Network links have no packet loss, bandwidth limit or response leg. This is a numerical model with explicit assumptions. No live endpoints are contacted.
+- Only constant and Poisson input, fixed and exponential service. Zero rate and instantaneous service are rejected. Uniform, log-normal and empirical service are outside the v1 schema.
+- Mulberry32 has finite precision and state. Its open uniform grid bounds exponential tails. Fixed timing still uses floating point. Positive increments lost to rounding stop the run. No exact cross-platform transcendental math promise.
+- Exact sample retention bounds very long runs. A full sample buffer prevents further observed successes. Use smaller experiments within the documented quota. First-N traces favor startup. Open work is right-censored, which can bias latency downward, particularly in overload.
+- The synchronous engine cannot handle concurrent messages mid-batch. Limits bound logical storage, not process RSS or CPU deadlines. Consumers must bound file size before reading and implement their own isolation and scheduling.
+- These tests exercise selected steady states, deterministic fixtures and finite random cases. They cannot certify arbitrary workloads, real service behavior or production capacity. Phase 1.5 tested a self-contained Worker in Chrome and Edge. See [browser evidence](../audits/browser-compatibility.md) for reproduced numerical differences. Other browser engines, backend and distributed execution remain unverified.

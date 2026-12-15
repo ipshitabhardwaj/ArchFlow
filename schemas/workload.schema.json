@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+    },
+    "arrivals": {
+      "type": "string",
+      "enum": [
+        "constant",
+        "poisson"
+      ]
+    },
+    "ratePerSecond": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 100000
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 86400000
+    },
+    "warmupMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86399999
+    }
+  },
+  "required": [
+    "version",
+    "source",
+    "arrivals",
+    "ratePerSecond",
+    "durationMs",
+    "warmupMs"
+  ],
+  "additionalProperties": false
+}

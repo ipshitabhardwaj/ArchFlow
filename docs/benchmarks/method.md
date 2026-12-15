@@ -1,0 +1,7 @@
+# Headless benchmark protocol
+
+Build first, then run `node benchmarks/run.mjs` at repository root. The script replaces results.json. Use the same Node and lockfile for comparisons. Execute without concurrent tests. Record CPU model, logical CPU count, OS, total and free physical RAM at launch, JS build digest and each manifest. These are local measurements subject to host load, memory pressure, JIT and GC.
+
+Run one unrecorded warm-up per workload then five consecutive measured repetitions in one Node process. Time from construction (including validation) through 10000-pop batches, exact quantile sorting and reading 16 traces. Include inspection and RSS sampling overhead. Exclude file IO, fingerprints and assertions. Use median duration and matching events/s, plus min–max duration. Compare canonical SHA-256 across repeats. Sample process RSS before construction, after batches and after result collection. Report largest sample across measured repetitions. It includes Node and previously allocated memory and may miss peaks. No isolated heap or peak memory claim.
+
+The example checks a two-stage workload. Standard extends that workload past 100k events. Concurrent uses 4096 servers with 75 ms service. Saturated has four 10 ms slots and 32 waiting positions. Million uses a short deterministic service time. Wall events/s measures scheduler execution, distinct from simulated successful root exits per virtual second.

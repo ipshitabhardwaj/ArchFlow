@@ -1,0 +1,161 @@
+[
+  {
+    "m": [
+      "scheduler",
+      "a.sequence < b.sequence",
+      "a.sequence > b.sequence"
+    ],
+    "baseline": {
+      "status": 1,
+      "failed": [
+        "simultaneous releases across nodes keep insertion sequence, zero-delay routing and ordinal",
+        "manual D/D/1 finite queue, competing transitions, right censoring"
+      ],
+      "passed": 2
+    },
+    "extra": null
+  },
+  {
+    "m": [
+      "index",
+      "s.depth >= s.node.queueCapacity",
+      "s.depth > s.node.queueCapacity"
+    ],
+    "baseline": {
+      "status": 1,
+      "failed": [
+        "canonical hash excludes traces, repeated runs and resets match, independent of service streams",
+        "manual D/D/1 finite queue, competing transitions, right censoring"
+      ],
+      "passed": 16
+    },
+    "extra": null
+  },
+  {
+    "m": [
+      "index",
+      "this.count(\"dropped\", measured)",
+      "void 0"
+    ],
+    "baseline": {
+      "status": 1,
+      "failed": [
+        "canonical hash excludes traces, repeated runs and resets match, independent of service streams",
+        "manual D/D/1 finite queue, competing transitions, right censoring"
+      ],
+      "passed": 16
+    },
+    "extra": null
+  },
+  {
+    "m": [
+      "metrics",
+      "ratio(this.sum, this.size)",
+      "ratio(this.sum, this.size+1)"
+    ],
+    "baseline": {
+      "status": 1,
+      "failed": [
+        "manual D/D/1 finite queue, competing transitions, right censoring"
+      ],
+      "passed": 18
+    },
+    "extra": null
+  },
+  {
+    "m": [
+      "metrics",
+      "Math.ceil",
+      "Math.floor"
+    ],
+    "baseline": {
+      "status": 1,
+      "failed": [
+        "manual D/D/1 finite queue, competing transitions, right censoring"
+      ],
+      "passed": 18
+    },
+    "extra": null
+  },
+  {
+    "m": [
+      "index",
+      "s.active--",
+      "s.active+=0"
+    ],
+    "baseline": {
+      "status": 1,
+      "failed": [
+        "simultaneous releases across nodes keep insertion sequence, zero-delay routing and ordinal",
+        "atomic maxSamples limit",
+        "manual D/D/1 finite queue, competing transitions, right censoring"
+      ],
+      "passed": 2
+    },
+    "extra": null
+  },
+  {
+    "m": [
+      "index",
+      "t >= this.m.workload.warmupMs",
+      "t > this.m.workload.warmupMs"
+    ],
+    "baseline": {
+      "status": 1,
+      "failed": [
+        "manual D/D/1 finite queue, competing transitions, right censoring"
+      ],
+      "passed": 18
+    },
+    "extra": null
+  },
+  {
+    "m": [
+      "random",
+      "m.seed,",
+      "0,"
+    ],
+    "baseline": {
+      "status": 1,
+      "failed": [
+        "canonical hash excludes traces, repeated runs and resets match, independent of service streams"
+      ],
+      "passed": 25
+    },
+    "extra": null
+  },
+  {
+    "m": [
+      "index",
+      "this.processed >= this.m.limits.maxEvents",
+      "false"
+    ],
+    "baseline": {
+      "status": 1,
+      "failed": [
+        "stopping before warm-up leaves no fabricated measurements"
+      ],
+      "passed": 4
+    },
+    "extra": null
+  },
+  {
+    "m": [
+      "metrics",
+      "ratio(v.queued, v.admissions)",
+      "ratio(v.queued, v.arrivals)"
+    ],
+    "baseline": {
+      "status": 0,
+      "failed": [],
+      "passed": 32
+    },
+    "extra": {
+      "status": 1,
+      "failed": [
+        "1200 serial scenarios match independent list calendar, visits and offline metrics"
+      ],
+      "passed": 0
+    }
+  }
+]

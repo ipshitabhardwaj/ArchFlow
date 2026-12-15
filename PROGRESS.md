@@ -1,0 +1,49 @@
+# Progress
+
+## Phase 1.5 • Reliability audit • 2026-12-15
+
+[Full audit and reproduction commands](docs/audits/phase-1-reliability.md). No commit existed. Before edits, archived all 60 original nonignored files in docs/audits/baseline.tar. The initial frozen gate passed 78 tests and 48 analytical comparisons. Engine 0.1.1 fixes three reproduced defects involving reset configuration, nonfinite diagnostic rates and serialization hooks. Added a bounded trace start offset. See packages/simulation-engine/src, tests, scripts, benchmarks, docs/audits and updated simulation references. No Phase 2 work.
+
+- Corepack frozen install and pnpm check exited 0. Both builds, strict types, schema checks, 97 tests, demos, 48 analytical comparisons and formatting passed. V8 measured 98.01% lines and 96.09% branches. pnpm ignored esbuild's install script. The installed platform binary bundled the Worker successfully.
+- Independent calendar matched 1200 chains. All 44 tandem comparisons passed in 40 runs. Original engine tests detected nine targeted mutants and differential testing caught the remaining denominator fault. All 66 historical result comparisons matched when normalizing just the version tag.
+- Playwright verified classic Workers in Chrome and Edge. The initial module Blob attempt failed. Five small numerical differences from Node were reproduced by substituting browser log1p outputs. No exact cross-runtime guarantee.
+- Benchmark, stress and sorting evidence is in docs/audits/data. The million-event median increased from 887.39 to 1057.44 ms. Peak sampled RSS is distinct from peak live memory. Exact sample sorting remains expensive when repeatedly requesting full results.
+
+No known unresolved high or critical correctness defect. Remaining risks include synchronized tie sensitivity, limited trace representativeness, historical performance slowdown, untested non-Chromium browsers and deployed Worker loading. Stop for review before an editor milestone.
+
+## Phase 1 • Local kernel review • 2026-12-15
+
+Start with [the milestone report](docs/phase-1-report.md) for the full acceptance matrix and [comparison table](docs/simulation/comparison.md). Baseline inspection covered all prior contracts, generated schemas, tests, examples and decisions. The existing frozen install and check passed 41 tests. Added optional pending and sample ceilings, observation typing and explicit diagnostic stops in packages/contracts, regenerated the manifest schema and documented decisions in docs/adr/003-kernel.md.
+
+The new packages/simulation-engine/src modules implement the clock and stable heap, lifecycle and controls, finite app and SQL stations, incremental sources, random streams, time integrals, latency ranks, traces and canonical replay. scripts, examples/overload.json, benchmarks, tests, root package configuration, lockfile and CI now exercise the headless package. README, IMPLEMENTATION_PLAN and docs cover methodology, semantics, evidence and limitations.
+
+- Ran local tsc, schema generation, Vitest and Prettier throughout. The hand timeline distinguishes the last event from the later horizon. fast-check found a fractional-time utilization overshoot, corrected with complementary slot integrals. V8 coverage on engine source measured 98.43% lines and 95.57% branches. Seven suites passed 78 tests, no failures or skips.
+- Ran node scripts/demo.mjs with the default and overload arguments. Both passed conservation and replay. SQL rejected 9701 measured visits in overload.
+- Ran node scripts/analytical.mjs. The initial extra four-worker cell stopped at maxEvents. Retained its reproduction, documented the rate scaling before rerunning and preserved every tolerance. All 48 comparisons across 60 completed replications passed without drops.
+- Ran node benchmarks/run.mjs for five workloads with five measured repetitions each. The largest processed 1199980 events in a median 887.39 ms. Maximum sampled process RSS for that workload was 149.86 MiB. See docs/benchmarks/results.json for machine and trial details.
+- Final gate passed with exit 0 for corepack pnpm install --frozen-lockfile and corepack pnpm check. Both package builds, strict type checking, three schema comparisons, 78 tests, two compiled demos, 48 analytical checks and formatting passed.
+
+Remaining constraints include serial chains only, bounded exact sample retention and cooperative cancellation. No remote CI, fresh-machine or browser verification. Stop for milestone review before Phase 2.
+
+## Phase 0 • Verified locally • 2026-12-15
+
+Initial inspection with Get-ChildItem -Force, git status and tool version checks found an empty directory without Git metadata. Windows 10.0.26300, Node 22.20.0, npm 10.9.3, Git 2.51.0.windows.2, Python 3.10.0 and Docker CLI 29.6.2 were present. No global TypeScript was needed. Sandbox restrictions initially blocked Git initialization and Corepack network access. Approved retries succeeded.
+
+### Delivered
+
+- Local main branch initialized with git init -b main. Root workspace configuration, lockfile, TypeScript settings, ignore rules and .github/workflows/check.yml establish the build.
+- packages/contracts contains strict wire schemas, graph and workload admission checks, frozen manifest parser and event types. scripts/schemas.mjs generates the three committed-format JSON definitions in schemas/.
+- examples/manifest.json and tests/contracts.test.ts cover import, round-trip, immutability, malformed graphs, quotas, field bounds and independent JSON Schema validation.
+- AGENTS.md, IMPLEMENTATION_PLAN.md, README.md and docs/{architecture,adr,simulation} define contributor expectations, review gates, trust boundary, trade-offs, clock, randomness, termination and metrics.
+
+### Verification
+
+1. `pnpm install --fetch-retries=0` resolved the new workspace and generated pnpm-lock.yaml. Local tsc build and `node scripts/schemas.mjs` emitted declarations and three schemas.
+2. Local Prettier formatting, tsc --noEmit and Vitest run passed with 41 tests. The README Node example loaded the compiled public export and returned the configured shop workload.
+3. `corepack pnpm install --frozen-lockfile` confirmed the lockfile was current. `corepack pnpm check` exited 0 including strict type check, build, three schema drift checks, 41/41 tests in one suite and formatting.
+
+### Boundaries and remaining work
+
+No open local check failures. Remote GitHub Actions and fresh-machine installation remain unverified. No benchmarks or analytical results exist. Version 1 accepts only single-source serial app and SQL chains, fixed or exponential service and constant or Poisson input. JSON Schema alone cannot authorize execution. Runtime limits and observation handling are specified only.
+
+Stop for review. Next is Phase 1, implementing the independent scheduler and seeded streams, request accounting, queue models, measured analytics and benchmark harness against the published criteria.

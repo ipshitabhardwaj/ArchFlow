@@ -1,0 +1,101 @@
+[
+  {
+    "id": "A01",
+    "severity": "high",
+    "source": "packages/simulation-engine/src/index.ts • Simulation.reset",
+    "reproduction": "tests/audit-defects.test.ts A01, assign version 999 with Reflect.set then reset",
+    "expected": "Only validated frozen configuration can restart",
+    "actual": "TypeScript readonly allowed replacing manifest in JavaScript and reset used it unchecked",
+    "resolution": "Freeze the public instance and move mutable state into a private field",
+    "status": "fixed",
+    "correctionNecessary": true
+  },
+  {
+    "id": "A02",
+    "severity": "medium",
+    "source": "packages/simulation-engine/src/metrics.ts • ratio",
+    "reproduction": "tests/audit-defects.test.ts A02, cancel at Number.MIN_VALUE after delivery",
+    "expected": "JSON and in-memory results agree",
+    "actual": "Offered rate was Infinity in memory and null in canonical JSON",
+    "resolution": "Return null for unrepresentable ratios and document this diagnostic case",
+    "status": "fixed",
+    "correctionNecessary": true
+  },
+  {
+    "id": "A03",
+    "severity": "medium",
+    "source": "packages/simulation-engine/src/index.ts • Simulation constructor",
+    "reproduction": "tests/audit-defects.test.ts A03, Infinity seed with own toJSON returning a valid fixture",
+    "expected": "Reject malformed non-data models without executing hooks",
+    "actual": "JSON.stringify invoked a function that substituted a valid document",
+    "resolution": "Bound data traversal, inspect own descriptors and reject hooks before parsing",
+    "status": "fixed",
+    "correctionNecessary": true
+  },
+  {
+    "id": "A04",
+    "severity": "medium",
+    "source": "tests/runtime.test.ts • pending check and metrics.ts • averages",
+    "reproduction": "scripts/mutations.mjs, replace admissions by arrivals in waiting probability",
+    "expected": "Tests catch a changed denominator when rejections occur",
+    "actual": "Original 32 engine tests accepted this mutant. Production used correct denominator.",
+    "resolution": "Independent visit-cohort oracle and dedicated 4/5 test. Force blocked completion with full heap separately.",
+    "status": "test gap closed",
+    "correctionNecessary": true
+  },
+  {
+    "id": "A05",
+    "severity": "model",
+    "source": "packages/simulation-engine/src/scheduler.ts • earlier",
+    "reproduction": "tests/differential.test.ts, spacing 10 ms, link 15 ms, service 10 ms, no queue, horizon 106 ms",
+    "expected": "Insertion order",
+    "actual": "Five losses by insertion order and zero with release priority",
+    "resolution": "Preserve documented rule. Report sensitivity.",
+    "status": "accepted",
+    "correctionNecessary": false
+  },
+  {
+    "id": "A06",
+    "severity": "portability",
+    "source": "packages/simulation-engine/src/random.ts • Stream.exponential",
+    "reproduction": "node scripts/browser-audit.mjs",
+    "expected": "Semantic agreement within declared tolerance",
+    "actual": "Five fields differ in low bits, with exact browser hash reproduced by substituting browser log1p outputs",
+    "resolution": "Scope exact guarantees to matching build and runtime. Compare counts and numeric discrepancies across runtimes.",
+    "status": "documented",
+    "correctionNecessary": false
+  },
+  {
+    "id": "A07",
+    "severity": "sampling",
+    "source": "packages/simulation-engine/src/trace.ts • Traces.record",
+    "reproduction": "tests/adversarial.test.ts, 1000 ms warm-up, 10 ms spacing",
+    "expected": "First N traces are startup diagnostics",
+    "actual": "Early traces can exclude measured traffic entirely",
+    "resolution": "Optional inclusive fromMs selects bounded later arrivals, still a targeted sample",
+    "status": "enhanced",
+    "correctionNecessary": false
+  },
+  {
+    "id": "A08",
+    "severity": "performance",
+    "source": "packages/simulation-engine/src/metrics.ts • Latencies.summary",
+    "reproduction": "node benchmarks/profile.mjs after stress benchmark",
+    "expected": "Exact nearest ranks, linear storage, sort at retrieval",
+    "actual": "Five repeated near-limit calls sort again. Historical wall time medians rose across all five workloads.",
+    "resolution": "Use inspect for frequent polling. Preserve exact quantiles. Investigate performance separately with controlled A/B runs.",
+    "status": "documented",
+    "correctionNecessary": false
+  },
+  {
+    "id": "A09",
+    "severity": "portability",
+    "source": "tests/worker/fixture.mjs • Worker bootstrap",
+    "reproduction": "Initial empty-page module Blob experiment",
+    "expected": "Worker starts and posts a result",
+    "actual": "Initial module bootstrap failed with no meaningful error. Classic bundled Worker passes in two Chromium browsers.",
+    "resolution": "Keep verified classic fixture. Deployed module loading remains outside this test.",
+    "status": "classic verified",
+    "correctionNecessary": false
+  }
+]

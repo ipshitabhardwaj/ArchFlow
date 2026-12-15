@@ -1,0 +1,159 @@
+{
+  "identity": {
+    "engineVersion": "0.1.1",
+    "buildId": "6e31cb9dbc6b2911f161e3cbcd225a650b64d69ae7c551efd54b7c81b3636f7f",
+    "runtime": "v22.20.0",
+    "platform": "win32-x64"
+  },
+  "manifest": {
+    "version": 1,
+    "semantics": "serial-v1",
+    "architecture": {
+      "version": 1,
+      "nodes": [
+        {
+          "kind": "client",
+          "id": "shop"
+        },
+        {
+          "kind": "app",
+          "id": "api",
+          "queueCapacity": 32,
+          "service": {
+            "kind": "fixed",
+            "ms": 8
+          },
+          "workers": 4
+        },
+        {
+          "kind": "sql",
+          "id": "orders",
+          "queueCapacity": 20,
+          "service": {
+            "kind": "exponential",
+            "meanMs": 12
+          },
+          "connections": 2
+        }
+      ],
+      "edges": [
+        {
+          "kind": "request",
+          "from": "shop",
+          "to": "api",
+          "delayMs": 2
+        },
+        {
+          "kind": "request",
+          "from": "api",
+          "to": "orders",
+          "delayMs": 1
+        }
+      ]
+    },
+    "workload": {
+      "version": 1,
+      "source": "shop",
+      "arrivals": "poisson",
+      "ratePerSecond": 120,
+      "durationMs": 600000,
+      "warmupMs": 10000
+    },
+    "seed": 42,
+    "limits": {
+      "maxEvents": 1000000,
+      "maxInFlight": 10000
+    }
+  },
+  "nodeHash": "dfd1f5f637dba213042bd35590b3008954a9dfca0a4a9570e3761fc317b5cee0",
+  "records": [
+    {
+      "channel": "chrome",
+      "version": "159.0.8154.59",
+      "events": 359262,
+      "ticks": 106,
+      "maxGapMs": 8.100000023841858,
+      "cancelMs": 10,
+      "batches": 88,
+      "paused": 4096,
+      "resumed": 8192,
+      "cancelled": 8192,
+      "hash": "ccfc37754fbc59d9fd560f00452e516b9e4a4d9414eebf6d4ed0d43f736fae44",
+      "exact": false,
+      "maxDiff": 2.3283064365386963e-10,
+      "differences": [
+        {
+          "key": ".components.1.meanDepth",
+          "node": 1.5906661117614391,
+          "browser": 1.5906661117614396
+        },
+        {
+          "key": ".components.1.waitMs",
+          "node": 938493.0059392503,
+          "browser": 938493.0059392506
+        },
+        {
+          "key": ".components.1.meanWaitMs",
+          "node": 13.28952556591357,
+          "browser": 13.289525565913573
+        },
+        {
+          "key": ".observation.latency.meanMs",
+          "node": 36.40156335198997,
+          "browser": 36.40156335198998
+        },
+        {
+          "key": ".observation.meanWaitMs",
+          "node": 6.658413049537812,
+          "browser": 6.658413049537814
+        }
+      ],
+      "logDifferences": 10485,
+      "diagnosticMatch": true
+    },
+    {
+      "channel": "msedge",
+      "version": "159.0.4402.55",
+      "events": 359262,
+      "ticks": 85,
+      "maxGapMs": 6.800000011920929,
+      "cancelMs": 4.0999999940395355,
+      "batches": 88,
+      "paused": 4096,
+      "resumed": 8192,
+      "cancelled": 8192,
+      "hash": "ccfc37754fbc59d9fd560f00452e516b9e4a4d9414eebf6d4ed0d43f736fae44",
+      "exact": false,
+      "maxDiff": 2.3283064365386963e-10,
+      "differences": [
+        {
+          "key": ".components.1.meanDepth",
+          "node": 1.5906661117614391,
+          "browser": 1.5906661117614396
+        },
+        {
+          "key": ".components.1.waitMs",
+          "node": 938493.0059392503,
+          "browser": 938493.0059392506
+        },
+        {
+          "key": ".components.1.meanWaitMs",
+          "node": 13.28952556591357,
+          "browser": 13.289525565913573
+        },
+        {
+          "key": ".observation.latency.meanMs",
+          "node": 36.40156335198997,
+          "browser": 36.40156335198998
+        },
+        {
+          "key": ".observation.meanWaitMs",
+          "node": 6.658413049537812,
+          "browser": 6.658413049537814
+        }
+      ],
+      "logDifferences": 10485,
+      "diagnosticMatch": true
+    }
+  ]
+}

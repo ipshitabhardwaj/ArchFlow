@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "semantics": "serial-v1",
+  "architecture": {
+    "version": 1,
+    "nodes": [
+      { "id": "shop", "kind": "client" },
+      {
+        "id": "api",
+        "kind": "app",
+        "workers": 4,
+        "queueCapacity": 32,
+        "service": { "kind": "fixed", "ms": 8 }
+      },
+      {
+        "id": "orders",
+        "kind": "sql",
+        "connections": 2,
+        "queueCapacity": 20,
+        "service": { "kind": "exponential", "meanMs": 12 }
+      }
+    ],
+    "edges": [
+      { "kind": "request", "from": "shop", "to": "api", "delayMs": 2 },
+      { "kind": "request", "from": "api", "to": "orders", "delayMs": 1 }
+    ]
+  },
+  "workload": {
+    "version": 1,
+    "source": "shop",
+    "arrivals": "poisson",
+    "ratePerSecond": 360,
+    "durationMs": 60000,
+    "warmupMs": 10000
+  },
+  "seed": 42,
+  "limits": { "maxEvents": 200000, "maxInFlight": 10000 }
+}
