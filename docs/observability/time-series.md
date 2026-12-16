@@ -1,0 +1,5 @@
+# Virtual-time observations
+
+Both engines expose observe(at), nextTime() and a batch barrier. execute.ts stops before events at each requested instant, without inserting scheduler events or consuming random draws. The horizon excludes events exactly at the cutoff. Counters start at zero and include pre-warm-up events. Arrival, successful exit, logical rejection, logical timeout and retry totals are cumulative. Open operations (roots in serial), outstanding jobs, busy slots, queue depth, unexpired cache entries and breaker state are instantaneous. Utilization is the integrated busy fraction since warm-up. Gauges can miss changes between ticks.
+
+Only the first replication retains samples. The limit is the lesser of 128 and floor(4096 / node count). Step is at least duration / (limit − 3). Start, warm-up and horizon are included for complete runs. A limited run can end before the next sample. Points show measured values without interpolation. Serial-only models lack distributed behaviors. The display uses zero counters for absent distributed events and null for undefined ratios.

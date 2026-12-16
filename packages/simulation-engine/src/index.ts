@@ -401,14 +401,55 @@ export class Simulation {
   step() {
     return this.batch(1);
   }
-  batch(size: number) {
+  observe(at: number) {
+    const r = this.#runState;
+    if (
+      !Number.isFinite(at) ||
+      at < 0 ||
+      at > this.manifest.workload.durationMs ||
+      at > (r.heap.peek()?.atMs ?? Infinity) ||
+      at < r.heap.now
+    )
+      throw Error("Outside current state interval");
+    const { global: c } = r.inspect();
+    return {
+      at,
+      generated: c.generated,
+      completed: c.completed,
+      rejected: c.dropped,
+      timeouts: 0,
+      retries: 0,
+      jobs: 0,
+      active: c.inFlight,
+      stations: Array.from(r.stations, ([id, s]) => ({
+        id,
+        busy: s.active,
+        depth: s.depth,
+        util: s.report(at, Math.max(0, at - this.manifest.workload.warmupMs))
+          .utilization,
+        keys: 0,
+        mode: "",
+      })),
+    };
+  }
+  nextTime() {
+    return this.#runState.heap.peek()?.atMs ?? Infinity;
+  }
+  batch(size: number, until = Infinity) {
     if (!Number.isSafeInteger(size) || size < 1)
       throw new RangeError("Expected a positive batch size");
     const r = this.#runState;
     if (!r.reason && r.state !== "paused") {
       r.state = "running";
       try {
-        for (let i = 0; i < size && !r.reason; i++) r.advance();
+        for (let i = 0; i < size && !r.reason; i++) {
+          if (
+            until < this.manifest.workload.durationMs &&
+            (r.heap.peek()?.atMs ?? Infinity) >= until
+          )
+            break;
+          r.advance();
+        }
       } catch (error) {
         r.error = String(error);
         r.stop("invalidState");

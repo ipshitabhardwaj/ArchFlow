@@ -371,14 +371,18 @@ export class Distributed {
       done("rejected");
     }
   }
-  private call(p: Context, id: string, finish: Finish) {
+  private canDispatch() {
     if (
       this.all.operations >= this.g.limits.operations ||
       stock(this.all).operations >= 50000
     ) {
       this.stop ??= "operations";
-      return;
+      return false;
     }
+    return true;
+  }
+  private call(p: Context, id: string, finish: Finish) {
+    if (!this.canDispatch()) return;
     this.inc("operations");
     const c = { ...p, parent: p.op, op: this.all.operations };
     const s = this.nodes.get(id)!,
@@ -493,12 +497,13 @@ export class Distributed {
       const worker = this.nodes.get(links[0]!.to)!,
         w = worker.n;
       if (w.kind !== "worker") throw Error("Worker required");
+      const full =
+        worker.gauge.active >= w.slots && worker.gauge.fifo.size >= n.capacity;
+      // Refusal needs no delivery. Reserve before acknowledging a publication.
+      if (!full && !this.canDispatch()) return;
       this.inc("published");
       this.log(c, id, "publish");
-      if (
-        worker.gauge.active >= w.slots &&
-        worker.gauge.fifo.size >= n.capacity
-      ) {
+      if (full) {
         this.inc("refused");
         this.mark(s, "full");
         done("rejected");
@@ -509,13 +514,6 @@ export class Distributed {
       this.mark(s, "admitted");
       this.log(c, id, "accepted");
       const job = (i: number) => {
-        if (
-          this.all.operations >= this.g.limits.operations ||
-          stock(this.all).operations >= 50000
-        ) {
-          this.stop ??= "operations";
-          return;
-        }
         this.inc("operations");
         const ctx = {
           ...c,
@@ -534,6 +532,11 @@ export class Distributed {
             this.mark(s, "acks");
             this.log(ctx, w.id, "ack");
           } else if (x === "failure" && i < n.retries) {
+            if (!this.canDispatch()) {
+              this.mark(s, "awaitingRetry");
+              this.log(ctx, w.id, "awaiting retry");
+              return;
+            }
             this.inc("redelivered");
             job(i + 1);
           } else {
@@ -613,6 +616,10 @@ export class Distributed {
       return;
     }
     if (n.kind === "fan") {
+      if (this.heap.size + links.length > this.g.limits.pending) {
+        this.stop ??= "pending";
+        return;
+      }
       let left = links.length,
         joined = false,
         bad: Outcome = "success";
@@ -635,11 +642,45 @@ export class Distributed {
     }
     throw Error("Unsupported " + n.kind);
   }
-  batch(size = 1024) {
+  // Observation barriers are read-only and never insert scheduler events.
+  observe(at: number) {
+    if (
+      !Number.isFinite(at) ||
+      at < this.now ||
+      at > this.g.workload.duration ||
+      at > (this.heap.peek()?.atMs ?? Infinity)
+    )
+      throw Error("Outside current state interval");
+    const { counts: c, stock } = this.inspect();
+    return {
+      at,
+      generated: c.roots,
+      completed: c.success,
+      rejected: c.rejected,
+      timeouts: c.timedOut,
+      retries: c.retries,
+      jobs: stock.jobs,
+      active: stock.operations,
+      stations: Array.from(this.nodes.values(), (s) => ({
+        id: s.n.id,
+        busy: s.gauge.active,
+        depth: s.gauge.fifo.size,
+        util: s.gauge.report(at, Math.max(0, at - this.g.workload.warmup))
+          .utilization,
+        keys: [...s.expiry.values()].filter((t) => t > at).length,
+        mode: s.n.kind === "breaker" ? s.mode : "",
+      })),
+    };
+  }
+  nextTime() {
+    return this.heap.peek()?.atMs ?? Infinity;
+  }
+  batch(size = 1024, until = Infinity) {
     if (!Number.isInteger(size) || size < 1 || size > 100000)
       throw Error("Invalid batch");
     for (let k = 0; k < size && !this.stop; k++) {
       const e = this.heap.peek();
+      if (until < this.g.workload.duration && (!e || e.atMs >= until)) break;
       if (!e || e.atMs >= this.g.workload.duration) {
         if (!this.measured) this.initial = stock(this.all);
         this.now = this.g.workload.duration;
@@ -713,7 +754,7 @@ export class Distributed {
     });
     return {
       ...this.inspect(),
-      version: "distributed-v2.0",
+      version: "distributed-v2.1",
       manifest: JSON.parse(JSON.stringify(this.g)) as Graph,
       initial: { ...this.initial },
       elapsed,

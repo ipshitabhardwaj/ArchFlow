@@ -772,6 +772,9 @@ export function GraphStudio() {
         <a className="link" href="./">
           Serial studio
         </a>
+        <a className="link" href="?lab&source=distributed">
+          Experiments
+        </a>
         <i />
         <fieldset disabled={locked}>
           <Pick

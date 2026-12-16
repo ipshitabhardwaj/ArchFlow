@@ -1,5 +1,11 @@
 # ArchFlow
 
+## Phase 4 experiments
+
+Run `corepack pnpm dev` and choose **Experiments** from either studio. Open the [local workspace](http://127.0.0.1:5173/?lab) and run **Traffic envelope** to inspect the tested capacity interval. Use **Commerce** for the cost frontier and nested traces. Configurations and stopped trials stay in this browser origin. Export before clearing local data.
+
+Read the [engineering report](docs/phase-4-report.md), [walkthrough](docs/ui/user-guide.md), [statistical definitions](docs/experiments/statistics.md) and [limitations](docs/experiments/architecture.md). After `corepack pnpm check`, run `node scripts/experiments.mjs` and then `node scripts/experiment-browser.mjs` with installed Chrome to regenerate local evidence.
+
 Design. Simulate. Break. Optimize.
 
 ArchFlow turns versioned serial service architectures into repeatable queueing experiments. The headless TypeScript kernel executes traffic through finite application and SQL pools, records observed latency and occupancy, and retains bounded traces. A simulation cannot guarantee real infrastructure performance.

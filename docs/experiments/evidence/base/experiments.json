@@ -1,0 +1,4859 @@
+{
+  "node": "v22.20.0",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "ram": 16868974592,
+  "os": "Windows 11 Home Single Language",
+  "results": [
+    {
+      "name": "Single instance",
+      "now": 5000,
+      "processed": 5248,
+      "pending": 2,
+      "peak": 4,
+      "reason": "horizon",
+      "counts": {
+        "roots": 2000,
+        "success": 1248,
+        "failed": 0,
+        "rejected": 734,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1982,
+        "returned": 1982,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 4000,
+        "finished": 3964
+      },
+      "stock": {
+        "roots": 18,
+        "attempts": 18,
+        "downstream": 18,
+        "children": 0,
+        "jobs": 0,
+        "operations": 36
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "app",
+            "id": "api",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 8
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "api",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 100,
+          "skew": 2,
+          "writes": 0,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "constant",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 0,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 2000,
+        "success": 1248,
+        "failed": 0,
+        "rejected": 734,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1982,
+        "returned": 1982,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 4000,
+        "finished": 3964
+      },
+      "offered": 400,
+      "throughput": 249.6,
+      "attemptThroughput": 396.4,
+      "physical": 400,
+      "background": 0,
+      "meanJobMs": null,
+      "amplification": 1,
+      "loss": 0.3703329969727548,
+      "retainedSamples": 1248,
+      "latency": {
+        "meanMs": 69.89182692307692,
+        "p50Ms": 71,
+        "p95Ms": 72,
+        "p99Ms": 72,
+        "maxMs": 72
+      },
+      "timeout": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 1248,
+            "rejected": 734
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 146.8,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "api",
+          "kind": "app",
+          "active": 2,
+          "slots": 2,
+          "queued": 16,
+          "oldestMs": 62.5,
+          "utilization": 0.99975,
+          "meanDepth": 15.581,
+          "counts": {
+            "calls": 2000,
+            "admitted": 1266,
+            "starts": 1250,
+            "waitMs": 77365,
+            "enqueued": 1264,
+            "served": 1248,
+            "serviceMs": 9984,
+            "reads": 1248,
+            "success": 1248,
+            "full": 734,
+            "rejected": 734
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 61.892,
+          "meanService": 8,
+          "readRate": 249.6,
+          "writeRate": 0,
+          "rejectRate": 146.8,
+          "localRefusalRate": 146.8,
+          "admitRate": 253.2
+        }
+      ],
+      "omitted": 18708
+    },
+    {
+      "name": "Scaled pool",
+      "now": 5000,
+      "processed": 7997,
+      "pending": 3,
+      "peak": 5,
+      "reason": "horizon",
+      "counts": {
+        "roots": 2000,
+        "success": 1997,
+        "failed": 0,
+        "rejected": 0,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1997,
+        "returned": 1997,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 6000,
+        "finished": 5991
+      },
+      "stock": {
+        "roots": 3,
+        "attempts": 3,
+        "downstream": 3,
+        "children": 0,
+        "jobs": 0,
+        "operations": 9
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "balance",
+            "id": "router",
+            "policy": "roundRobin"
+          },
+          {
+            "kind": "app",
+            "id": "east",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 8
+            }
+          },
+          {
+            "kind": "app",
+            "id": "west",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 8
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "router",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "router",
+            "to": "east",
+            "port": "backend",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "router",
+            "to": "west",
+            "port": "backend",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 100,
+          "skew": 2,
+          "writes": 0,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "constant",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 0,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 2000,
+        "success": 1997,
+        "failed": 0,
+        "rejected": 0,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1997,
+        "returned": 1997,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 6000,
+        "finished": 5991
+      },
+      "offered": 400,
+      "throughput": 399.4,
+      "attemptThroughput": 399.4,
+      "physical": 400,
+      "background": 0,
+      "meanJobMs": null,
+      "amplification": 1,
+      "loss": 0,
+      "retainedSamples": 1997,
+      "latency": {
+        "meanMs": 8,
+        "p50Ms": 8,
+        "p95Ms": 8,
+        "p99Ms": 8,
+        "maxMs": 8
+      },
+      "timeout": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 1997
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "router",
+          "kind": "balance",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 1997
+          },
+          "routes": {
+            "east": 1000,
+            "west": 1000
+          },
+          "held": {
+            "east": 1,
+            "west": 2
+          },
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "east",
+          "kind": "app",
+          "active": 1,
+          "slots": 2,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": 0.7997,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 1000,
+            "admitted": 1000,
+            "starts": 1000,
+            "waitMs": 0,
+            "served": 999,
+            "serviceMs": 7992,
+            "reads": 999,
+            "success": 999
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 0,
+          "meanService": 8,
+          "readRate": 199.8,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 200
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "west",
+          "kind": "app",
+          "active": 2,
+          "slots": 2,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": 0.7994,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 1000,
+            "admitted": 1000,
+            "starts": 1000,
+            "waitMs": 0,
+            "served": 998,
+            "serviceMs": 7984,
+            "reads": 998,
+            "success": 998
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 0,
+          "meanService": 8,
+          "readRate": 199.6,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 200
+        }
+      ],
+      "omitted": 24985
+    },
+    {
+      "name": "Direct reads",
+      "now": 5000,
+      "processed": 4832,
+      "pending": 2,
+      "peak": 4,
+      "reason": "horizon",
+      "counts": {
+        "roots": 2000,
+        "success": 832,
+        "failed": 0,
+        "rejected": 1150,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1982,
+        "returned": 1982,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 4000,
+        "finished": 3964
+      },
+      "stock": {
+        "roots": 18,
+        "attempts": 18,
+        "downstream": 18,
+        "children": 0,
+        "jobs": 0,
+        "operations": 36
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "sql",
+            "id": "store",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 12
+            },
+            "write": {
+              "kind": "fixed",
+              "ms": 20
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "store",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 100,
+          "skew": 2,
+          "writes": 0,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "constant",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 0,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 2000,
+        "success": 832,
+        "failed": 0,
+        "rejected": 1150,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1982,
+        "returned": 1982,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 4000,
+        "finished": 3964
+      },
+      "offered": 400,
+      "throughput": 166.4,
+      "attemptThroughput": 396.4,
+      "physical": 400,
+      "background": 0,
+      "meanJobMs": null,
+      "amplification": 1,
+      "loss": 0.5802219979818365,
+      "retainedSamples": 832,
+      "latency": {
+        "meanMs": 105.33533653846153,
+        "p50Ms": 107,
+        "p95Ms": 108,
+        "p99Ms": 108,
+        "maxMs": 108
+      },
+      "timeout": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 832,
+            "rejected": 1150
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 230,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "store",
+          "kind": "sql",
+          "active": 2,
+          "slots": 2,
+          "queued": 16,
+          "oldestMs": 90,
+          "utilization": 0.99975,
+          "meanDepth": 15.7218,
+          "counts": {
+            "calls": 2000,
+            "admitted": 850,
+            "starts": 834,
+            "waitMs": 77844,
+            "enqueued": 848,
+            "served": 832,
+            "serviceMs": 9984,
+            "reads": 832,
+            "success": 832,
+            "full": 1150,
+            "rejected": 1150
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 93.33812949640287,
+          "meanService": 12,
+          "readRate": 166.4,
+          "writeRate": 0,
+          "rejectRate": 230,
+          "localRefusalRate": 230,
+          "admitRate": 170
+        }
+      ],
+      "omitted": 17460
+    },
+    {
+      "name": "Cached reads",
+      "now": 5000,
+      "processed": 7391,
+      "pending": 2,
+      "peak": 5,
+      "reason": "horizon",
+      "counts": {
+        "roots": 2000,
+        "success": 1997,
+        "failed": 0,
+        "rejected": 0,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1997,
+        "returned": 1997,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 4697,
+        "finished": 4688
+      },
+      "stock": {
+        "roots": 3,
+        "attempts": 3,
+        "downstream": 3,
+        "children": 0,
+        "jobs": 0,
+        "operations": 9
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "cache",
+            "id": "items",
+            "capacity": 50,
+            "ttl": 2000,
+            "hit": 1,
+            "miss": 2,
+            "coalesce": true
+          },
+          {
+            "kind": "sql",
+            "id": "store",
+            "slots": 2,
+            "waiting": 200,
+            "service": {
+              "kind": "fixed",
+              "ms": 12
+            },
+            "write": {
+              "kind": "fixed",
+              "ms": 20
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "items",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "items",
+            "to": "store",
+            "port": "origin",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 100,
+          "skew": 2,
+          "writes": 0,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "constant",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 0,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 2000,
+        "success": 1997,
+        "failed": 0,
+        "rejected": 0,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1997,
+        "returned": 1997,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 4697,
+        "finished": 4688
+      },
+      "offered": 400,
+      "throughput": 399.4,
+      "attemptThroughput": 399.4,
+      "physical": 400,
+      "background": 0,
+      "meanJobMs": null,
+      "amplification": 1,
+      "loss": 0,
+      "retainedSamples": 1997,
+      "latency": {
+        "meanMs": 10.066599899849775,
+        "p50Ms": 1,
+        "p95Ms": 42,
+        "p99Ms": 80.5,
+        "maxMs": 101
+      },
+      "timeout": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 1997
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 50,
+          "liveKeys": 50,
+          "hitRatio": 0.615,
+          "originPerMiss": 0.9051948051948052,
+          "id": "items",
+          "kind": "cache",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "misses": 770,
+            "origins": 697,
+            "success": 1997,
+            "shared": 73,
+            "hits": 1230,
+            "evictions": 639,
+            "expired": 5
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "store",
+          "kind": "sql",
+          "active": 2,
+          "slots": 2,
+          "queued": 1,
+          "oldestMs": 0.5,
+          "utilization": 0.83325,
+          "meanDepth": 1.5444,
+          "counts": {
+            "calls": 697,
+            "admitted": 697,
+            "starts": 696,
+            "waitMs": 7721.5,
+            "enqueued": 476,
+            "served": 694,
+            "serviceMs": 8328,
+            "reads": 694,
+            "success": 694
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 11.094109195402298,
+          "meanService": 12,
+          "readRate": 138.8,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 139.4
+        }
+      ],
+      "omitted": 21712
+    },
+    {
+      "name": "Cold misses",
+      "now": 5000,
+      "processed": 500,
+      "pending": 0,
+      "peak": 100,
+      "reason": "horizon",
+      "counts": {
+        "roots": 100,
+        "success": 100,
+        "failed": 0,
+        "rejected": 0,
+        "timedOut": 0,
+        "attempts": 100,
+        "settled": 100,
+        "returned": 100,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 300,
+        "finished": 300
+      },
+      "stock": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "cache",
+            "id": "items",
+            "capacity": 50,
+            "ttl": 2000,
+            "hit": 1,
+            "miss": 2,
+            "coalesce": false
+          },
+          {
+            "kind": "sql",
+            "id": "store",
+            "slots": 2,
+            "waiting": 200,
+            "service": {
+              "kind": "fixed",
+              "ms": 12
+            },
+            "write": {
+              "kind": "fixed",
+              "ms": 20
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "items",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "items",
+            "to": "store",
+            "port": "origin",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 1,
+          "skew": 2,
+          "writes": 0,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "burst",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 0,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 100,
+        "success": 100,
+        "failed": 0,
+        "rejected": 0,
+        "timedOut": 0,
+        "attempts": 100,
+        "settled": 100,
+        "returned": 100,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 300,
+        "finished": 300
+      },
+      "offered": 20,
+      "throughput": 20,
+      "attemptThroughput": 20,
+      "physical": 20,
+      "background": 0,
+      "meanJobMs": null,
+      "amplification": 1,
+      "loss": 0,
+      "retainedSamples": 100,
+      "latency": {
+        "meanMs": 308,
+        "p50Ms": 302,
+        "p95Ms": 578,
+        "p99Ms": 602,
+        "maxMs": 602
+      },
+      "timeout": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 100,
+            "success": 100
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 1,
+          "liveKeys": 0,
+          "hitRatio": 0,
+          "originPerMiss": 1,
+          "id": "items",
+          "kind": "cache",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 100,
+            "misses": 100,
+            "origins": 100,
+            "success": 100
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "store",
+          "kind": "sql",
+          "active": 0,
+          "slots": 2,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": 0.12,
+          "meanDepth": 5.88,
+          "counts": {
+            "calls": 100,
+            "admitted": 100,
+            "starts": 100,
+            "waitMs": 29400,
+            "enqueued": 98,
+            "served": 100,
+            "serviceMs": 1200,
+            "reads": 100,
+            "success": 100
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 294,
+          "meanService": 12,
+          "readRate": 20,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 20
+        }
+      ],
+      "omitted": 598
+    },
+    {
+      "name": "Shared misses",
+      "now": 5000,
+      "processed": 302,
+      "pending": 0,
+      "peak": 99,
+      "reason": "horizon",
+      "counts": {
+        "roots": 100,
+        "success": 100,
+        "failed": 0,
+        "rejected": 0,
+        "timedOut": 0,
+        "attempts": 100,
+        "settled": 100,
+        "returned": 100,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 201,
+        "finished": 201
+      },
+      "stock": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "cache",
+            "id": "items",
+            "capacity": 50,
+            "ttl": 2000,
+            "hit": 1,
+            "miss": 2,
+            "coalesce": true
+          },
+          {
+            "kind": "sql",
+            "id": "store",
+            "slots": 2,
+            "waiting": 200,
+            "service": {
+              "kind": "fixed",
+              "ms": 12
+            },
+            "write": {
+              "kind": "fixed",
+              "ms": 20
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "items",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "items",
+            "to": "store",
+            "port": "origin",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 1,
+          "skew": 2,
+          "writes": 0,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "burst",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 0,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 100,
+        "success": 100,
+        "failed": 0,
+        "rejected": 0,
+        "timedOut": 0,
+        "attempts": 100,
+        "settled": 100,
+        "returned": 100,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 201,
+        "finished": 201
+      },
+      "offered": 20,
+      "throughput": 20,
+      "attemptThroughput": 20,
+      "physical": 20,
+      "background": 0,
+      "meanJobMs": null,
+      "amplification": 1,
+      "loss": 0,
+      "retainedSamples": 100,
+      "latency": {
+        "meanMs": 14,
+        "p50Ms": 14,
+        "p95Ms": 14,
+        "p99Ms": 14,
+        "maxMs": 14
+      },
+      "timeout": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 100,
+            "success": 100
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 1,
+          "liveKeys": 0,
+          "hitRatio": 0,
+          "originPerMiss": 0.01,
+          "id": "items",
+          "kind": "cache",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 100,
+            "misses": 100,
+            "origins": 1,
+            "shared": 99,
+            "success": 100
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "store",
+          "kind": "sql",
+          "active": 0,
+          "slots": 2,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": 0.0012,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 1,
+            "admitted": 1,
+            "starts": 1,
+            "waitMs": 0,
+            "served": 1,
+            "serviceMs": 12,
+            "reads": 1,
+            "success": 1
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 0,
+          "meanService": 12,
+          "readRate": 0.2,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 0.2
+        }
+      ],
+      "omitted": 5
+    },
+    {
+      "name": "Notifications",
+      "now": 5000,
+      "processed": 4398,
+      "pending": 2,
+      "peak": 4,
+      "reason": "horizon",
+      "counts": {
+        "roots": 2000,
+        "success": 367,
+        "failed": 0,
+        "rejected": 1633,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 2000,
+        "returned": 2000,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 2000,
+        "accepted": 367,
+        "refused": 1633,
+        "acked": 324,
+        "dead": 1,
+        "redelivered": 73,
+        "jobMs": 188822.5,
+        "operations": 4440,
+        "finished": 4398
+      },
+      "stock": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 42,
+        "operations": 42
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "queue",
+            "id": "mail",
+            "capacity": 40,
+            "retries": 2
+          },
+          {
+            "kind": "worker",
+            "id": "send",
+            "slots": 2,
+            "service": {
+              "kind": "fixed",
+              "ms": 25
+            },
+            "failure": 0.2
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "mail",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "mail",
+            "to": "send",
+            "port": "job",
+            "input": "consume",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 100,
+          "skew": 2,
+          "writes": 0,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "constant",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 0,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 2000,
+        "success": 367,
+        "failed": 0,
+        "rejected": 1633,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 2000,
+        "returned": 2000,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 2000,
+        "accepted": 367,
+        "refused": 1633,
+        "acked": 324,
+        "dead": 1,
+        "redelivered": 73,
+        "jobMs": 188822.5,
+        "operations": 4440,
+        "finished": 4398
+      },
+      "offered": 400,
+      "throughput": 73.4,
+      "attemptThroughput": 400,
+      "physical": 400,
+      "background": 64.8,
+      "meanJobMs": 582.7854938271605,
+      "amplification": 1,
+      "loss": 0.8165,
+      "retainedSamples": 367,
+      "latency": {
+        "meanMs": 0,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0,
+        "maxMs": 0
+      },
+      "timeout": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 367,
+            "rejected": 1633
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 326.6,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "mail",
+          "kind": "queue",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "admitted": 367,
+            "success": 367,
+            "acks": 324,
+            "full": 1633,
+            "rejected": 1633,
+            "dead": 1
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 326.6,
+          "localRefusalRate": 326.6,
+          "admitRate": 73.4
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "send",
+          "kind": "worker",
+          "active": 2,
+          "slots": 2,
+          "queued": 40,
+          "oldestMs": 500,
+          "utilization": 0.99975,
+          "meanDepth": 39.5345,
+          "counts": {
+            "calls": 440,
+            "admitted": 440,
+            "starts": 400,
+            "waitMs": 187222.5,
+            "enqueued": 438,
+            "served": 398,
+            "serviceMs": 9950,
+            "failure": 74,
+            "reads": 324,
+            "success": 324
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 468.05625,
+          "meanService": 25,
+          "readRate": 64.8,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 88
+        }
+      ],
+      "omitted": 19368
+    },
+    {
+      "name": "No retry",
+      "now": 5000,
+      "processed": 6486,
+      "pending": 14,
+      "peak": 16,
+      "reason": "horizon",
+      "counts": {
+        "roots": 2000,
+        "success": 2,
+        "failed": 0,
+        "rejected": 1400,
+        "timedOut": 596,
+        "attempts": 2000,
+        "settled": 1998,
+        "returned": 1898,
+        "timeouts": 596,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 9920,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 4000,
+        "finished": 3796
+      },
+      "stock": {
+        "roots": 2,
+        "attempts": 2,
+        "downstream": 102,
+        "children": 0,
+        "jobs": 0,
+        "operations": 204
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "external",
+            "id": "partner",
+            "slots": 2,
+            "waiting": 100,
+            "service": {
+              "kind": "fixed",
+              "ms": 20
+            },
+            "failure": 0
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "partner",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 100,
+          "skew": 2,
+          "writes": 0,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "constant",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 30,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0.5,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 2000,
+        "success": 2,
+        "failed": 0,
+        "rejected": 1400,
+        "timedOut": 596,
+        "attempts": 2000,
+        "settled": 1998,
+        "returned": 1898,
+        "timeouts": 596,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 9920,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 4000,
+        "finished": 3796
+      },
+      "offered": 400,
+      "throughput": 0.4,
+      "attemptThroughput": 399.6,
+      "physical": 400,
+      "background": 0,
+      "meanJobMs": null,
+      "amplification": 1,
+      "loss": 0.998998998998999,
+      "retainedSamples": 598,
+      "latency": {
+        "meanMs": 20,
+        "p50Ms": 20,
+        "p95Ms": 20,
+        "p99Ms": 20,
+        "maxMs": 20
+      },
+      "timeout": {
+        "meanMs": 30,
+        "p50Ms": 30,
+        "p95Ms": 30,
+        "p99Ms": 30,
+        "maxMs": 30
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 498,
+            "rejected": 1400
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 280,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "partner",
+          "kind": "external",
+          "active": 2,
+          "slots": 2,
+          "queued": 100,
+          "oldestMs": 1000,
+          "utilization": 0.99975,
+          "meanDepth": 96.641,
+          "counts": {
+            "calls": 2000,
+            "admitted": 600,
+            "starts": 500,
+            "waitMs": 432330,
+            "enqueued": 598,
+            "served": 498,
+            "serviceMs": 9960,
+            "reads": 498,
+            "success": 498,
+            "full": 1400,
+            "rejected": 1400
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 864.66,
+          "meanService": 20,
+          "readRate": 99.6,
+          "writeRate": 0,
+          "rejectRate": 280,
+          "localRefusalRate": 280,
+          "admitRate": 120
+        }
+      ],
+      "omitted": 16986
+    },
+    {
+      "name": "Retry overload",
+      "now": 5000,
+      "processed": 18416,
+      "pending": 45,
+      "peak": 74,
+      "reason": "horizon",
+      "counts": {
+        "roots": 2000,
+        "success": 2,
+        "failed": 0,
+        "rejected": 1967,
+        "timedOut": 23,
+        "attempts": 5985,
+        "settled": 5983,
+        "returned": 5883,
+        "timeouts": 596,
+        "retries": 3985,
+        "exhausted": 1990,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 9920,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 11970,
+        "finished": 11766
+      },
+      "stock": {
+        "roots": 8,
+        "attempts": 2,
+        "downstream": 102,
+        "children": 0,
+        "jobs": 0,
+        "operations": 204
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "external",
+            "id": "partner",
+            "slots": 2,
+            "waiting": 100,
+            "service": {
+              "kind": "fixed",
+              "ms": 20
+            },
+            "failure": 0
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "partner",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 100,
+          "skew": 2,
+          "writes": 0,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "constant",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 30,
+          "retries": 2,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0.5,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 2000,
+        "success": 2,
+        "failed": 0,
+        "rejected": 1967,
+        "timedOut": 23,
+        "attempts": 5985,
+        "settled": 5983,
+        "returned": 5883,
+        "timeouts": 596,
+        "retries": 3985,
+        "exhausted": 1990,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 9920,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 11970,
+        "finished": 11766
+      },
+      "offered": 400,
+      "throughput": 0.4,
+      "attemptThroughput": 1196.6,
+      "physical": 1197,
+      "background": 0,
+      "meanJobMs": null,
+      "amplification": 2.9925,
+      "loss": 0.998995983935743,
+      "retainedSamples": 25,
+      "latency": {
+        "meanMs": 20,
+        "p50Ms": 20,
+        "p95Ms": 20,
+        "p99Ms": 20,
+        "maxMs": 20
+      },
+      "timeout": {
+        "meanMs": 101.43802862190489,
+        "p50Ms": 101.54581281210994,
+        "p95Ms": 103.4013317458448,
+        "p99Ms": 103.89654031692771,
+        "maxMs": 103.89654031692771
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 5985,
+            "success": 498,
+            "rejected": 5385
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 1077,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "partner",
+          "kind": "external",
+          "active": 2,
+          "slots": 2,
+          "queued": 100,
+          "oldestMs": 1000,
+          "utilization": 0.99975,
+          "meanDepth": 98.35779597659986,
+          "counts": {
+            "calls": 5985,
+            "admitted": 600,
+            "starts": 500,
+            "waitMs": 440913.97988299927,
+            "enqueued": 598,
+            "served": 498,
+            "serviceMs": 9960,
+            "reads": 498,
+            "success": 498,
+            "full": 5385,
+            "rejected": 5385
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 881.8279597659986,
+          "meanService": 20,
+          "readRate": 99.6,
+          "writeRate": 0,
+          "rejectRate": 1077,
+          "localRefusalRate": 1077,
+          "admitRate": 120
+        }
+      ],
+      "omitted": 44881
+    },
+    {
+      "name": "Burst gate",
+      "now": 5000,
+      "processed": 220,
+      "pending": 0,
+      "peak": 5,
+      "reason": "horizon",
+      "counts": {
+        "roots": 100,
+        "success": 10,
+        "failed": 0,
+        "rejected": 90,
+        "timedOut": 0,
+        "attempts": 100,
+        "settled": 100,
+        "returned": 100,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 210,
+        "finished": 210
+      },
+      "stock": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "bucket",
+            "id": "gate",
+            "burst": 10,
+            "refill": 80,
+            "cost": 1
+          },
+          {
+            "kind": "app",
+            "id": "api",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 8
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "gate",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "gate",
+            "to": "api",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 100,
+          "skew": 2,
+          "writes": 0,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "burst",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 0,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 100,
+        "success": 10,
+        "failed": 0,
+        "rejected": 90,
+        "timedOut": 0,
+        "attempts": 100,
+        "settled": 100,
+        "returned": 100,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 210,
+        "finished": 210
+      },
+      "offered": 20,
+      "throughput": 2,
+      "attemptThroughput": 20,
+      "physical": 20,
+      "background": 0,
+      "meanJobMs": null,
+      "amplification": 1,
+      "loss": 0.9,
+      "retainedSamples": 10,
+      "latency": {
+        "meanMs": 24,
+        "p50Ms": 24,
+        "p95Ms": 40,
+        "p99Ms": 40,
+        "maxMs": 40
+      },
+      "timeout": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 100,
+            "rejected": 90,
+            "success": 10
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 18,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "gate",
+          "kind": "bucket",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 100,
+            "admitted": 10,
+            "full": 90,
+            "rejected": 90,
+            "success": 10
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 18,
+          "localRefusalRate": 18,
+          "admitRate": 2
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "api",
+          "kind": "app",
+          "active": 0,
+          "slots": 2,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": 0.008,
+          "meanDepth": 0.032,
+          "counts": {
+            "calls": 10,
+            "admitted": 10,
+            "starts": 10,
+            "waitMs": 160,
+            "enqueued": 8,
+            "served": 10,
+            "serviceMs": 80,
+            "reads": 10,
+            "success": 10
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 16,
+          "meanService": 8,
+          "readRate": 2,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 2
+        }
+      ],
+      "omitted": 0
+    },
+    {
+      "name": "Breaker",
+      "now": 5000,
+      "processed": 4083,
+      "pending": 1,
+      "peak": 5,
+      "reason": "horizon",
+      "counts": {
+        "roots": 2000,
+        "success": 0,
+        "failed": 30,
+        "rejected": 1970,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 2000,
+        "returned": 2000,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 4030,
+        "finished": 4030
+      },
+      "stock": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "breaker",
+            "id": "guard",
+            "threshold": 3,
+            "cooldown": 200,
+            "probes": 1
+          },
+          {
+            "kind": "external",
+            "id": "partner",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 8
+            },
+            "failure": 1
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "guard",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "guard",
+            "to": "partner",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 100,
+          "skew": 2,
+          "writes": 0,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "constant",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 0,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 2000,
+        "success": 0,
+        "failed": 30,
+        "rejected": 1970,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 2000,
+        "returned": 2000,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 4030,
+        "finished": 4030
+      },
+      "offered": 400,
+      "throughput": 0,
+      "attemptThroughput": 400,
+      "physical": 400,
+      "background": 0,
+      "meanJobMs": null,
+      "amplification": 1,
+      "loss": 1,
+      "retainedSamples": 0,
+      "latency": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "timeout": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "failure": 30,
+            "open": 1970
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "open",
+          "openMs": 4754.5,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "guard",
+          "kind": "breaker",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "forwarded": 30,
+            "failure": 30,
+            "openTransitions": 24,
+            "blocked": 1970,
+            "open": 1970,
+            "half-openTransitions": 23,
+            "probes": 23,
+            "probeFail": 23
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "partner",
+          "kind": "external",
+          "active": 0,
+          "slots": 2,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": 0.024,
+          "meanDepth": 0.0054,
+          "counts": {
+            "calls": 30,
+            "admitted": 30,
+            "starts": 30,
+            "waitMs": 27,
+            "enqueued": 5,
+            "served": 30,
+            "serviceMs": 240,
+            "failure": 30
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 0.9,
+          "meanService": 8,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 6
+        }
+      ],
+      "omitted": 15202
+    },
+    {
+      "name": "Parallel",
+      "now": 5000,
+      "processed": 9961,
+      "pending": 4,
+      "peak": 7,
+      "reason": "horizon",
+      "counts": {
+        "roots": 2000,
+        "success": 475,
+        "failed": 0,
+        "rejected": 1498,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1973,
+        "returned": 1973,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 4000,
+        "joined": 3965,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 8000,
+        "finished": 7911
+      },
+      "stock": {
+        "roots": 27,
+        "attempts": 27,
+        "downstream": 27,
+        "children": 35,
+        "jobs": 0,
+        "operations": 89
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "fan",
+            "id": "fork",
+            "join": "all"
+          },
+          {
+            "kind": "app",
+            "id": "left",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 8
+            }
+          },
+          {
+            "kind": "app",
+            "id": "right",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 14
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "fork",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "fork",
+            "to": "left",
+            "port": "branch",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "fork",
+            "to": "right",
+            "port": "branch",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 100,
+          "skew": 2,
+          "writes": 0,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "constant",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 0,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 2000,
+        "success": 475,
+        "failed": 0,
+        "rejected": 1498,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1973,
+        "returned": 1973,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 4000,
+        "joined": 3965,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 8000,
+        "finished": 7911
+      },
+      "offered": 400,
+      "throughput": 95,
+      "attemptThroughput": 394.6,
+      "physical": 400,
+      "background": 0,
+      "meanJobMs": null,
+      "amplification": 1,
+      "loss": 0.759249873289407,
+      "retainedSamples": 475,
+      "latency": {
+        "meanMs": 121.88105263157895,
+        "p50Ms": 125,
+        "p95Ms": 126,
+        "p99Ms": 126,
+        "maxMs": 126
+      },
+      "timeout": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 475,
+            "rejected": 1498
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 299.6,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "fork",
+          "kind": "fan",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 475,
+            "rejected": 1498
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 299.6,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "left",
+          "kind": "app",
+          "active": 2,
+          "slots": 2,
+          "queued": 16,
+          "oldestMs": 62.5,
+          "utilization": 0.99975,
+          "meanDepth": 15.581,
+          "counts": {
+            "calls": 2000,
+            "admitted": 1266,
+            "starts": 1250,
+            "waitMs": 77365,
+            "enqueued": 1264,
+            "served": 1248,
+            "serviceMs": 9984,
+            "reads": 1248,
+            "success": 1248,
+            "full": 734,
+            "rejected": 734
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 61.892,
+          "meanService": 8,
+          "readRate": 249.6,
+          "writeRate": 0,
+          "rejectRate": 146.8,
+          "localRefusalRate": 146.8,
+          "admitRate": 253.2
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "right",
+          "kind": "app",
+          "active": 2,
+          "slots": 2,
+          "queued": 15,
+          "oldestMs": 110,
+          "utilization": 0.99975,
+          "meanDepth": 15.7552,
+          "counts": {
+            "calls": 2000,
+            "admitted": 730,
+            "starts": 715,
+            "waitMs": 77883.5,
+            "enqueued": 728,
+            "served": 713,
+            "serviceMs": 9982,
+            "reads": 713,
+            "success": 713,
+            "full": 1270,
+            "rejected": 1270
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 108.92797202797203,
+          "meanService": 14,
+          "readRate": 142.6,
+          "writeRate": 0,
+          "rejectRate": 254,
+          "localRefusalRate": 254,
+          "admitRate": 146
+        }
+      ],
+      "omitted": 42740
+    },
+    {
+      "name": "Commerce",
+      "now": 5000,
+      "processed": 17601,
+      "pending": 7,
+      "peak": 15,
+      "reason": "horizon",
+      "counts": {
+        "roots": 2000,
+        "success": 320,
+        "failed": 0,
+        "rejected": 1655,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1975,
+        "returned": 1975,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 3994,
+        "joined": 3972,
+        "published": 1997,
+        "accepted": 367,
+        "refused": 1630,
+        "acked": 324,
+        "dead": 1,
+        "redelivered": 73,
+        "jobMs": 188822.5,
+        "operations": 13378,
+        "finished": 13200
+      },
+      "stock": {
+        "roots": 25,
+        "attempts": 25,
+        "downstream": 25,
+        "children": 22,
+        "jobs": 42,
+        "operations": 178
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "balance",
+            "id": "router",
+            "policy": "roundRobin"
+          },
+          {
+            "kind": "app",
+            "id": "east",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 8
+            }
+          },
+          {
+            "kind": "app",
+            "id": "west",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 8
+            }
+          },
+          {
+            "kind": "fan",
+            "id": "orders",
+            "join": "all"
+          },
+          {
+            "kind": "cache",
+            "id": "items",
+            "capacity": 50,
+            "ttl": 2000,
+            "hit": 1,
+            "miss": 2,
+            "coalesce": true
+          },
+          {
+            "kind": "sql",
+            "id": "store",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 12
+            },
+            "write": {
+              "kind": "fixed",
+              "ms": 20
+            }
+          },
+          {
+            "kind": "queue",
+            "id": "mail",
+            "capacity": 40,
+            "retries": 2
+          },
+          {
+            "kind": "worker",
+            "id": "send",
+            "slots": 2,
+            "service": {
+              "kind": "fixed",
+              "ms": 25
+            },
+            "failure": 0.2
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "router",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "router",
+            "to": "east",
+            "port": "backend",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "router",
+            "to": "west",
+            "port": "backend",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "east",
+            "to": "orders",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "west",
+            "to": "orders",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "orders",
+            "to": "items",
+            "port": "branch",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "items",
+            "to": "store",
+            "port": "origin",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "orders",
+            "to": "mail",
+            "port": "branch",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "mail",
+            "to": "send",
+            "port": "job",
+            "input": "consume",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 100,
+          "skew": 2,
+          "writes": 0.2,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "constant",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 0,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 2000,
+        "success": 320,
+        "failed": 0,
+        "rejected": 1655,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1975,
+        "returned": 1975,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 3994,
+        "joined": 3972,
+        "published": 1997,
+        "accepted": 367,
+        "refused": 1630,
+        "acked": 324,
+        "dead": 1,
+        "redelivered": 73,
+        "jobMs": 188822.5,
+        "operations": 13378,
+        "finished": 13200
+      },
+      "offered": 400,
+      "throughput": 64,
+      "attemptThroughput": 395,
+      "physical": 400,
+      "background": 64.8,
+      "meanJobMs": 582.7854938271605,
+      "amplification": 1,
+      "loss": 0.8379746835443038,
+      "retainedSamples": 320,
+      "latency": {
+        "meanMs": 65.8890625,
+        "p50Ms": 38.5,
+        "p95Ms": 149.5,
+        "p99Ms": 158.5,
+        "maxMs": 169.5
+      },
+      "timeout": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 320,
+            "rejected": 1655
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 331,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "router",
+          "kind": "balance",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 320,
+            "rejected": 1655
+          },
+          "routes": {
+            "east": 1000,
+            "west": 1000
+          },
+          "held": {
+            "east": 11,
+            "west": 14
+          },
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 331,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "east",
+          "kind": "app",
+          "active": 1,
+          "slots": 2,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": 0.7997,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 1000,
+            "admitted": 1000,
+            "starts": 1000,
+            "waitMs": 0,
+            "served": 999,
+            "serviceMs": 7992,
+            "reads": 800,
+            "success": 155,
+            "writes": 199,
+            "rejected": 834
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 0,
+          "meanService": 8,
+          "readRate": 160,
+          "writeRate": 39.8,
+          "rejectRate": 166.8,
+          "localRefusalRate": 0,
+          "admitRate": 200
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "west",
+          "kind": "app",
+          "active": 2,
+          "slots": 2,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": 0.7994,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 1000,
+            "admitted": 1000,
+            "starts": 1000,
+            "waitMs": 0,
+            "served": 998,
+            "serviceMs": 7984,
+            "writes": 188,
+            "reads": 810,
+            "success": 165,
+            "rejected": 821
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 0,
+          "meanService": 8,
+          "readRate": 162,
+          "writeRate": 37.6,
+          "rejectRate": 164.2,
+          "localRefusalRate": 0,
+          "admitRate": 200
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "orders",
+          "kind": "fan",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 1997,
+            "success": 320,
+            "rejected": 1655
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 331,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 50,
+          "liveKeys": 50,
+          "hitRatio": 0.5242236024844721,
+          "originPerMiss": 0.7310704960835509,
+          "id": "items",
+          "kind": "cache",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 1997,
+            "misses": 766,
+            "origins": 560,
+            "success": 1708,
+            "shared": 206,
+            "hits": 844,
+            "rejected": 267,
+            "evictions": 222,
+            "expired": 3
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 53.4,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "store",
+          "kind": "sql",
+          "active": 2,
+          "slots": 2,
+          "queued": 15,
+          "oldestMs": 104.5,
+          "utilization": 0.99795,
+          "meanDepth": 14.8987,
+          "counts": {
+            "calls": 947,
+            "admitted": 680,
+            "starts": 665,
+            "waitMs": 73681,
+            "enqueued": 678,
+            "served": 663,
+            "serviceMs": 9964,
+            "reads": 412,
+            "success": 663,
+            "writes": 251,
+            "full": 267,
+            "rejected": 267
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 110.79849624060151,
+          "meanService": 15.028657616892911,
+          "readRate": 82.4,
+          "writeRate": 50.2,
+          "rejectRate": 53.4,
+          "localRefusalRate": 53.4,
+          "admitRate": 136
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "mail",
+          "kind": "queue",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 1997,
+            "admitted": 367,
+            "success": 367,
+            "acks": 324,
+            "full": 1630,
+            "rejected": 1630,
+            "dead": 1
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 326,
+          "localRefusalRate": 326,
+          "admitRate": 73.4
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "send",
+          "kind": "worker",
+          "active": 2,
+          "slots": 2,
+          "queued": 40,
+          "oldestMs": 492,
+          "utilization": 0.99815,
+          "meanDepth": 39.4705,
+          "counts": {
+            "calls": 440,
+            "admitted": 440,
+            "starts": 400,
+            "waitMs": 187222.5,
+            "enqueued": 438,
+            "served": 398,
+            "serviceMs": 9950,
+            "failure": 74,
+            "writes": 67,
+            "success": 324,
+            "reads": 257
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 468.05625,
+          "meanService": 25,
+          "readRate": 51.4,
+          "writeRate": 13.4,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 88
+        }
+      ],
+      "omitted": 64190
+    },
+    {
+      "name": "Read replicas",
+      "now": 5000,
+      "processed": 7897,
+      "pending": 4,
+      "peak": 8,
+      "reason": "horizon",
+      "counts": {
+        "roots": 2000,
+        "success": 1897,
+        "failed": 0,
+        "rejected": 83,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1980,
+        "returned": 1980,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 6000,
+        "finished": 5940
+      },
+      "stock": {
+        "roots": 20,
+        "attempts": 20,
+        "downstream": 20,
+        "children": 0,
+        "jobs": 0,
+        "operations": 60
+      },
+      "version": "distributed-v2.0",
+      "manifest": {
+        "version": 2,
+        "semantics": "distributed-v2",
+        "seed": 42,
+        "nodes": [
+          {
+            "kind": "source",
+            "id": "web"
+          },
+          {
+            "kind": "replicas",
+            "id": "route",
+            "policy": "roundRobin"
+          },
+          {
+            "kind": "sql",
+            "id": "primary",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 12
+            },
+            "write": {
+              "kind": "fixed",
+              "ms": 20
+            }
+          },
+          {
+            "kind": "sql",
+            "id": "one",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 12
+            },
+            "write": {
+              "kind": "fixed",
+              "ms": 20
+            }
+          },
+          {
+            "kind": "sql",
+            "id": "two",
+            "slots": 2,
+            "waiting": 16,
+            "service": {
+              "kind": "fixed",
+              "ms": 12
+            },
+            "write": {
+              "kind": "fixed",
+              "ms": 20
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from": "web",
+            "to": "route",
+            "port": "next",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "route",
+            "to": "primary",
+            "port": "write",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "route",
+            "to": "one",
+            "port": "read",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          },
+          {
+            "from": "route",
+            "to": "two",
+            "port": "read",
+            "input": "call",
+            "delay": 0,
+            "weight": 1
+          }
+        ],
+        "workload": {
+          "duration": 5000,
+          "warmup": 0,
+          "keys": 100,
+          "skew": 2,
+          "writes": 0.3,
+          "segments": [
+            {
+              "at": 0,
+              "kind": "constant",
+              "rate": 400,
+              "end": 800,
+              "count": 100
+            }
+          ]
+        },
+        "retry": {
+          "deadline": 0,
+          "timeout": 0,
+          "retries": 0,
+          "base": 5,
+          "cap": 100,
+          "jitter": 0,
+          "on": [
+            "failure",
+            "timeout",
+            "rejected"
+          ]
+        },
+        "limits": {
+          "events": 2000000,
+          "pending": 50000,
+          "operations": 1000000,
+          "live": 10000,
+          "samples": 500000,
+          "traces": 1000
+        }
+      },
+      "initial": {
+        "roots": 0,
+        "attempts": 0,
+        "downstream": 0,
+        "children": 0,
+        "jobs": 0,
+        "operations": 0
+      },
+      "elapsed": 5000,
+      "window": {
+        "roots": 2000,
+        "success": 1897,
+        "failed": 0,
+        "rejected": 83,
+        "timedOut": 0,
+        "attempts": 2000,
+        "settled": 1980,
+        "returned": 1980,
+        "timeouts": 0,
+        "retries": 0,
+        "exhausted": 0,
+        "recovered": 0,
+        "deadlines": 0,
+        "wastedMs": 0,
+        "children": 0,
+        "joined": 0,
+        "published": 0,
+        "accepted": 0,
+        "refused": 0,
+        "acked": 0,
+        "dead": 0,
+        "redelivered": 0,
+        "jobMs": 0,
+        "operations": 6000,
+        "finished": 5940
+      },
+      "offered": 400,
+      "throughput": 379.4,
+      "attemptThroughput": 396,
+      "physical": 400,
+      "background": 0,
+      "meanJobMs": null,
+      "amplification": 1,
+      "loss": 0.04191919191919192,
+      "retainedSamples": 1897,
+      "latency": {
+        "meanMs": 47.83052187664734,
+        "p50Ms": 13.5,
+        "p95Ms": 175,
+        "p99Ms": 180,
+        "maxMs": 180
+      },
+      "timeout": {
+        "meanMs": null,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "maxMs": null
+      },
+      "components": [
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "web",
+          "kind": "source",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 1897,
+            "rejected": 83
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 16.6,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "route",
+          "kind": "replicas",
+          "active": 0,
+          "slots": 0,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": null,
+          "meanDepth": 0,
+          "counts": {
+            "calls": 2000,
+            "success": 1897,
+            "rejected": 83
+          },
+          "routes": {
+            "one": 702,
+            "primary": 597,
+            "two": 701
+          },
+          "held": {
+            "one": 1,
+            "two": 1
+          },
+          "meanWait": null,
+          "meanService": null,
+          "readRate": 0,
+          "writeRate": 0,
+          "rejectRate": 16.6,
+          "localRefusalRate": 0,
+          "admitRate": 0
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "primary",
+          "kind": "sql",
+          "active": 2,
+          "slots": 2,
+          "queued": 16,
+          "oldestMs": 142.5,
+          "utilization": 0.99375,
+          "meanDepth": 12.768,
+          "counts": {
+            "calls": 597,
+            "admitted": 514,
+            "starts": 498,
+            "waitMs": 62725,
+            "served": 496,
+            "serviceMs": 9920,
+            "writes": 496,
+            "success": 496,
+            "enqueued": 509,
+            "full": 83,
+            "rejected": 83
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 125.95381526104417,
+          "meanService": 20,
+          "readRate": 0,
+          "writeRate": 99.2,
+          "rejectRate": 16.6,
+          "localRefusalRate": 16.6,
+          "admitRate": 102.8
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "one",
+          "kind": "sql",
+          "active": 1,
+          "slots": 2,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": 0.84145,
+          "meanDepth": 0.1592,
+          "counts": {
+            "calls": 702,
+            "admitted": 702,
+            "starts": 702,
+            "waitMs": 796,
+            "served": 701,
+            "serviceMs": 8412,
+            "reads": 701,
+            "success": 701,
+            "enqueued": 267
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 1.1339031339031338,
+          "meanService": 12,
+          "readRate": 140.2,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 140.4
+        },
+        {
+          "breaker": "closed",
+          "openMs": 0,
+          "cacheEntries": 0,
+          "liveKeys": 0,
+          "hitRatio": null,
+          "originPerMiss": null,
+          "id": "two",
+          "kind": "sql",
+          "active": 1,
+          "slots": 2,
+          "queued": 0,
+          "oldestMs": null,
+          "utilization": 0.841,
+          "meanDepth": 0.1588,
+          "counts": {
+            "calls": 701,
+            "admitted": 701,
+            "starts": 701,
+            "waitMs": 794,
+            "enqueued": 265,
+            "served": 700,
+            "serviceMs": 8400,
+            "reads": 700,
+            "success": 700
+          },
+          "routes": {},
+          "held": {},
+          "meanWait": 1.1326676176890156,
+          "meanService": 12,
+          "readRate": 140,
+          "writeRate": 0,
+          "rejectRate": 0,
+          "localRefusalRate": 0,
+          "admitRate": 140.2
+        }
+      ],
+      "omitted": 25759
+    }
+  ],
+  "large": {
+    "version": 2,
+    "semantics": "distributed-v2",
+    "seed": 42,
+    "nodes": [
+      {
+        "kind": "source",
+        "id": "web"
+      },
+      {
+        "kind": "balance",
+        "id": "router",
+        "policy": "roundRobin"
+      },
+      {
+        "kind": "app",
+        "id": "east",
+        "slots": 2,
+        "waiting": 16,
+        "service": {
+          "kind": "fixed",
+          "ms": 8
+        }
+      },
+      {
+        "kind": "app",
+        "id": "west",
+        "slots": 2,
+        "waiting": 16,
+        "service": {
+          "kind": "fixed",
+          "ms": 8
+        }
+      },
+      {
+        "kind": "fan",
+        "id": "orders",
+        "join": "all"
+      },
+      {
+        "kind": "cache",
+        "id": "items",
+        "capacity": 50,
+        "hit": 1,
+        "miss": 2,
+        "ttl": 2000,
+        "coalesce": true
+      },
+      {
+        "kind": "sql",
+        "id": "store",
+        "slots": 2,
+        "waiting": 16,
+        "service": {
+          "kind": "fixed",
+          "ms": 12
+        },
+        "write": {
+          "kind": "fixed",
+          "ms": 20
+        }
+      },
+      {
+        "kind": "queue",
+        "id": "mail",
+        "capacity": 40,
+        "retries": 2
+      },
+      {
+        "kind": "worker",
+        "id": "send",
+        "slots": 2,
+        "service": {
+          "kind": "fixed",
+          "ms": 25
+        },
+        "failure": 0.2
+      }
+    ],
+    "edges": [
+      {
+        "from": "web",
+        "to": "router",
+        "port": "next",
+        "input": "call",
+        "delay": 0,
+        "weight": 1
+      },
+      {
+        "from": "router",
+        "to": "east",
+        "port": "backend",
+        "input": "call",
+        "delay": 0,
+        "weight": 1
+      },
+      {
+        "from": "router",
+        "to": "west",
+        "port": "backend",
+        "input": "call",
+        "delay": 0,
+        "weight": 1
+      },
+      {
+        "from": "east",
+        "to": "orders",
+        "port": "next",
+        "input": "call",
+        "delay": 0,
+        "weight": 1
+      },
+      {
+        "from": "west",
+        "to": "orders",
+        "port": "next",
+        "input": "call",
+        "delay": 0,
+        "weight": 1
+      },
+      {
+        "from": "orders",
+        "to": "items",
+        "port": "branch",
+        "input": "call",
+        "delay": 0,
+        "weight": 1
+      },
+      {
+        "from": "items",
+        "to": "store",
+        "port": "origin",
+        "input": "call",
+        "delay": 0,
+        "weight": 1
+      },
+      {
+        "from": "orders",
+        "to": "mail",
+        "port": "branch",
+        "input": "call",
+        "delay": 0,
+        "weight": 1
+      },
+      {
+        "from": "mail",
+        "to": "send",
+        "port": "job",
+        "input": "consume",
+        "delay": 0,
+        "weight": 1
+      }
+    ],
+    "workload": {
+      "duration": 400000,
+      "warmup": 0,
+      "keys": 100,
+      "skew": 2,
+      "writes": 0.2,
+      "segments": [
+        {
+          "at": 0,
+          "kind": "constant",
+          "rate": 400,
+          "end": 800,
+          "count": 100
+        }
+      ]
+    },
+    "retry": {
+      "deadline": 0,
+      "timeout": 0,
+      "retries": 0,
+      "base": 5,
+      "cap": 100,
+      "jitter": 0,
+      "on": [
+        "failure",
+        "timeout",
+        "rejected"
+      ]
+    },
+    "limits": {
+      "events": 5000000,
+      "pending": 50000,
+      "operations": 3000000,
+      "live": 10000,
+      "samples": 500000,
+      "traces": 1000
+    }
+  },
+  "limited": {
+    "version": 2,
+    "semantics": "distributed-v2",
+    "seed": 42,
+    "nodes": [
+      {
+        "kind": "source",
+        "id": "web"
+      },
+      {
+        "kind": "fan",
+        "id": "fork",
+        "join": "all"
+      },
+      {
+        "kind": "app",
+        "id": "left",
+        "slots": 2,
+        "waiting": 16,
+        "service": {
+          "kind": "fixed",
+          "ms": 8
+        }
+      },
+      {
+        "kind": "app",
+        "id": "right",
+        "slots": 2,
+        "waiting": 16,
+        "service": {
+          "kind": "fixed",
+          "ms": 14
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "web",
+        "to": "fork",
+        "port": "next",
+        "input": "call",
+        "delay": 0,
+        "weight": 1
+      },
+      {
+        "from": "fork",
+        "to": "left",
+        "port": "branch",
+        "input": "call",
+        "delay": 0,
+        "weight": 1
+      },
+      {
+        "from": "fork",
+        "to": "right",
+        "port": "branch",
+        "input": "call",
+        "delay": 0,
+        "weight": 1
+      }
+    ],
+    "workload": {
+      "duration": 5000,
+      "warmup": 0,
+      "keys": 100,
+      "skew": 2,
+      "writes": 0,
+      "segments": [
+        {
+          "at": 0,
+          "kind": "constant",
+          "rate": 400,
+          "end": 800,
+          "count": 100
+        }
+      ]
+    },
+    "retry": {
+      "deadline": 0,
+      "timeout": 1,
+      "retries": 8,
+      "base": 0,
+      "cap": 100,
+      "jitter": 0,
+      "on": [
+        "failure",
+        "timeout",
+        "rejected"
+      ]
+    },
+    "limits": {
+      "events": 2000000,
+      "pending": 50000,
+      "operations": 12000,
+      "live": 10000,
+      "samples": 500000,
+      "traces": 1000
+    }
+  },
+  "trials": [
+    {
+      "name": "commerce",
+      "i": 0,
+      "ms": 10404.007400000002,
+      "events": 1406363,
+      "eventsPerSecond": 135175.1249234982,
+      "roots": 160000,
+      "requestsPerSecond": 15378.689561485699,
+      "successfulPerSecond": 2168.587461789002,
+      "amplification": 1,
+      "peakPending": 19,
+      "cacheEntries": 48,
+      "rssMiB": 143.01171875,
+      "reason": "horizon"
+    },
+    {
+      "name": "commerce",
+      "i": 1,
+      "ms": 10471.828499999996,
+      "events": 1406363,
+      "eventsPerSecond": 134299.65931928702,
+      "roots": 160000,
+      "requestsPerSecond": 15279.089033973394,
+      "successfulPerSecond": 2154.5425424031732,
+      "amplification": 1,
+      "peakPending": 19,
+      "cacheEntries": 48,
+      "rssMiB": 143.04296875,
+      "reason": "horizon"
+    },
+    {
+      "name": "commerce",
+      "i": 2,
+      "ms": 9845.675599999995,
+      "events": 1406363,
+      "eventsPerSecond": 142840.680227165,
+      "roots": 160000,
+      "requestsPerSecond": 16250.78933130806,
+      "successfulPerSecond": 2291.564430581078,
+      "amplification": 1,
+      "peakPending": 19,
+      "cacheEntries": 48,
+      "rssMiB": 143.390625,
+      "reason": "horizon"
+    },
+    {
+      "name": "limit",
+      "i": 0,
+      "ms": 195.7983000000022,
+      "events": 15326,
+      "eventsPerSecond": 78274.4283275178,
+      "roots": 334,
+      "requestsPerSecond": 1705.8370782585766,
+      "successfulPerSecond": 0,
+      "amplification": 8.98502994011976,
+      "peakPending": 23,
+      "cacheEntries": 0,
+      "rssMiB": 144.57421875,
+      "reason": "operations"
+    },
+    {
+      "name": "limit",
+      "i": 1,
+      "ms": 143.9626999999964,
+      "events": 15326,
+      "eventsPerSecond": 106458.13116870122,
+      "roots": 334,
+      "requestsPerSecond": 2320.0454006489763,
+      "successfulPerSecond": 0,
+      "amplification": 8.98502994011976,
+      "peakPending": 23,
+      "cacheEntries": 0,
+      "rssMiB": 144.6328125,
+      "reason": "operations"
+    },
+    {
+      "name": "limit",
+      "i": 2,
+      "ms": 87.97910000000411,
+      "events": 15326,
+      "eventsPerSecond": 174200.46351916858,
+      "roots": 334,
+      "requestsPerSecond": 3796.3561800471293,
+      "successfulPerSecond": 0,
+      "amplification": 8.98502994011976,
+      "peakPending": 23,
+      "cacheEntries": 0,
+      "rssMiB": 143.37890625,
+      "reason": "operations"
+    },
+    {
+      "name": "cached",
+      "i": 0,
+      "ms": 48.83160000000498,
+      "events": 7391,
+      "eventsPerSecond": 151356.90823153954,
+      "roots": 2000,
+      "requestsPerSecond": 40957.085166158715,
+      "successfulPerSecond": 40895.649538409474,
+      "amplification": 1,
+      "peakPending": 5,
+      "cacheEntries": 50,
+      "rssMiB": 143.17578125,
+      "reason": "horizon"
+    },
+    {
+      "name": "cached",
+      "i": 1,
+      "ms": 51.12380000000121,
+      "events": 7391,
+      "eventsPerSecond": 144570.63050868333,
+      "roots": 2000,
+      "requestsPerSecond": 39120.722637987645,
+      "successfulPerSecond": 39062.041554030664,
+      "amplification": 1,
+      "peakPending": 5,
+      "cacheEntries": 50,
+      "rssMiB": 143.19140625,
+      "reason": "horizon"
+    },
+    {
+      "name": "cached",
+      "i": 2,
+      "ms": 73.18009999999776,
+      "events": 7391,
+      "eventsPerSecond": 100997.40229926203,
+      "roots": 2000,
+      "requestsPerSecond": 27329.83420356164,
+      "successfulPerSecond": 27288.839452256296,
+      "amplification": 1,
+      "peakPending": 5,
+      "cacheEntries": 50,
+      "rssMiB": 143.19140625,
+      "reason": "horizon"
+    }
+  ]
+}

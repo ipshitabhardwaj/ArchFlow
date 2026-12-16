@@ -1,5 +1,9 @@
 # Implementation gates
 
+## Phase 4 review boundary
+
+The [experiment report](docs/phase-4-report.md) covers eight stages. Preserve the Phase 3 checkpoint and reproduce earlier gates, then probe distributed partial termination. Validate snapshot immutability, archival migration and bounded Worker ownership before comparing seeds. Check statistics and sweep grids against independent fixtures. Run counterfactuals and eight real suites before reviewing observability and reports. Require the production Chrome workflows, numerical parity, measured resources and the full repository check. Key risks include selection bias, censored work, stale messages, partial grids and browser quotas. Stop for review here. Earlier roadmap references to comparison now fall within this milestone. Fault scheduling remains deferred.
+
 ## Phase 3 review boundary
 
 The [distributed review](docs/phase-3-report.md) adds v2 typed DAGs and scheduled calls alongside v1. Stages A–F cover graph and lifecycle, routing, cache and SQL, jobs, resilience and joins. G integrates the local workspace. H runs independent schedules, mutations, analytical checks, Chrome and repeated benchmarks. Preserve serial fixtures and predeclared limits. No future milestone started.

@@ -1,5 +1,13 @@
 # Progress
 
+## Phase 4 • Experiment workbench • 2026-12-16
+
+Phase 3 local checkpoint be73992. See [review and reproduction](docs/phase-4-report.md) and [distributed audit](docs/audits/distributed-reliability.md). Added apps/web/src/lab, engine observation barriers, distributed-v2.1 accounting fixes, tests/distributed-audit.test.ts, scripts/experiments.mjs and scripts/experiment-browser.mjs. Local histories, seeded sweeps, SLOs, paired comparisons, counterfactuals, Pareto analysis and bounded observations are available from either studio.
+
+Frozen installation and root pnpm check cover 167 tests, four schemas, 92 analytical checks and 66 historical comparisons. The separate scoped run measured 99.57% lines and 94.49% branches across distributed.ts and models.ts. Both prior Chrome suites passed. The new Chrome run processed 1,265,694 events in 3556 ms end to end, with no outstanding Workers at the end of the session. The eight Node suites ran 102 replications. Evidence lives under docs/experiments/evidence.
+
+Storage quotas, browser main-thread rendering, prefix sampling and short-horizon inference remain limitations. Chrome desktop was exercised. Other browser and accessibility combinations remain unverified. No high-severity issue remains confirmed. Stop here for review before any next milestone.
+
 ## Phase 3 • Distributed execution • 2026-12-16
 
 Phase 2 checkpoint 2bc8592. See the [engineering report](docs/phase-3-report.md) for commands, measured results, corrections and limitations. Added distributed-v2 contracts and schema, isolated dispatch path, reusable model state, fourteen examples, module Worker and studio workspace. Source lives in packages/contracts, packages/simulation-engine and apps/web. Evidence lives under docs/distributed.

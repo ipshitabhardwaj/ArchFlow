@@ -1,5 +1,16 @@
 # Working in ArchFlow
 
+## Experiments and comparison
+
+1. Finish editing and check the draft saved. Choose **Experiments** in either studio. This reads the last saved model. A missing or invalid draft raises an alert. Check Architecture before launching. Select a built-in example if needed.
+2. Enter a project name and an experiment name. Configure distinct comma-separated seeds and the requested observation interval. Expand service objectives to set the minimum success fraction and any additional thresholds. Run the experiment. Stopped snapshots appear in local History. Use the saved project selector to switch histories.
+3. Choose a name to inspect its seed table, fingerprint, components and bottleneck evidence. Choose **Duplicate & edit** and add a parameter with a single changed value for a variant. **Replay** reruns the immutable original. A Test button compares a measured candidate against its source. Clear selection and select history checkboxes in baseline-first order to build another comparison.
+4. For capacity choose Direct reads, add a rate sweep and run it. Open **Capacity planning**. For a turnkey stochastic comparison choose **Traffic envelope** under Reproducible suites. Suites use their own preset inputs. Cancel all stops outstanding work across projects. Stop affects one point. Wait for the unsaved indicator to clear before navigating away.
+5. Run **Commerce**, then open **Comparison**. Minimize modeled cost and maximize success throughput. Inspect objective failures separately. **Observability** and **Trace explorer** read the first selected run and its first seed. Filter retained roots by outcome or slow threshold. Missing evidence can reflect truncation.
+6. Save configuration exports the first selected snapshot. Import it to prepare a fresh run. The JSON, CSV and HTML buttons export all selected trials. Open the HTML in a browser to print. A trash button permanently removes a stopped record after confirmation. Corrupt records have a separate removal action. Browser storage and reports may contain architecture details.
+
+## Serial studio
+
 1. Follow the [setup](../../README.md). Start with **Standard workload**. Press **Run simulation** and open **Overview**, **Components** and **Diagnostics**. Results appear after real execution.
 2. Open **Database overload** and run. Select SQL, change Connection pool to 8 and press Enter. The earlier result stays labeled until you run again. Compare throughput, loss, backlog and latency together. **Expanded SQL pool** reproduces the edit. **Application bottleneck** constrains compute and **Balanced pipeline** adds a second compute stage.
 3. Use **New project** for a blank draft. Click or drag one traffic source and one or more app or SQL stations. Connect each right port to the next left port or use **Connect to** in the inspector. Select a line to set one-way delay. Delete an edge before changing its endpoints. Only a single directed chain can run. Select a warning to locate a missing input.

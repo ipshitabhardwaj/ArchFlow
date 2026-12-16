@@ -1,0 +1,5 @@
+# Modeled cost and dominance
+
+Enable Resource cost and enter nonnegative assumptions in one consistent unit per modeled configuration. Sum application instances × instance coefficient, application workers × slot coefficient, SQL connections × SQL coefficient, worker slots × worker coefficient and configured cache entries × key coefficient. Everything else is unpriced. The model excludes utilization billing, duration, transfer and provider tariffs. Disabled means undefined. Enabled zero coefficients explicitly price resources at zero.
+
+Choose a metric to minimize and another to maximize. Each eligible completed point must have both values for all seeds. Compare means within compatible workloads, using identical price assumptions when cost is selected. A point is dominated when another has no larger x and no smaller y, with at least one strict improvement. Coincident ties survive. SLO failure does not invalidate a measured point. Review objectives separately. Ranking ignores uncertainty and depends on tested alternatives.

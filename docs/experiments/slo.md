@@ -1,0 +1,5 @@
+# Service objectives
+
+Each completed seed is evaluated against its own observations. Optional inclusive maxima apply to successful P95 and P99 in ms, rejection and timeout fractions and mean acknowledged job delay in ms. Optional minimum success throughput uses requests per virtual second. A success fraction minimum is mandatory, default 0.95. Even a configured zero minimum cannot pass a zero success fraction. Set a meaningful positive threshold and review outstanding work. Serial manifests reject timeout and job objectives.
+
+No observed denominator gives insufficient data for the corresponding objective. A known breach takes precedence over missing metrics. Zero successful exits never pass a latency test. A limited trial is labeled limited. A failed, running, cancelled or missing replication set is incomplete. Completed groups pass only if every requested seed passes every configured target. This is a worst-observed point criterion, with no confidence-bound or future reliability guarantee.
