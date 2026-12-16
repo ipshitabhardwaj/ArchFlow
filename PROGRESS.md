@@ -1,5 +1,11 @@
 # Progress
 
+## Phase 2 • Browser studio • 2026-12-15
+
+Local checkpoint cdd4a62 preserves the audited repository. Added apps/web, the read-only occupancy adapter, scripts/studio.mjs, [architecture notes](docs/architecture/frontend.md), [guide](docs/ui/user-guide.md), [review and reproduction commands](docs/phase-2-report.md) and docs/ui/evidence. Phase 1 and audit measurements remain unchanged.
+
+Frozen install and pnpm check cover production build, strict types, schemas, 114 tests (97 original), demo replay and 48 analytical checks. The first final formatting pass flagged scripts/studio.mjs, reformatted before repeating verification. The separate node scripts/studio.mjs Chrome run passed 20 grouped checks including 11 Node comparisons. Balanced had a small floating difference. A 1,440,051-event run reached its terminal message in 3.59 s with a 33.8 ms maximum heartbeat gap. These measurements apply only to this machine and browser. Browser storage, sampled observations and serial-v1 constrain the workflow. Other browsers remain unverified. Stop for engineering review.
+
 ## Phase 1.5 • Reliability audit • 2026-12-15
 
 [Full audit and reproduction commands](docs/audits/phase-1-reliability.md). No commit existed. Before edits, archived all 60 original nonignored files in docs/audits/baseline.tar. The initial frozen gate passed 78 tests and 48 analytical comparisons. Engine 0.1.1 fixes three reproduced defects involving reset configuration, nonfinite diagnostic rates and serialization hooks. Added a bounded trace start offset. See packages/simulation-engine/src, tests, scripts, benchmarks, docs/audits and updated simulation references. No Phase 2 work.

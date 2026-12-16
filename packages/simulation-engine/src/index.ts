@@ -366,6 +366,16 @@ export class Simulation {
   inspect() {
     return this.#runState.inspect();
   }
+  /** Detached instantaneous gauges without sorting the latency samples. */
+  occupancy() {
+    return Array.from(this.#runState.stations, ([id, s]) => ({
+      id,
+      active: s.active,
+      depth: s.depth,
+      capacity: s.capacity,
+      rejections: s.measured.rejections,
+    }));
+  }
   result() {
     return this.#runState.result();
   }

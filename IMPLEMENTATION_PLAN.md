@@ -1,5 +1,7 @@
 # Implementation gates
 
+The [Phase 2 review](docs/phase-2-report.md) covers the local serial-v1 studio through production module Worker execution, bounded live observations and replay. Verify with the full repository check and the installed-Chrome suite. Preserve the pre-studio checkpoint cdd4a62 and earlier measurements. Stop here for review.
+
 Each row depends on the preceding gate. Review evidence before moving on. At kickoff inspect the actual code and revise scope and risks explicitly. All phases require the existing checks to remain green.
 
 | Phase and scope           | Acceptance evidence                                                                                                                                                                                                                                                                                        | Primary risk                                 |

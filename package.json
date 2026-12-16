@@ -7,8 +7,12 @@
     "node": ">=22.20 <23"
   },
   "scripts": {
-    "build": "tsc -p packages/contracts && tsc -p packages/simulation-engine",
-    "typecheck": "tsc --noEmit",
+    "kernel": "tsc -p packages/contracts && tsc -p packages/simulation-engine",
+    "build": "pnpm kernel && pnpm --filter @archflow/web build",
+    "typecheck": "tsc --noEmit && tsc -p apps/web --noEmit",
+    "dev": "pnpm --filter @archflow/web dev",
+    "preview": "pnpm --filter @archflow/web preview",
+    "e2e": "node scripts/studio.mjs",
     "test": "vitest run",
     "schemas": "pnpm build && node scripts/schemas.mjs",
     "demo": "node scripts/demo.mjs",

@@ -4,6 +4,14 @@ Design. Simulate. Break. Optimize.
 
 ArchFlow turns versioned serial service architectures into repeatable queueing experiments. The headless TypeScript kernel executes traffic through finite application and SQL pools, records observed latency and occupancy, and retains bounded traces. A simulation cannot guarantee real infrastructure performance.
 
+## Architecture studio
+
+After local verification run `corepack pnpm dev` and open http://127.0.0.1:5173. Pick Database overload, run, inspect the SQL queue, then change the pool from two to eight and rerun. Projects autosave to this browser origin. Export a project to keep layout and labels across origins.
+
+Use `corepack pnpm build` for apps/web/dist, `corepack pnpm preview` for loopback production preview and `corepack pnpm e2e` after building for the separate installed-Chrome suite. This last command refreshes screenshots and timing data in docs/ui/evidence. On Windows use corepack.cmd.
+
+See the [studio guide](docs/ui/user-guide.md), [frontend design](docs/architecture/frontend.md) and [Phase 2 evidence](docs/phase-2-report.md).
+
 ## Local verification
 
 Use Node 22.20.0 with Corepack and pnpm 10.28.2. From the repository root run
@@ -13,7 +21,7 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm check
 ```
 
-With pnpm available directly, use `pnpm install --frozen-lockfile` and `pnpm check`. The check builds both packages before resolving workspace declaration imports, checks strict types and schema drift, runs Vitest, replays both demos, runs the analytical suite and checks formatting. After intentional schema changes run `pnpm schemas` and review the diff.
+With pnpm available directly, use `pnpm install --frozen-lockfile` and `pnpm check`. The check builds the shared packages and studio before resolving workspace declaration imports, checks strict types and schema drift, runs Vitest, replays both demos, runs the analytical suite and checks formatting. After intentional schema changes run `pnpm schemas` and review the diff.
 
 ## Headless experiments
 
@@ -42,4 +50,4 @@ Across 60 steady-state runs, 48 aggregate checks passed. The local million-event
 - [Contract decisions](docs/adr/001-contracts.md) and [execution trade-offs](docs/adr/002-execution.md)
 - [Milestone criteria](IMPLEMENTATION_PLAN.md) and [verification record](PROGRESS.md)
 
-No browser, backend, multiplayer, AI or deployment services are included at this gate. No API key or database is required.
+No backend, multiplayer, AI or deployment services are included at this gate. No API key or database is required.

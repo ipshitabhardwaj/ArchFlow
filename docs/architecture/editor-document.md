@@ -1,0 +1,9 @@
+# Project JSON v1
+
+apps/web/src/editor.ts defines the strict project object. The fields are editorVersion (1), name, model, layout, traceLimit, traceStart and minimap. Each layout record has id, name and numeric x and y in canvas coordinates. IDs join these records to model.architecture.nodes. Display names never seed random streams. traceStart selects startup or measurement. Pan, zoom, panel sizes, history, execution pace and session data are transient.
+
+Model follows the manifest schema with an explicitly relaxed lower bound on node count. Disconnected drafts and incomplete experiments can be saved. Import checks unique IDs, layout correspondence, source consistency and each edge. Shared parseManifest over the model enforces the complete serial graph, supported versions, budgets and workload constraints for execution and executable export. Bare manifests pass that parser before getting a default layout. Editor and manifest imports are UTF-8 JSON capped at 256 KiB. Results are separate exports and cannot initialize a project.
+
+The browser stores JSON at archflow.v1.<project UUID> and the current UUID at archflow.current. This synchronous store is adequate for small, bounded documents written only on commits. Examples and imports open as new local projects. A damaged current record triggers a warning and a fresh standard project. Unreadable records are omitted from the picker. On storage failure export manually before leaving. Storage limits and eviction are browser-specific. Tabs have no conflict resolution. The last writer wins.
+
+A commit clones the draft and updates at most 50 undo entries. A field commits on blur or Enter. A drag commits on release. New edits invalidate redo. An immutable validated execution snapshot and captured names remain separate. Semantic edits invalidate overlays and mark the earlier result. Display-only changes preserve result identity.

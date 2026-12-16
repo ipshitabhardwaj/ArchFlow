@@ -1,0 +1,9 @@
+# Browser studio
+
+The Vite entry at apps/web/src/main.tsx owns editor transactions, selection, project switching and panel layout. React state and a single session hook suffice for one local document and one foreground experiment. The architecture model has no dependency on React Flow. Canvas.tsx derives custom nodes and edges and commits drag positions on release. Inspector.tsx uses native controls and shared field components from ui.tsx. Dock.tsx renders measurements, traces, diagnostics and a small SVG cumulative plot. The plot requires only three linear series, so it needs no chart runtime.
+
+[Document conversion](editor-document.md) uses @archflow/contracts at import and before execution. [The Worker](worker-protocol.md) imports the same @archflow/simulation-engine as the CLI. The only added engine API is Simulation.occupancy() in packages/simulation-engine/src/index.ts. It copies slot counts, waiting depth, capacity and measured rejections without reading latency samples. This leaves simulation semantics and result serialization unchanged.
+
+Document validation and stale comparisons are memoized on document or snapshot changes. Progress never writes history or storage. React still updates the canvas node data and active dock on published packets. Large diagrams can cost more than the three-node timing fixture. Progress throttling bounds this work independently of the event count. No frame-rate guarantee is assumed.
+
+Run on localhost or HTTPS for Web Crypto, UUIDs and module Workers. Assets and Inter are local. No remote project storage or external application API is used. Serve the production dist directory with JavaScript module MIME types at the site root. The test-only Vite host in apps/web/serve.mjs uses loopback ports 5192 and 4182. See the [review](../phase-2-report.md) for actual browser coverage.
