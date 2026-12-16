@@ -32,8 +32,9 @@ compare(
   load("overload"),
   "c49e20ffebb1c18c19bfc130c9336ad116ab3e83b82defb3667a33e79e9ec578",
 );
-writeFileSync(
-  "docs/audits/data/replay.json",
-  JSON.stringify({ identity, records }, null, 2),
-);
+if (!process.argv.includes("--check"))
+  writeFileSync(
+    "docs/audits/data/replay.json",
+    JSON.stringify({ identity, records }, null, 2),
+  );
 console.log(records.length, "normalized matches");

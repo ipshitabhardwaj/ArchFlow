@@ -1,0 +1,7 @@
+# Routing and fan-in
+
+At entry, balance selects one backend. Every configured target is eligible, including a full station or open breaker. Capacity rejection returns to the caller without local failover. Edge order determines round-robin order, contiguous integer weighted cycles, and first tie for least active. Least active counts dispatched calls awaiting a full return, including link transit and queues. Timed-out downstream work holds its reservation until return. Random uses an isolated uniform draw per selection. Replicas use these policies among read endpoints.
+
+The consistent ring sorts 128 points per backend by unsigned hash of decimal point index, slash and backend ID. Hashing starts from the existing FNV-1a stream seed and applies xor shifts 16, 15 and 16 with 32-bit multipliers 0x7feb352d and 0x846ca68b between shifts. Equal points retain edge order. Key hash uses the decimal key. Take the clockwise lower bound, wrapping to zero. Membership changes are compared across runs. No live reconfiguration.
+
+Fan issues 2–8 child calls in link order and joins explicitly at the caller. All waits for every result and returns the last observed non-success if any. First resolves on the earliest success, or last failure if none succeeds. Other calls continue. No other merge waits on multiple inputs. Root deadlines terminate the caller's wait only. Reference checks include min/max branch timelines, mixed failure, conserved children, integer shares and ring redistribution.

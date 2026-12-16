@@ -1,0 +1,5 @@
+# Cache aside
+
+Each cache starts cold with its own key set. A read checks presence at entry. Expiration is inclusive at fill time plus ttl. Expired entries are purged lazily on lookup and before insertion. liveKeys counts unexpired entries, cacheEntries counts allocated records. A hit touches recency immediately and returns after hit ms. A miss costs miss ms before forwarding to origin. Only successful origin replies populate. Refresh moves the key to most recent and resets expiry. At capacity the oldest live key is evicted.
+
+Without coalescing, concurrent misses independently fetch. With coalescing, a miss finding an in-progress lookup shares its result, waiting at least the miss cost. Every caller remains an operation. A write bypasses the cache and invalidates on success. An older concurrent read can refill afterward. No value versions, coherence, or invalidation broadcasts. Independently test lookup order, LRU and TTL against an offline last-use list, including exact expiry. The cold burst pair differs only in sharing.

@@ -1,0 +1,872 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 2
+    },
+    "semantics": {
+      "type": "string",
+      "const": "distributed-v2"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "nodes": {
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "source"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "app"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+              },
+              "slots": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              },
+              "waiting": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "service": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "fixed"
+                      },
+                      "ms": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3600000
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "ms"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "exponential"
+                      },
+                      "meanMs": {
+                        "type": "number",
+                        "minimum": 0.001,
+                        "maximum": 3600000
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "meanMs"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "slots",
+              "waiting",
+              "service"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "external"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+              },
+              "slots": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              },
+              "waiting": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "service": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "fixed"
+                      },
+                      "ms": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3600000
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "ms"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "exponential"
+                      },
+                      "meanMs": {
+                        "type": "number",
+                        "minimum": 0.001,
+                        "maximum": 3600000
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "meanMs"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "failure": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "slots",
+              "waiting",
+              "service",
+              "failure"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "sql"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+              },
+              "slots": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              },
+              "waiting": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "service": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "fixed"
+                      },
+                      "ms": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3600000
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "ms"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "exponential"
+                      },
+                      "meanMs": {
+                        "type": "number",
+                        "minimum": 0.001,
+                        "maximum": 3600000
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "meanMs"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "write": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "fixed"
+                      },
+                      "ms": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3600000
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "ms"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "exponential"
+                      },
+                      "meanMs": {
+                        "type": "number",
+                        "minimum": 0.001,
+                        "maximum": 3600000
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "meanMs"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "slots",
+              "waiting",
+              "service",
+              "write"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "worker"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+              },
+              "slots": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              },
+              "service": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "fixed"
+                      },
+                      "ms": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3600000
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "ms"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "exponential"
+                      },
+                      "meanMs": {
+                        "type": "number",
+                        "minimum": 0.001,
+                        "maximum": 3600000
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "meanMs"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "failure": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "slots",
+              "service",
+              "failure"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "queue"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+              },
+              "capacity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "retries": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "capacity",
+              "retries"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "balance"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+              },
+              "policy": {
+                "type": "string",
+                "enum": [
+                  "roundRobin",
+                  "weighted",
+                  "random",
+                  "leastActive",
+                  "hash"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "policy"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "replicas"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+              },
+              "policy": {
+                "type": "string",
+                "enum": [
+                  "roundRobin",
+                  "weighted",
+                  "random",
+                  "leastActive",
+                  "hash"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "policy"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "fan"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+              },
+              "join": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "first"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "join"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "cache"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+              },
+              "capacity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "ttl": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 3600000
+              },
+              "hit": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600000
+              },
+              "miss": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600000
+              },
+              "coalesce": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "capacity",
+              "ttl",
+              "hit",
+              "miss",
+              "coalesce"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "bucket"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+              },
+              "burst": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              },
+              "refill": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 100000
+              },
+              "cost": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "burst",
+              "refill",
+              "cost"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "breaker"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+              },
+              "threshold": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              },
+              "cooldown": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 3600000
+              },
+              "probes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "threshold",
+              "cooldown",
+              "probes"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "edges": {
+      "maxItems": 128,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+          },
+          "port": {
+            "type": "string",
+            "enum": [
+              "next",
+              "backend",
+              "read",
+              "write",
+              "origin",
+              "branch",
+              "job"
+            ]
+          },
+          "input": {
+            "type": "string",
+            "enum": [
+              "call",
+              "consume"
+            ]
+          },
+          "delay": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3600000
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "port",
+          "input",
+          "delay",
+          "weight"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "workload": {
+      "type": "object",
+      "properties": {
+        "duration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "warmup": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86399999
+        },
+        "keys": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "skew": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "writes": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "segments": {
+          "minItems": 1,
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600000
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "constant",
+                  "poisson",
+                  "burst",
+                  "ramp"
+                ]
+              },
+              "rate": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 100000
+              },
+              "end": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 100000
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              }
+            },
+            "required": [
+              "at",
+              "kind",
+              "rate",
+              "end",
+              "count"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "duration",
+        "warmup",
+        "keys",
+        "skew",
+        "writes",
+        "segments"
+      ],
+      "additionalProperties": false
+    },
+    "retry": {
+      "type": "object",
+      "properties": {
+        "deadline": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "timeout": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "base": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "cap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "jitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "on": {
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "timeout",
+              "rejected",
+              "failure",
+              "open"
+            ]
+          }
+        }
+      },
+      "required": [
+        "deadline",
+        "timeout",
+        "retries",
+        "base",
+        "cap",
+        "jitter",
+        "on"
+      ],
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "events": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50000000
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "operations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "live": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "traces": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "events",
+        "pending",
+        "operations",
+        "live",
+        "samples",
+        "traces"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "semantics",
+    "seed",
+    "nodes",
+    "edges",
+    "workload",
+    "retry",
+    "limits"
+  ],
+  "additionalProperties": false
+}

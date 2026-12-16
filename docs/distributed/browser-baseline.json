@@ -1,0 +1,696 @@
+{
+  "chrome": "159.0.8154.59",
+  "node": "v22.20.0",
+  "engineVersion": "0.1.1",
+  "checks": [
+    "development standard Worker parity",
+    "production standard Worker parity",
+    "trace waterfall and station focus",
+    "production overload Worker parity",
+    "stale model warning",
+    "production edited pool Worker parity",
+    "production Expanded SQL pool Worker parity",
+    "production Application bottleneck Worker parity",
+    "production Balanced pipeline Worker parity",
+    "production same runtime replay Worker parity",
+    "pause, stale response, step, resume, cancel",
+    "malformed response recovery",
+    "keyboard and pointer movement transactions preserve manifest",
+    "production new chain Worker parity",
+    "create, connect, validation, undo, redo, import, export, refresh",
+    "production large Worker parity",
+    "production paced to fast replay Worker parity",
+    "responsive while executing, rapid reset and rerun",
+    "limited run clearly labeled",
+    "no uncaught page errors"
+  ],
+  "runs": [
+    {
+      "name": "standard",
+      "prod": false,
+      "hash": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1",
+      "nodeHash": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1",
+      "delta": 0,
+      "events": 35639,
+      "global": {
+        "generated": 7129,
+        "completed": 7123,
+        "dropped": 2,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 4
+      },
+      "throughput": 118.46,
+      "p95": 88.28559531215433,
+      "dropRate": 0,
+      "components": [
+        [
+          "api",
+          0.23689850567997023,
+          0
+        ],
+        [
+          "orders",
+          0.7349168482236385,
+          0
+        ]
+      ],
+      "module": true,
+      "ticks": 34,
+      "gap": 253.59999999403954,
+      "progress": 2,
+      "maxBytes": 25171,
+      "ready": 500.5,
+      "end": 830.4000000059605,
+      "updates": [
+        759.9000000059605,
+        764
+      ],
+      "cpu": 193.7999999821186
+    },
+    {
+      "name": "standard",
+      "prod": true,
+      "hash": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1",
+      "nodeHash": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1",
+      "delta": 0,
+      "events": 35639,
+      "global": {
+        "generated": 7129,
+        "completed": 7123,
+        "dropped": 2,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 4
+      },
+      "throughput": 118.46,
+      "p95": 88.28559531215433,
+      "dropRate": 0,
+      "components": [
+        [
+          "api",
+          0.23689850567997023,
+          0
+        ],
+        [
+          "orders",
+          0.7349168482236385,
+          0
+        ]
+      ],
+      "module": true,
+      "ticks": 56,
+      "gap": 71.5,
+      "progress": 5,
+      "maxBytes": 22724,
+      "ready": 250.10000002384186,
+      "end": 830.1000000238419,
+      "updates": [
+        353,
+        467.30000001192093,
+        565.5,
+        648,
+        762.2000000178814
+      ],
+      "cpu": 501.5000000298023
+    },
+    {
+      "name": "overload",
+      "prod": true,
+      "hash": "90cb0cf00776d0f2a4559c5c0952d6564ead7a571764d65b46091def79ad5641",
+      "nodeHash": "90cb0cf00776d0f2a4559c5c0952d6564ead7a571764d65b46091def79ad5641",
+      "delta": 0,
+      "events": 95966,
+      "global": {
+        "generated": 21526,
+        "completed": 9867,
+        "dropped": 11635,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 24
+      },
+      "throughput": 164.06,
+      "p95": 194.45595090140705,
+      "dropRate": 0.5418342269883825,
+      "components": [
+        [
+          "api",
+          0.7161683210487882,
+          0
+        ],
+        [
+          "orders",
+          1,
+          9701
+        ]
+      ],
+      "module": true,
+      "ticks": 90,
+      "gap": 41.900000005960464,
+      "progress": 10,
+      "maxBytes": 22601,
+      "ready": 216.09999999403954,
+      "end": 1098.5,
+      "updates": [
+        311.7000000178814,
+        414.7000000178814,
+        526.5,
+        603.9000000059605,
+        684.8000000119209,
+        758.5,
+        827.7000000178814,
+        905.7000000178814,
+        973.5,
+        1041.5999999940395
+      ],
+      "cpu": 671.7000000476837
+    },
+    {
+      "name": "edited pool",
+      "prod": true,
+      "hash": "5f1cd39a468268dc1976c1ba883440462e8b0e29fccf6b7a29eb0e4234eb3227",
+      "nodeHash": "5f1cd39a468268dc1976c1ba883440462e8b0e29fccf6b7a29eb0e4234eb3227",
+      "delta": 0,
+      "events": 107616,
+      "global": {
+        "generated": 21526,
+        "completed": 21517,
+        "dropped": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 9
+      },
+      "throughput": 357.98,
+      "p95": 49.946535042377946,
+      "dropRate": 0,
+      "components": [
+        [
+          "api",
+          0.7161683210487882,
+          0
+        ],
+        [
+          "orders",
+          0.5489506525204259,
+          0
+        ]
+      ],
+      "module": true,
+      "ticks": 92,
+      "gap": 37.19999998807907,
+      "progress": 9,
+      "maxBytes": 23186,
+      "ready": 230.09999999403954,
+      "end": 1089.699999988079,
+      "updates": [
+        319.19999998807907,
+        438.2999999821186,
+        528.7999999821186,
+        612.4000000059605,
+        701.9000000059605,
+        786.5999999940395,
+        861.6999999880791,
+        950.6999999880791,
+        1030.4000000059605
+      ],
+      "cpu": 636.8999999761581
+    },
+    {
+      "name": "Expanded SQL pool",
+      "prod": true,
+      "hash": "5f1cd39a468268dc1976c1ba883440462e8b0e29fccf6b7a29eb0e4234eb3227",
+      "nodeHash": "5f1cd39a468268dc1976c1ba883440462e8b0e29fccf6b7a29eb0e4234eb3227",
+      "delta": 0,
+      "events": 107616,
+      "global": {
+        "generated": 21526,
+        "completed": 21517,
+        "dropped": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 9
+      },
+      "throughput": 357.98,
+      "p95": 49.946535042377946,
+      "dropRate": 0,
+      "components": [
+        [
+          "api",
+          0.7161683210487882,
+          0
+        ],
+        [
+          "orders",
+          0.5489506525204259,
+          0
+        ]
+      ],
+      "module": true,
+      "ticks": 107,
+      "gap": 43.70000001788139,
+      "progress": 11,
+      "maxBytes": 23186,
+      "ready": 236.09999999403954,
+      "end": 1284.5,
+      "updates": [
+        318.40000000596046,
+        441.40000000596046,
+        517.9000000059605,
+        582.5999999940395,
+        670.7000000178814,
+        764.8000000119209,
+        866.5999999940395,
+        943.3000000119209,
+        1038.5999999940395,
+        1145.7000000178814,
+        1235.0999999940395
+      ],
+      "cpu": 813.0000001192093
+    },
+    {
+      "name": "Application bottleneck",
+      "prod": true,
+      "hash": "9fcd99c9d33a009a6c9fd6d213fbf0180d06fb4c09a94fcd9ac796c8f512732c",
+      "nodeHash": "9fcd99c9d33a009a6c9fd6d213fbf0180d06fb4c09a94fcd9ac796c8f512732c",
+      "delta": 0,
+      "events": 23254,
+      "global": {
+        "generated": 7129,
+        "completed": 2998,
+        "dropped": 4097,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 34
+      },
+      "throughput": 50.02,
+      "p95": 692.6477664470221,
+      "dropRate": 0.5777477629579605,
+      "components": [
+        [
+          "api",
+          1,
+          3422
+        ],
+        [
+          "orders",
+          0.30701111702657896,
+          0
+        ]
+      ],
+      "module": true,
+      "ticks": 66,
+      "gap": 38,
+      "progress": 3,
+      "maxBytes": 16390,
+      "ready": 395.80000001192093,
+      "end": 756.3000000119209,
+      "updates": [
+        511.80000001192093,
+        600.5,
+        706.6999999880791
+      ],
+      "cpu": 317.39999997615814
+    },
+    {
+      "name": "Balanced pipeline",
+      "prod": true,
+      "hash": "51e60f7478a399588a4e613f8b6636afc09b84fae4f83abd9a369ea19337835a",
+      "nodeHash": "619d1a21ebbb8af3f59b9ae16f217a9480be133bf03ad0ec0c6a52f329af7fe1",
+      "delta": 2.9103830456733704e-11,
+      "events": 49898,
+      "global": {
+        "generated": 7129,
+        "completed": 7126,
+        "dropped": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 3
+      },
+      "throughput": 118.48,
+      "p95": 55.20248182418072,
+      "dropRate": 0,
+      "components": [
+        [
+          "api",
+          0.23689850567997023,
+          0
+        ],
+        [
+          "checkout",
+          0.1466383239139314,
+          0
+        ],
+        [
+          "orders",
+          0.18374470317748276,
+          0
+        ]
+      ],
+      "module": true,
+      "ticks": 110,
+      "gap": 71.60000002384186,
+      "progress": 9,
+      "maxBytes": 26835,
+      "ready": 300.2000000178814,
+      "end": 1353.5,
+      "updates": [
+        385.7000000178814,
+        556,
+        634.4000000059605,
+        708.6000000238419,
+        799.5,
+        885.3000000119209,
+        991.9000000059605,
+        1165.5,
+        1311.1000000238419
+      ],
+      "cpu": 884
+    },
+    {
+      "name": "same runtime replay",
+      "prod": true,
+      "hash": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1",
+      "nodeHash": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1",
+      "delta": 0,
+      "events": 35639,
+      "global": {
+        "generated": 7129,
+        "completed": 7123,
+        "dropped": 2,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 4
+      },
+      "throughput": 118.46,
+      "p95": 88.28559531215433,
+      "dropRate": 0,
+      "components": [
+        [
+          "api",
+          0.23689850567997023,
+          0
+        ],
+        [
+          "orders",
+          0.7349168482236385,
+          0
+        ]
+      ],
+      "module": true,
+      "ticks": 54,
+      "gap": 37.19999998807907,
+      "progress": 4,
+      "maxBytes": 25172,
+      "ready": 196.5,
+      "end": 626.7999999821186,
+      "updates": [
+        273.59999999403954,
+        347.2999999821186,
+        436.2999999821186,
+        532.2999999821186
+      ],
+      "cpu": 370.10000002384186
+    },
+    {
+      "name": "new chain",
+      "prod": true,
+      "hash": "26514f4566e0a65abbdd30bdb9d4396c930aec0bf7f7d6944844d290808f61c9",
+      "nodeHash": "26514f4566e0a65abbdd30bdb9d4396c930aec0bf7f7d6944844d290808f61c9",
+      "delta": 0,
+      "events": 36242,
+      "global": {
+        "generated": 7249,
+        "completed": 7246,
+        "dropped": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 3
+      },
+      "throughput": 121.68,
+      "p95": 84.59656361313682,
+      "dropRate": 0,
+      "components": [
+        [
+          "app1",
+          0.24340543600648223,
+          0
+        ],
+        [
+          "sql1",
+          0.723710274930561,
+          0
+        ]
+      ],
+      "module": true,
+      "ticks": 59,
+      "gap": 38.400000005960464,
+      "progress": 4,
+      "maxBytes": 24573,
+      "ready": 247.2000000178814,
+      "end": 690.5999999940395,
+      "updates": [
+        322,
+        411.30000001192093,
+        510.30000001192093,
+        599
+      ],
+      "cpu": 396
+    },
+    {
+      "name": "large",
+      "prod": true,
+      "hash": "50c0e35e658cfd04549cf60ca834422fb75a5372ef3a11ae3d788d2645bc4981",
+      "nodeHash": "50c0e35e658cfd04549cf60ca834422fb75a5372ef3a11ae3d788d2645bc4981",
+      "delta": 0,
+      "events": 1440051,
+      "global": {
+        "generated": 288029,
+        "completed": 287937,
+        "dropped": 87,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 5
+      },
+      "throughput": 119.97364016736401,
+      "p95": 83.99750175746158,
+      "dropRate": 0.0002963510469908166,
+      "components": [
+        [
+          "api",
+          0.24001800651084806,
+          0
+        ],
+        [
+          "orders",
+          0.7212529468065131,
+          85
+        ]
+      ],
+      "module": true,
+      "ticks": 1023,
+      "gap": 62.80000001192093,
+      "progress": 136,
+      "maxBytes": 22625,
+      "ready": 327.2000000178814,
+      "end": 11835.5,
+      "updates": [
+        405.2000000178814,
+        557.3000000119209,
+        617.2000000178814,
+        716.6000000238419,
+        830.4000000059605,
+        894.9000000059605,
+        983.4000000059605,
+        1080,
+        1156.2000000178814,
+        1229.800000011921,
+        1298.6000000238419,
+        1379.2000000178814,
+        1449.1000000238419,
+        1541.6000000238419,
+        1614.1000000238419,
+        1683.1000000238419,
+        1752,
+        1842.4000000059605,
+        1926.2000000178814,
+        2008.4000000059605,
+        2092.7000000178814,
+        2174.800000011921,
+        2277.2000000178814,
+        2344.800000011921,
+        2420.800000011921,
+        2516.5,
+        2593.600000023842,
+        2674.5,
+        2755.7000000178814,
+        2820.800000011921,
+        2910.4000000059605,
+        3002.7000000178814,
+        3078.100000023842,
+        3160.100000023842,
+        3260.4000000059605,
+        3327.4000000059605,
+        3403.300000011921,
+        3477.9000000059605,
+        3583.4000000059605,
+        3655.800000011921,
+        3729.4000000059605,
+        3812.800000011921,
+        3889.4000000059605,
+        3958,
+        4037.800000011921,
+        4116.600000023842,
+        4191.800000011921,
+        4260.4000000059605,
+        4342,
+        4423.300000011921,
+        4506.100000023842,
+        4592.600000023842,
+        4682.5,
+        4758.5,
+        4846.5,
+        4942.800000011921,
+        5015.5,
+        5084.800000011921,
+        5156.200000017881,
+        5237.9000000059605,
+        5316.4000000059605,
+        5397.9000000059605,
+        5479.200000017881,
+        5552,
+        5637.9000000059605,
+        5711.800000011921,
+        5792.100000023842,
+        5857.700000017881,
+        5940.300000011921,
+        6016.100000023842,
+        6085.9000000059605,
+        6153.200000017881,
+        6229.300000011921,
+        6322.600000023842,
+        6414.5,
+        6496.200000017881,
+        6576.600000023842,
+        6659.700000017881,
+        6731.800000011921,
+        6830.600000023842,
+        6898.600000023842,
+        6979.300000011921,
+        7049.800000011921,
+        7132.100000023842,
+        7222,
+        7311.4000000059605,
+        7392.300000011921,
+        7481.700000017881,
+        7552.200000017881,
+        7624.4000000059605,
+        7704.800000011921,
+        7784.100000023842,
+        7860.4000000059605,
+        7948.100000023842,
+        8016.4000000059605,
+        8097.300000011921,
+        8188.100000023842,
+        8281.90000000596,
+        8357.200000017881,
+        8439.800000011921,
+        8522.40000000596,
+        8603,
+        8682.5,
+        8765.700000017881,
+        8850.5,
+        8935.100000023842,
+        9000.5,
+        9107.600000023842,
+        9184.90000000596,
+        9252.5,
+        9327,
+        9431.100000023842,
+        9528.90000000596,
+        9606.100000023842,
+        9684,
+        9757.200000017881,
+        9829.600000023842,
+        9899.100000023842,
+        9982.40000000596,
+        10094.200000017881,
+        10160.800000011921,
+        10234.300000011921,
+        10328.600000023842,
+        10407.100000023842,
+        10481.40000000596,
+        10562.5,
+        10642.200000017881,
+        10721.700000017881,
+        10801.90000000596,
+        10896,
+        10961.700000017881,
+        11044.5,
+        11114.300000011921,
+        11203.800000011921,
+        11271.300000011921,
+        11369.100000023842
+      ],
+      "cpu": 7410.3000002503395
+    },
+    {
+      "name": "paced to fast replay",
+      "prod": true,
+      "hash": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1",
+      "nodeHash": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1",
+      "delta": 0,
+      "events": 35639,
+      "global": {
+        "generated": 7129,
+        "completed": 7123,
+        "dropped": 2,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 4
+      },
+      "throughput": 118.46,
+      "p95": 88.28559531215433,
+      "dropRate": 0,
+      "components": [
+        [
+          "api",
+          0.23689850567997023,
+          0
+        ],
+        [
+          "orders",
+          0.7349168482236385,
+          0
+        ]
+      ],
+      "module": true,
+      "ticks": 93,
+      "gap": 35.80000001192093,
+      "progress": 8,
+      "maxBytes": 22746,
+      "ready": 230.30000001192093,
+      "end": 1146.300000011921,
+      "updates": [
+        303,
+        378.80000001192093,
+        468.69999998807907,
+        760.0999999940395,
+        843.5,
+        915.1999999880791,
+        999.6999999880791,
+        1072.699999988079
+      ],
+      "cpu": 360.8000000715256
+    }
+  ],
+  "build": {
+    "index-Csif6j3v.css": 30710,
+    "index-DFfdRUwM.js": 495935,
+    "inter-latin-wght-normal-Dx4kXJAl.woff2": 48256,
+    "simulation.worker-BCNwyuu4.js": 87254
+  },
+  "devStartupMs": 5136.5999999940395,
+  "productionStartupMs": 1582,
+  "cancelMs": 19.400000005960464,
+  "interactionMs": 258.77560000000085
+}

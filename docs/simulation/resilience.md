@@ -1,0 +1,9 @@
+# Deadlines and overload
+
+The root deadline is scheduled before the first attempt. Each attempt timeout is scheduled before its downstream dispatch. Zero disables the corresponding timer. At equal times the earlier scheduler insertion wins, including deadline before timeout before completion. Stale timers do nothing but consume scheduler budget. A timeout settles the attempt once. Downstream calls, side effects, child operations and jobs continue. No new retry can start after terminal settlement. Wasted ms records the full service time of visits released after their caller attempt expired, excluding independent jobs. This proxy can include work shared with other calls.
+
+Eligible statuses are failure, rejected, timeout and open. Attempt index starts at zero. Retry delay is min(cap, base × 2^index) × (1 − jitter × U) ms with a separate uniform stream. Retries are additional attempts, at most eight. Deadline expiration during backoff terminates the root. Global failed, rejected, timedOut and success are disjoint. Open is a rejection. Each attempt can time out independently.
+
+A bucket starts at burst tokens. At a call, add refill × elapsedMs / 1000 capped at burst. Subtract cost if affordable, otherwise immediately reject. There is no implicit token waiting queue. Stations and jobs explicitly wait up to configured room, then reject.
+
+Breakers count consecutive actual downstream non-success replies. Success resets the streak. At threshold the breaker opens and blocks calls for cooldown ms. A scheduled transition enables up to probes test calls. Any failed probe reopens. All configured probes must succeed to close. Excess calls are rejected during testing. Epochs prevent late responses from changing a newer state. Caller timeouts do not fabricate dependency failures. Open time excludes half-open testing. Blocked calls count avoided direct dispatches, without assuming a counterfactual throughput gain.

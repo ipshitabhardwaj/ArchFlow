@@ -1,0 +1,175 @@
+.graph .entry small {
+  white-space: nowrap;
+  flex: none;
+}
+.graph .library {
+  display: grid;
+  gap: 4px;
+}
+.graph .library button {
+  justify-content: start;
+  gap: 12px;
+  height: 38px;
+}
+.graph .library svg,
+.graph .brand svg {
+  color: #a6acff;
+}
+.graph .sectionHead {
+  padding: 0 18px;
+}
+.graph .right fieldset {
+  padding: 17px;
+}
+.graph .stack {
+  text-transform: none;
+  gap: 13px;
+}
+.graph .stack label {
+  display: grid;
+  gap: 6px;
+}
+.graph label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+.graph input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+}
+.graph .top {
+  overflow-x: auto;
+}
+.graph .commands {
+  overflow: auto;
+  flex: none;
+}
+.graph .canvas {
+  background: #10131b;
+}
+.graph .canvas .react-flow__controls button {
+  background: #202535;
+  fill: #cbd4e9;
+  border-color: #34394b;
+}
+.graph .arrange {
+  position: absolute;
+  right: 16px;
+  top: 15px;
+  background: #202535;
+}
+.graph .dock {
+  height: 240px;
+}
+.graph .dock nav {
+  padding: 0 22px;
+  flex: none;
+  height: 44px;
+}
+.graph .canvas .react-flow__controls {
+  width: auto;
+  position: absolute;
+  background: transparent;
+  border: none;
+}
+.graph .canvas .react-flow__controls button svg {
+  fill: currentColor;
+}
+.graph .dock .panel {
+  min-height: 0;
+}
+.graph .dock .stats {
+  grid-template-columns: repeat(5, 1fr);
+}
+.graph .stats {
+  gap: 15px;
+}
+.graph .stats strong {
+  font-size: 17px;
+}
+.graph .hint,
+.graph [role="alert"] {
+  padding: 13px 22px;
+  background: #181b26;
+  color: #b7c1d9;
+}
+.graph [role="alert"] {
+  color: #ffd080;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  max-height: 130px;
+  overflow: auto;
+}
+.infra {
+  display: grid;
+  gap: 10px;
+  border: 1.5px solid #495368;
+  background: #1c2230;
+  border-radius: 9px;
+  width: 176px;
+  padding: 15px;
+  font-size: 14px;
+  --t: #a4abff;
+}
+.infra.queue,
+.infra.worker,
+.infra.source {
+  --t: #66d9bf;
+}
+.infra.sql,
+.infra.cache {
+  --t: #f7bf73;
+}
+.infra svg,
+.infra strong {
+  color: var(--t);
+}
+.infra .react-flow__handle {
+  width: 11px;
+  height: 11px;
+  background: #141823;
+  border: 2px solid var(--t);
+}
+.infra code {
+  color: #adb6ce;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.infra span {
+  font-size: 13px;
+}
+.selected .infra {
+  border-color: #a9abff;
+  box-shadow: 0 0 0 3px #828fff33;
+}
+.graph .pathRow {
+  display: grid;
+  grid-template-columns: 130px 240px 180px 1fr;
+  text-align: left;
+  width: 100%;
+  border-bottom: 1px solid #292e39;
+}
+.graph .pathRow b {
+  color: #b5bcff;
+}
+.graph .top .pick {
+  width: 195px;
+}
+.graph .top a {
+  white-space: nowrap;
+}
+.graph .panel p {
+  margin: 12px 0;
+}
+.graph td {
+  max-width: 700px;
+}
+.graph .right {
+  overflow-wrap: anywhere;
+}
+.graph .commands strong {
+  color: #77dab9;
+}
+.graph .row {
+  gap: 9px;
+}

@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 
 import "./studio.css";
+import { GraphStudio } from "./GraphStudio";
 import {
   add,
   empty,
@@ -315,6 +316,13 @@ function Studio() {
           </svg>
           ArchFlow
         </div>
+        <button
+          disabled={live}
+          className="link"
+          onClick={() => location.assign("?distributed")}
+        >
+          Distributed
+        </button>
         <i />
         <Btn tip="Projects and examples" disabled={live} onClick={projectsMenu}>
           <FolderOpen />
@@ -707,6 +715,6 @@ function Studio() {
 }
 createRoot(document.getElementById("root")!).render(
   <ReactFlowProvider>
-    <Studio />
+    {location.search === "?distributed" ? <GraphStudio /> : <Studio />}
   </ReactFlowProvider>,
 );

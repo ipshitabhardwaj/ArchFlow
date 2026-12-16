@@ -97,34 +97,36 @@ for (const rates of [
   cells.push({ rates, manifest, runs });
   console.log(rates, rows.slice(-10)[0]);
 }
-writeFileSync(
-  "docs/audits/data/tandem.json",
-  JSON.stringify({ identity, cells, rows }, null, 2),
-);
-writeFileSync(
-  "docs/audits/data/tandem.md",
-  [
-    "# Tandem results",
-    "",
-    "| Service rates/s | Metric | Expected | Mean | SE | Relative error | Limit | Verdict |",
-    "|---|---|---:|---:|---:|---:|---:|---|",
-    ...rows.map(
-      (r) =>
-        "| " +
-        [
-          r.rates.join("/"),
-          r.metric,
-          r.expected.toPrecision(6),
-          r.mean.toPrecision(6),
-          r.se.toPrecision(4),
-          (100 * r.relative).toFixed(4) + "%",
-          r.absolute ? "0.01 abs" : 100 * r.tolerance + "%",
-          r.pass ? "Pass" : "Fail",
-        ].join(" | ") +
-        " |",
-    ),
-  ].join("\n"),
-);
+if (!process.argv.includes("--check"))
+  writeFileSync(
+    "docs/audits/data/tandem.json",
+    JSON.stringify({ identity, cells, rows }, null, 2),
+  );
+if (!process.argv.includes("--check"))
+  writeFileSync(
+    "docs/audits/data/tandem.md",
+    [
+      "# Tandem results",
+      "",
+      "| Service rates/s | Metric | Expected | Mean | SE | Relative error | Limit | Verdict |",
+      "|---|---|---:|---:|---:|---:|---:|---|",
+      ...rows.map(
+        (r) =>
+          "| " +
+          [
+            r.rates.join("/"),
+            r.metric,
+            r.expected.toPrecision(6),
+            r.mean.toPrecision(6),
+            r.se.toPrecision(4),
+            (100 * r.relative).toFixed(4) + "%",
+            r.absolute ? "0.01 abs" : 100 * r.tolerance + "%",
+            r.pass ? "Pass" : "Fail",
+          ].join(" | ") +
+          " |",
+      ),
+    ].join("\n"),
+  );
 assert.deepEqual(
   rows.filter((r) => !r.pass),
   [],

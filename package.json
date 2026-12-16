@@ -18,7 +18,7 @@
     "demo": "node scripts/demo.mjs",
     "validate:queues": "node scripts/analytical.mjs",
     "benchmark": "node benchmarks/run.mjs",
-    "check": "pnpm build && pnpm typecheck && node scripts/schemas.mjs --check && pnpm test && node scripts/demo.mjs --check && node scripts/analytical.mjs --check && prettier --check ."
+    "check": "pnpm build && pnpm typecheck && node scripts/schemas.mjs --check && pnpm test && node scripts/demo.mjs --check && node scripts/analytical.mjs --check && node scripts/tandem.mjs --check && node scripts/replay-audit.mjs --check && prettier --check ."
   },
   "devDependencies": {
     "@archflow/contracts": "workspace:*",

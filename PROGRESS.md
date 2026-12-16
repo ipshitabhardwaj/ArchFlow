@@ -1,5 +1,11 @@
 # Progress
 
+## Phase 3 • Distributed execution • 2026-12-16
+
+Phase 2 checkpoint 2bc8592. See the [engineering report](docs/phase-3-report.md) for commands, measured results, corrections and limitations. Added distributed-v2 contracts and schema, isolated dispatch path, reusable model state, fourteen examples, module Worker and studio workspace. Source lives in packages/contracts, packages/simulation-engine and apps/web. Evidence lives under docs/distributed.
+
+Frozen installation and pnpm check include 142 tests, 48 original checks, 44 tandem comparisons and 66 historical matches. Vitest includes 1,200 prior and 2,000 new generated cases. Separate Chrome runs cover 20 legacy checks and 13 distributed comparisons. Six mutation tests detected defects. Commerce processed 1,406,363 events in a median 9.54 s under concurrent load. The retry fork reached its configured ceiling. Trace prefixes, live-key estimates, local draft persistence, continued downstream work and uncontrolled benchmark contention limit interpretation. Stop at Phase 3 for review.
+
 ## Phase 2 • Browser studio • 2026-12-15
 
 Local checkpoint cdd4a62 preserves the audited repository. Added apps/web, the read-only occupancy adapter, scripts/studio.mjs, [architecture notes](docs/architecture/frontend.md), [guide](docs/ui/user-guide.md), [review and reproduction commands](docs/phase-2-report.md) and docs/ui/evidence. Phase 1 and audit measurements remain unchanged.

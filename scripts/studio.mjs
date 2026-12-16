@@ -15,7 +15,7 @@ import {
   statSync,
 } from "node:fs";
 import assert from "node:assert/strict";
-const dir = "docs/ui/evidence/";
+const dir = "docs/distributed/serial/";
 mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
 const log = {

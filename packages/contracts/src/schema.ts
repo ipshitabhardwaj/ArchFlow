@@ -1,3 +1,4 @@
+import { distributedSchema } from "./distributed.js";
 import { z } from "zod";
 
 const id = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/);
@@ -63,6 +64,7 @@ export type Workload = z.infer<typeof workloadSchema>;
 export type Manifest = z.infer<typeof manifestSchema>;
 export type Component = Architecture["nodes"][number];
 export const schemas = {
+  distributed: distributedSchema,
   architecture: architectureSchema,
   workload: workloadSchema,
   manifest: manifestSchema,

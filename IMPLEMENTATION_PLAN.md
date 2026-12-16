@@ -1,5 +1,9 @@
 # Implementation gates
 
+## Phase 3 review boundary
+
+The [distributed review](docs/phase-3-report.md) adds v2 typed DAGs and scheduled calls alongside v1. Stages A–F cover graph and lifecycle, routing, cache and SQL, jobs, resilience and joins. G integrates the local workspace. H runs independent schedules, mutations, analytical checks, Chrome and repeated benchmarks. Preserve serial fixtures and predeclared limits. No future milestone started.
+
 The [Phase 2 review](docs/phase-2-report.md) covers the local serial-v1 studio through production module Worker execution, bounded live observations and replay. Verify with the full repository check and the installed-Chrome suite. Preserve the pre-studio checkpoint cdd4a62 and earlier measurements. Stop here for review.
 
 Each row depends on the preceding gate. Review evidence before moving on. At kickoff inspect the actual code and revise scope and risks explicitly. All phases require the existing checks to remain green.

@@ -1,0 +1,802 @@
+{
+  "identity": {
+    "engineVersion": "0.1.1",
+    "buildId": "15d4560111b51bf3fdb9b4ef52659d8240ed423f0d1e7a31e2f8e8375fe6ad05",
+    "runtime": "v22.20.0",
+    "platform": "win32-x64"
+  },
+  "hardware": {
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "logicalCPUs": 16,
+    "ramBytes": 16868974592,
+    "freeBytes": 1651187712,
+    "os": "Windows_NT",
+    "release": "10.0.26300",
+    "version": "Windows 11 Home Single Language"
+  },
+  "command": "node benchmarks/run.mjs --audit",
+  "workloads": [
+    {
+      "name": "example",
+      "manifest": {
+        "version": 1,
+        "semantics": "serial-v1",
+        "architecture": {
+          "version": 1,
+          "nodes": [
+            {
+              "kind": "client",
+              "id": "shop"
+            },
+            {
+              "kind": "app",
+              "id": "api",
+              "queueCapacity": 32,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              },
+              "workers": 4
+            },
+            {
+              "kind": "sql",
+              "id": "orders",
+              "queueCapacity": 20,
+              "service": {
+                "kind": "exponential",
+                "meanMs": 12
+              },
+              "connections": 2
+            }
+          ],
+          "edges": [
+            {
+              "kind": "request",
+              "from": "shop",
+              "to": "api",
+              "delayMs": 2
+            },
+            {
+              "kind": "request",
+              "from": "api",
+              "to": "orders",
+              "delayMs": 1
+            }
+          ]
+        },
+        "workload": {
+          "version": 1,
+          "source": "shop",
+          "arrivals": "poisson",
+          "ratePerSecond": 120,
+          "durationMs": 60000,
+          "warmupMs": 10000
+        },
+        "seed": 42,
+        "limits": {
+          "maxEvents": 100000,
+          "maxInFlight": 10000
+        }
+      },
+      "runs": [
+        {
+          "events": 35639,
+          "generated": 7129,
+          "completed": 7123,
+          "dropped": 2,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 4,
+          "ms": 216.10300000000007,
+          "eventsPerSecond": 164916.72952249617,
+          "sampledRssMiB": 59.48046875,
+          "peakPending": 11,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1"
+        },
+        {
+          "events": 35639,
+          "generated": 7129,
+          "completed": 7123,
+          "dropped": 2,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 4,
+          "ms": 190.4299000000001,
+          "eventsPerSecond": 187150.23218517672,
+          "sampledRssMiB": 58.80078125,
+          "peakPending": 11,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1"
+        },
+        {
+          "events": 35639,
+          "generated": 7129,
+          "completed": 7123,
+          "dropped": 2,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 4,
+          "ms": 92.91480000000001,
+          "eventsPerSecond": 383566.45012419974,
+          "sampledRssMiB": 57.2578125,
+          "peakPending": 11,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1"
+        },
+        {
+          "events": 35639,
+          "generated": 7129,
+          "completed": 7123,
+          "dropped": 2,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 4,
+          "ms": 98.49539999999979,
+          "eventsPerSecond": 361834.15672204056,
+          "sampledRssMiB": 57.34375,
+          "peakPending": 11,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1"
+        },
+        {
+          "events": 35639,
+          "generated": 7129,
+          "completed": 7123,
+          "dropped": 2,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 4,
+          "ms": 93.36119999999983,
+          "eventsPerSecond": 381732.4541672565,
+          "sampledRssMiB": 57.48046875,
+          "peakPending": 11,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1"
+        }
+      ],
+      "median": {
+        "events": 35639,
+        "generated": 7129,
+        "completed": 7123,
+        "dropped": 2,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 4,
+        "ms": 98.49539999999979,
+        "eventsPerSecond": 361834.15672204056,
+        "sampledRssMiB": 57.34375,
+        "peakPending": 11,
+        "retained": 16,
+        "reason": "horizon",
+        "fingerprint": "1055b0bb4c6f43bf64374ee4f849aab4166ec5d4fd8aceac1c76a82627efcbd1"
+      },
+      "rangeMs": [
+        92.91480000000001,
+        216.10300000000007
+      ],
+      "maxRssMiB": 59.48046875
+    },
+    {
+      "name": "standard",
+      "manifest": {
+        "version": 1,
+        "semantics": "serial-v1",
+        "architecture": {
+          "version": 1,
+          "nodes": [
+            {
+              "kind": "client",
+              "id": "shop"
+            },
+            {
+              "kind": "app",
+              "id": "api",
+              "queueCapacity": 32,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              },
+              "workers": 4
+            },
+            {
+              "kind": "sql",
+              "id": "orders",
+              "queueCapacity": 20,
+              "service": {
+                "kind": "exponential",
+                "meanMs": 12
+              },
+              "connections": 2
+            }
+          ],
+          "edges": [
+            {
+              "kind": "request",
+              "from": "shop",
+              "to": "api",
+              "delayMs": 2
+            },
+            {
+              "kind": "request",
+              "from": "api",
+              "to": "orders",
+              "delayMs": 1
+            }
+          ]
+        },
+        "workload": {
+          "version": 1,
+          "source": "shop",
+          "arrivals": "poisson",
+          "ratePerSecond": 120,
+          "durationMs": 240000,
+          "warmupMs": 10000
+        },
+        "seed": 42,
+        "limits": {
+          "maxEvents": 300000,
+          "maxInFlight": 10000
+        }
+      },
+      "runs": [
+        {
+          "events": 142805,
+          "generated": 28567,
+          "completed": 28537,
+          "dropped": 21,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 9,
+          "ms": 509.07400000000007,
+          "eventsPerSecond": 280519.1386713915,
+          "sampledRssMiB": 67.09765625,
+          "peakPending": 11,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "e5dbc0d413963ac62b36122783ade53354c5e82a487735ef969bf0ae3c9da849"
+        },
+        {
+          "events": 142805,
+          "generated": 28567,
+          "completed": 28537,
+          "dropped": 21,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 9,
+          "ms": 1041.4441000000006,
+          "eventsPerSecond": 137122.09805595895,
+          "sampledRssMiB": 67.80078125,
+          "peakPending": 11,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "e5dbc0d413963ac62b36122783ade53354c5e82a487735ef969bf0ae3c9da849"
+        },
+        {
+          "events": 142805,
+          "generated": 28567,
+          "completed": 28537,
+          "dropped": 21,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 9,
+          "ms": 915.0909000000001,
+          "eventsPerSecond": 156055.53502936155,
+          "sampledRssMiB": 68.390625,
+          "peakPending": 11,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "e5dbc0d413963ac62b36122783ade53354c5e82a487735ef969bf0ae3c9da849"
+        },
+        {
+          "events": 142805,
+          "generated": 28567,
+          "completed": 28537,
+          "dropped": 21,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 9,
+          "ms": 1007.6299999999992,
+          "eventsPerSecond": 141723.64856147606,
+          "sampledRssMiB": 69.29296875,
+          "peakPending": 11,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "e5dbc0d413963ac62b36122783ade53354c5e82a487735ef969bf0ae3c9da849"
+        },
+        {
+          "events": 142805,
+          "generated": 28567,
+          "completed": 28537,
+          "dropped": 21,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 9,
+          "ms": 919.0767999999998,
+          "eventsPerSecond": 155378.74528004628,
+          "sampledRssMiB": 69.9375,
+          "peakPending": 11,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "e5dbc0d413963ac62b36122783ade53354c5e82a487735ef969bf0ae3c9da849"
+        }
+      ],
+      "median": {
+        "events": 142805,
+        "generated": 28567,
+        "completed": 28537,
+        "dropped": 21,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 9,
+        "ms": 919.0767999999998,
+        "eventsPerSecond": 155378.74528004628,
+        "sampledRssMiB": 69.9375,
+        "peakPending": 11,
+        "retained": 16,
+        "reason": "horizon",
+        "fingerprint": "e5dbc0d413963ac62b36122783ade53354c5e82a487735ef969bf0ae3c9da849"
+      },
+      "rangeMs": [
+        509.07400000000007,
+        1041.4441000000006
+      ],
+      "maxRssMiB": 69.9375
+    },
+    {
+      "name": "concurrent",
+      "manifest": {
+        "version": 1,
+        "semantics": "serial-v1",
+        "architecture": {
+          "version": 1,
+          "nodes": [
+            {
+              "kind": "client",
+              "id": "shop"
+            },
+            {
+              "kind": "app",
+              "id": "pool",
+              "service": {
+                "kind": "fixed",
+                "ms": 75
+              },
+              "workers": 4096,
+              "queueCapacity": 128
+            }
+          ],
+          "edges": [
+            {
+              "kind": "request",
+              "from": "shop",
+              "to": "pool",
+              "delayMs": 0
+            }
+          ]
+        },
+        "workload": {
+          "version": 1,
+          "source": "shop",
+          "arrivals": "constant",
+          "ratePerSecond": 50000,
+          "durationMs": 3000,
+          "warmupMs": 0
+        },
+        "seed": 42,
+        "limits": {
+          "maxEvents": 3000000,
+          "maxInFlight": 100000
+        }
+      },
+      "runs": [
+        {
+          "events": 446250,
+          "generated": 150000,
+          "completed": 146250,
+          "dropped": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 3750,
+          "ms": 3811.9992999999995,
+          "eventsPerSecond": 117064.55455015431,
+          "sampledRssMiB": 121.22265625,
+          "peakPending": 3752,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "fb14668105c226c8dd06db0c8a92dd190fcb3f347b6f4e84290da5556ec07925"
+        },
+        {
+          "events": 446250,
+          "generated": 150000,
+          "completed": 146250,
+          "dropped": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 3750,
+          "ms": 1865.492900000001,
+          "eventsPerSecond": 239212.91793713058,
+          "sampledRssMiB": 115.2578125,
+          "peakPending": 3752,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "fb14668105c226c8dd06db0c8a92dd190fcb3f347b6f4e84290da5556ec07925"
+        },
+        {
+          "events": 446250,
+          "generated": 150000,
+          "completed": 146250,
+          "dropped": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 3750,
+          "ms": 1857.3895000000011,
+          "eventsPerSecond": 240256.55362001332,
+          "sampledRssMiB": 131.31640625,
+          "peakPending": 3752,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "fb14668105c226c8dd06db0c8a92dd190fcb3f347b6f4e84290da5556ec07925"
+        },
+        {
+          "events": 446250,
+          "generated": 150000,
+          "completed": 146250,
+          "dropped": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 3750,
+          "ms": 2451.9617999999973,
+          "eventsPerSecond": 181997.12573009924,
+          "sampledRssMiB": 135.7421875,
+          "peakPending": 3752,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "fb14668105c226c8dd06db0c8a92dd190fcb3f347b6f4e84290da5556ec07925"
+        },
+        {
+          "events": 446250,
+          "generated": 150000,
+          "completed": 146250,
+          "dropped": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 3750,
+          "ms": 2730.1733999999997,
+          "eventsPerSecond": 163451.15661884335,
+          "sampledRssMiB": 130.4765625,
+          "peakPending": 3752,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "fb14668105c226c8dd06db0c8a92dd190fcb3f347b6f4e84290da5556ec07925"
+        }
+      ],
+      "median": {
+        "events": 446250,
+        "generated": 150000,
+        "completed": 146250,
+        "dropped": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 3750,
+        "ms": 2451.9617999999973,
+        "eventsPerSecond": 181997.12573009924,
+        "sampledRssMiB": 135.7421875,
+        "peakPending": 3752,
+        "retained": 16,
+        "reason": "horizon",
+        "fingerprint": "fb14668105c226c8dd06db0c8a92dd190fcb3f347b6f4e84290da5556ec07925"
+      },
+      "rangeMs": [
+        1857.3895000000011,
+        3811.9992999999995
+      ],
+      "maxRssMiB": 135.7421875
+    },
+    {
+      "name": "saturated",
+      "manifest": {
+        "version": 1,
+        "semantics": "serial-v1",
+        "architecture": {
+          "version": 1,
+          "nodes": [
+            {
+              "kind": "client",
+              "id": "shop"
+            },
+            {
+              "kind": "app",
+              "id": "pool",
+              "service": {
+                "kind": "fixed",
+                "ms": 10
+              },
+              "workers": 4,
+              "queueCapacity": 32
+            }
+          ],
+          "edges": [
+            {
+              "kind": "request",
+              "from": "shop",
+              "to": "pool",
+              "delayMs": 0
+            }
+          ]
+        },
+        "workload": {
+          "version": 1,
+          "source": "shop",
+          "arrivals": "constant",
+          "ratePerSecond": 50000,
+          "durationMs": 3000,
+          "warmupMs": 0
+        },
+        "seed": 42,
+        "limits": {
+          "maxEvents": 3000000,
+          "maxInFlight": 100000
+        }
+      },
+      "runs": [
+        {
+          "events": 301196,
+          "generated": 150000,
+          "completed": 1196,
+          "dropped": 148768,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 36,
+          "ms": 864.9094000000005,
+          "eventsPerSecond": 348239.94281944423,
+          "sampledRssMiB": 129.13671875,
+          "peakPending": 6,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "534f11d84041141da24eaba5f0fbd63d6fe73cef2827a083895a338dcace40d3"
+        },
+        {
+          "events": 301196,
+          "generated": 150000,
+          "completed": 1196,
+          "dropped": 148768,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 36,
+          "ms": 559.7451000000001,
+          "eventsPerSecond": 538094.9292812031,
+          "sampledRssMiB": 129.22265625,
+          "peakPending": 6,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "534f11d84041141da24eaba5f0fbd63d6fe73cef2827a083895a338dcace40d3"
+        },
+        {
+          "events": 301196,
+          "generated": 150000,
+          "completed": 1196,
+          "dropped": 148768,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 36,
+          "ms": 532.2819999999992,
+          "eventsPerSecond": 565857.9474789688,
+          "sampledRssMiB": 129.1796875,
+          "peakPending": 6,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "534f11d84041141da24eaba5f0fbd63d6fe73cef2827a083895a338dcace40d3"
+        },
+        {
+          "events": 301196,
+          "generated": 150000,
+          "completed": 1196,
+          "dropped": 148768,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 36,
+          "ms": 659.7281000000003,
+          "eventsPerSecond": 456545.65873425716,
+          "sampledRssMiB": 129.1796875,
+          "peakPending": 6,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "534f11d84041141da24eaba5f0fbd63d6fe73cef2827a083895a338dcace40d3"
+        },
+        {
+          "events": 301196,
+          "generated": 150000,
+          "completed": 1196,
+          "dropped": 148768,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 36,
+          "ms": 544.9631999999983,
+          "eventsPerSecond": 552690.5302963593,
+          "sampledRssMiB": 129.18359375,
+          "peakPending": 6,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "534f11d84041141da24eaba5f0fbd63d6fe73cef2827a083895a338dcace40d3"
+        }
+      ],
+      "median": {
+        "events": 301196,
+        "generated": 150000,
+        "completed": 1196,
+        "dropped": 148768,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 36,
+        "ms": 559.7451000000001,
+        "eventsPerSecond": 538094.9292812031,
+        "sampledRssMiB": 129.22265625,
+        "peakPending": 6,
+        "retained": 16,
+        "reason": "horizon",
+        "fingerprint": "534f11d84041141da24eaba5f0fbd63d6fe73cef2827a083895a338dcace40d3"
+      },
+      "rangeMs": [
+        532.2819999999992,
+        864.9094000000005
+      ],
+      "maxRssMiB": 129.22265625
+    },
+    {
+      "name": "million",
+      "manifest": {
+        "version": 1,
+        "semantics": "serial-v1",
+        "architecture": {
+          "version": 1,
+          "nodes": [
+            {
+              "kind": "client",
+              "id": "shop"
+            },
+            {
+              "kind": "app",
+              "id": "pool",
+              "service": {
+                "kind": "fixed",
+                "ms": 0.5
+              },
+              "workers": 32,
+              "queueCapacity": 64
+            }
+          ],
+          "edges": [
+            {
+              "kind": "request",
+              "from": "shop",
+              "to": "pool",
+              "delayMs": 0
+            }
+          ]
+        },
+        "workload": {
+          "version": 1,
+          "source": "shop",
+          "arrivals": "constant",
+          "ratePerSecond": 40000,
+          "durationMs": 10000,
+          "warmupMs": 0
+        },
+        "seed": 42,
+        "limits": {
+          "maxEvents": 3000000,
+          "maxInFlight": 100000
+        }
+      },
+      "runs": [
+        {
+          "events": 1199980,
+          "generated": 400000,
+          "completed": 399980,
+          "dropped": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 20,
+          "ms": 2633.882099999999,
+          "eventsPerSecond": 455593.66533528606,
+          "sampledRssMiB": 132.5625,
+          "peakPending": 22,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "1201eee6693e0c6d79a381af7ae0ad7989aedf5b57486bae29e04144b1eb203e"
+        },
+        {
+          "events": 1199980,
+          "generated": 400000,
+          "completed": 399980,
+          "dropped": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 20,
+          "ms": 2559.847099999999,
+          "eventsPerSecond": 468770.1855317845,
+          "sampledRssMiB": 145.54296875,
+          "peakPending": 22,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "1201eee6693e0c6d79a381af7ae0ad7989aedf5b57486bae29e04144b1eb203e"
+        },
+        {
+          "events": 1199980,
+          "generated": 400000,
+          "completed": 399980,
+          "dropped": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 20,
+          "ms": 2958.779999999999,
+          "eventsPerSecond": 405565.8075287789,
+          "sampledRssMiB": 155.51953125,
+          "peakPending": 22,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "1201eee6693e0c6d79a381af7ae0ad7989aedf5b57486bae29e04144b1eb203e"
+        },
+        {
+          "events": 1199980,
+          "generated": 400000,
+          "completed": 399980,
+          "dropped": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 20,
+          "ms": 3127.0253999999986,
+          "eventsPerSecond": 383744.88419569616,
+          "sampledRssMiB": 129.5078125,
+          "peakPending": 22,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "1201eee6693e0c6d79a381af7ae0ad7989aedf5b57486bae29e04144b1eb203e"
+        },
+        {
+          "events": 1199980,
+          "generated": 400000,
+          "completed": 399980,
+          "dropped": 0,
+          "failed": 0,
+          "cancelled": 0,
+          "inFlight": 20,
+          "ms": 2341.0817000000025,
+          "eventsPerSecond": 512575.02034209174,
+          "sampledRssMiB": 142.48828125,
+          "peakPending": 22,
+          "retained": 16,
+          "reason": "horizon",
+          "fingerprint": "1201eee6693e0c6d79a381af7ae0ad7989aedf5b57486bae29e04144b1eb203e"
+        }
+      ],
+      "median": {
+        "events": 1199980,
+        "generated": 400000,
+        "completed": 399980,
+        "dropped": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "inFlight": 20,
+        "ms": 2633.882099999999,
+        "eventsPerSecond": 455593.66533528606,
+        "sampledRssMiB": 132.5625,
+        "peakPending": 22,
+        "retained": 16,
+        "reason": "horizon",
+        "fingerprint": "1201eee6693e0c6d79a381af7ae0ad7989aedf5b57486bae29e04144b1eb203e"
+      },
+      "rangeMs": [
+        2341.0817000000025,
+        3127.0253999999986
+      ],
+      "maxRssMiB": 155.51953125
+    }
+  ]
+}

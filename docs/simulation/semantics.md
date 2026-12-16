@@ -55,3 +55,11 @@ Use client → single stage, zero delay, Poisson λ = 70/s, exponential μ = 100
 For a = λ/μ and ρ = a/c < 1, let B = a^c / (c! × (1 − ρ)). Erlang C waiting probability is B divided by B plus the sum of a^k/k! for k from 0 through c−1, with the entire denominator grouped. Expected mean residence in seconds is 1/μ + P(wait)/(cμ − λ). For c = 1 this reduces to 1/(μ − λ).
 
 Require across-seed mean residence within 5% relative error, utilization within 0.01 absolute of ρ, and mean population within 3% of measured throughput × mean residence in seconds (Little's Law). Publish individual results, mean and standard error. These are regression tolerances, not confidence guarantees. They do not apply to unstable, transient, blocking, multi-stage or non-exponential scenarios.
+
+## Distributed-v2 supplement
+
+See [calls and workload](component-models.md), [routing](routing.md), [cache](cache.md), [queues](async-processing.md) and [resilience](resilience.md). Scheduler order remains timestamp then insertion sequence. V2 generates the first constant arrival at segment start. Dispatch, completions, timers and retries are heap actions. Immediate returns happen within an action in deterministic callback order. Stream seeds hash seed/node ID/role and reject collisions. Roles separate arrival, class, key, duration, route, jitter and failure. The same node consumes draws in visit order. Refactoring a graph can change that order.
+
+At horizon exclude exact-boundary events and retain outstanding work. Cancellation freezes before further dispatch. Worker disposal releases state. A budget stop freezes the partial dispatch, including work already created without a future event when a scheduling budget is exhausted. Partial snapshots are diagnostic and cannot resume. A root may settle while downstream operations, jobs or unneeded children remain. No inference of idle capacity from a zero live-root count.
+
+Trace records retain the first limits.traces observations including warm-up, in insertion order with virtual at, root, attempt, op, parent, key, node and event text. Zero denotes root-level control outside an operation. Each queue delivery has its own op. Background publication identity is the queue op. The explorer filters a root and shows up to 250 matching rows at once. Traces can cut through a call or miss late behavior.

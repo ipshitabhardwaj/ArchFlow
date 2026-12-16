@@ -49,3 +49,11 @@ inspect() returns small current diagnostics. observations() copies the last pop'
 ## Replay
 
 canonical(result) recursively sorts object keys by JS string order, preserves arrays and serializes finite numbers with JSON.stringify. The manifest includes the architecture and workload versions, seed, limits and semantics. The result includes engine version, state, diagnostics and metrics. The Node adapter fingerprints its UTF-8 bytes with SHA-256 and separately records a digest of compiled package JS and lockfile, runtime and platform. No clock readings, machine data or trace choices enter the result hash. Replay requires equivalent normalized snapshots, the same build and runtime, and matching control boundaries for partial results. Runtime math libraries can produce different low bits. Replay demonstrates repeatability only. Statistical validity requires separate checks.
+
+## Distributed engine
+
+Import Distributed from @archflow/simulation-engine. Construct with a distributed-v2 graph or JSON. Call batch(n) for 1–100,000 scheduled dispatches, inspect() for detached progress, result() for full measurements and trace, run() to finish and cancel() to freeze the current state. Start a new instance to reset. The graph is parsed into private state. Results include version distributed-v2.0, the executed graph, counts and observation counters, component reports and ordered trace.
+
+packages/simulation-engine/src/distributed.ts maps scheduler entries to bounded actions. models.ts owns routing and gauges. Reuses the v1 heap, virtual clock increment guard, Stream and exact nearest-rank latency collector. No v1 scheduling or result version changes.
+
+apps/web/src/distributed.worker.ts handles init, resume, step, pause and cancel with protocol 2, per-session IDs and ordered messages. Fast turns yield after 2,048 pops, progress at most every 80 ms. Pause, step and terminal replies include summary and traces. GraphStudio.tsx rejects stale sessions and locks edits until stop. UI reset terminates the Worker. A paused or stopped experiment is a snapshot, with remaining work visible. No durable resume.

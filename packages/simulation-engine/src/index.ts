@@ -1,3 +1,4 @@
+export * from "./distributed.js";
 import {
   parseManifest,
   type Snapshot,

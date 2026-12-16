@@ -18,3 +18,22 @@ All model times are binary64 virtual milliseconds. Raw counts are integers. Rate
 | Visit durations   | waitMs sums full waits at starts, including zero. serviceMs sums full processing durations at local completions. meanWaitMs divides by starts and meanServiceMs by completions. probabilityWait is queued / admissions, including admissions still waiting. The observation-level versions pool visits by summing numerators and denominators across stations.                        |
 
 For horizon runs the measured interval is [warmupMs, durationMs). For other snapshots include processed transitions at the current timestamp. A partial result can stop between events at the same time. Never compare a partial run as a finished observation. Conservation includes entering stock, which permits more completions than arrivals during measurement.
+
+## Distributed-v2 counters
+
+Lifetime counts and measured window deltas record each transition at its timestamp. Measured rates divide window counts by elapsed virtual seconds. Empty denominators yield null. Stock equation for every category is entering stock + starts − ends = final stock. Entering stock is captured just before warm-up. At horizon use [warmup,duration). At partial stop include processed events at the current time.
+
+| Stock               | Starts     | Ends                                   |
+| ------------------- | ---------- | -------------------------------------- |
+| Logical roots       | roots      | success + rejected + failed + timedOut |
+| Attempts            | attempts   | settled                                |
+| Downstream attempts | attempts   | returned                               |
+| Child calls         | children   | joined (each child return)             |
+| Jobs                | accepted   | acked + dead                           |
+| Operations          | operations | finished                               |
+
+Published equals accepted plus refused. Station admissions equal starts plus queued stock change. Starts equal releases plus active stock change. Busy and queue depths are current. Utilization integrates occupied slot-ms over total slot-ms. Mean depth divides queue area by elapsed ms. Oldest age is current head age. Wait covers entry to start across starts. Service covers starts to releases across served visits. Reads and writes count successful local service releases. Calls count entries. Local full counts refused admissions. Returned statuses include downstream failures. Routes count decisions per target. Held reservations include outstanding backend calls.
+
+Offered, throughput, physical, attemptThroughput and background respectively measure roots, logical successes, attempt starts, settlements and job acknowledgements per second. Amplification is attempts / roots in the window. Loss is non-success logical exits / all logical exits. Latency and timeout summaries include full durations of successful and timed-out logical exits respectively. Sample ceiling suppresses incomplete ranks. Mean job ms divides total acknowledged job lifetime by acked. Retry counts additional starts. Exhausted counts eligible failures after the configured positive retry allowance. Recovered counts successes reached by retry. Deadline counts root expiry. Timeouts count active attempt expiries. Wasted ms is defined in [resilience](resilience.md).
+
+Component counts are sparse with absent counters equal to zero. Hit ratio uses hits / (hits + misses), originPerMiss uses origin fetches / misses. Writes bypass both. Queue dispatch records redeliveries separately. Probe pass and fail count actual probe outcomes. Open ms integrates open state in the observation window. Terminal censoring and warm-up can separate cohorts.
