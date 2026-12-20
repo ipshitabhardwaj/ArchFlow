@@ -133,6 +133,53 @@ const openProject = async (who, name) => {
   await synced(who.page);
   await who.page.locator('[data-testid^="infra-"]').first().waitFor();
 };
+// Bounded condition poll (not a fixed sleep): resolves as soon as `f` is true, fails with `what` after `ms`.
+async function until(f, what, ms = 15000) {
+  const end = Date.now() + ms;
+  for (;;) {
+    if (await f()) return;
+    if (Date.now() > end) throw new Error("timed out waiting for: " + what);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+const field = async (who, id, label, value) => {
+  await testid(who.page, "infra-" + id).click();
+  const input = who.page
+    .getByRole("spinbutton", { name: label, exact: true })
+    .first();
+  await input.fill(String(value));
+  await input.press("Enter");
+};
+const fieldValue = async (who, id, label) => {
+  await testid(who.page, "infra-" + id).click();
+  return who.page
+    .getByRole("spinbutton", { name: label, exact: true })
+    .first()
+    .inputValue();
+};
+// No two components may overlap on screen on a given client (concurrent creation must not hide a component).
+async function assertNoOverlap(who, label) {
+  const rects = await who.page
+    .locator('[data-testid^="infra-"]')
+    .evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return {
+          id: e.dataset.testid,
+          l: r.left,
+          t: r.top,
+          r: r.right,
+          b: r.bottom,
+        };
+      }),
+    );
+  for (const [i, a] of rects.entries())
+    for (const b of rects.slice(i + 1))
+      assert.ok(
+        a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1,
+        `${label}: components overlap on screen: ${a.id} and ${b.id}`,
+      );
+}
 const addComponent = (p, label) =>
   p.getByRole("button", { name: label, exact: true }).click();
 
@@ -237,67 +284,30 @@ try {
       assert.deepEqual(await nodeIds(viewer.page), await nodeIds(owner.page));
       // Concurrently created components must not hide each other (regression: both were placed at the same slot, so
       // one intercepted pointer events meant for the other). Boxes are compared on every client.
-      for (const who of [owner, editor, viewer]) {
-        const rects = await who.page
-          .locator('[data-testid^="infra-"]')
-          .evaluateAll((els) =>
-            els.map((e) => {
-              const r = e.getBoundingClientRect();
-              return {
-                id: e.dataset.testid,
-                l: r.left,
-                t: r.top,
-                r: r.right,
-                b: r.bottom,
-              };
-            }),
-          );
-        for (const [i, a] of rects.entries())
-          for (const b of rects.slice(i + 1))
-            assert.ok(
-              a.r <= b.l + 1 ||
-                b.r <= a.l + 1 ||
-                a.b <= b.t + 1 ||
-                b.b <= a.t + 1,
-              `components overlap on screen: ${a.id} and ${b.id}`,
-            );
-      }
+      for (const who of [owner, editor, viewer])
+        await assertNoOverlap(who, "step 5");
       await shot(owner, "05-converged");
     },
   );
 
   await step("6 both modify different component configurations", async () => {
-    const field = async (who, id, label, value) => {
-      await testid(who.page, "infra-" + id).click();
-      const input = who.page
-        .getByRole("spinbutton", { name: label, exact: true })
-        .first();
-      await input.fill(String(value));
-      await input.press("Enter");
-    };
     const apps = await idsOfKind(owner.page, "app");
     assert.ok(apps.length >= 1, "example graph has an application pool");
     await field(owner, apps[0], "slots", 21);
     const cache = (await idsOfKind(owner.page, "cache"))[0];
     assert.ok(cache, "the cache added in step 5 is present");
     await field(editor, cache, "capacity", 777);
-    await owner.page.waitForTimeout(800);
-    await testid(editor.page, "infra-" + apps[0]).click();
-    assert.equal(
-      await editor.page
-        .getByRole("spinbutton", { name: "slots", exact: true })
-        .first()
-        .inputValue(),
-      "21",
+    // Each side must come to see the other's field value; both edits are on different fields, so both survive.
+    await until(
+      async () => (await fieldValue(editor, apps[0], "slots")) === "21",
+      "the owner's slots change reaches the editor",
     );
-    await testid(owner.page, "infra-" + cache).click();
-    assert.equal(
-      await owner.page
-        .getByRole("spinbutton", { name: "capacity", exact: true })
-        .first()
-        .inputValue(),
-      "777",
+    await until(
+      async () => (await fieldValue(owner, cache, "capacity")) === "777",
+      "the editor's capacity change reaches the owner",
     );
+    assert.equal(await fieldValue(owner, apps[0], "slots"), "21");
+    assert.equal(await fieldValue(editor, cache, "capacity"), "777");
   });
 
   await step(
@@ -328,7 +338,7 @@ try {
         .locator('[data-testid="sync-status"][data-status="synced"]')
         .waitFor({ state: "detached" });
       await addComponent(e, "Job queue");
-      await owner.page.waitForTimeout(500);
+      // The editor's connection is dropped and ticket requests are refused, so the add cannot have left this page.
       const ownerIds = await nodeIds(owner.page);
       const editorIds = await nodeIds(e);
       assert.ok(
@@ -339,15 +349,16 @@ try {
       await shot(editor, "08-editor-offline");
       await e.unroute("**/collab-ticket");
       await synced(e);
-      await e.waitForFunction(
-        () => document.querySelectorAll('[data-testid^="infra-"]').length >= 0,
-      );
-      await owner.page.waitForFunction(
-        (n) =>
-          document.querySelectorAll('[data-testid^="infra-"]').length === n,
-        editorIds.length + 1,
-      );
+      // Both sides hold the editor's offline add and the owner's concurrent add: the same count on both pages.
+      for (const page of [owner.page, e])
+        await page.waitForFunction(
+          (n) =>
+            document.querySelectorAll('[data-testid^="infra-"]').length === n,
+          editorIds.length + 1,
+        );
       assert.deepEqual(await nodeIds(owner.page), await nodeIds(e));
+      // Offline and online adds were placed independently; after merging, nothing hides anything.
+      for (const who of [owner, editor]) await assertNoOverlap(who, "step 9");
     },
   );
 
@@ -426,6 +437,10 @@ try {
   await step(
     "archive shows an earlier-revision indicator once the architecture is saved again",
     async () => {
+      // A real architecture change makes the owner's draft differ from the saved head (the button is disabled
+      // otherwise), so this saves a genuinely new version.
+      const app = (await idsOfKind(owner.page, "app"))[0];
+      await field(owner, app, "slots", 22);
       await testid(owner.page, "save-version").click();
       await testid(owner.page, "note")
         .filter({ hasText: "Saved version" })
@@ -454,6 +469,8 @@ try {
       assert.deepEqual(await nodeIds(editor.page), ids);
       await openProject(viewer, "Shop");
       assert.deepEqual(await nodeIds(viewer.page), ids);
+      for (const who of [owner, editor, viewer])
+        await assertNoOverlap(who, "after restart");
     },
   );
 

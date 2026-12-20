@@ -24,6 +24,7 @@
     "test:backend": "python -m pytest -q backend",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:perf": "vitest run --config vitest.perf.config.ts",
+    "test:persistence": "node scripts/compose-persistence.mjs all",
     "test:browser": "node scripts/collab-browser.mjs"
   },
   "devDependencies": {
