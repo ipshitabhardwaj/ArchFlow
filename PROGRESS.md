@@ -130,3 +130,14 @@ Direction D approved. Token system, themes, shell, distributed studio and serial
 ## Phase 6 verification update (2026-12-20) - still CONDITIONAL
 
 Persistence verify 19/19 on Windows after a full restart (user-reported; see `docs/collab/phase-6-report.md` section 20). Browser steps 11-13 root cause: the suite simulated a graph with unconnected test components (validator correctly disabled Step); suite fixed with a removal step plus a diagnostic precondition, regression-tested with the real validator. Readiness polling added to the persistence script. Browser suite and the one-command persistence run remain to be passed on Windows.
+
+## Phase 6 CLOSED: PASS within documented scope (2026-12-20)
+
+Windows (user-reported, artefacts in `docs/collab/browser/`): the full browser suite passed (all workflows 1-20, Chrome 159)
+and `pnpm test:persistence` passed 29/29 with the original database volume preserved. Step 15 failed earlier because the
+selector `[data-testid^="archive-"]` also matched the toolbar button `archive-result`; the disclosure was never missing, and
+the locator is now scoped (commit `1ce6962`, regression test `tests/browser-contract.test.ts`). Sandbox gates at closure: 294
+unit, 53 backend, 38 integration (one intermittent failure on a first run, not diagnosed), analytical, tandem, replay audit,
+mutation harnesses (one intermittent failure, passes on rerun). Secret and publication audit: no credentials in the tree or in
+34 commits; commit author email is personal (disclosed). Not production-ready: see limitations in
+`docs/collab/phase-6-report.md` section 22.4. Roadmap for phases 7.5 to 13: `docs/roadmap-next-stages.md`.

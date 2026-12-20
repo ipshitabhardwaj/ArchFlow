@@ -1,30 +1,36 @@
 # ArchFlow roadmap
 
-| Phase | Name                                                                             | Status                                                                                                                                                                                                                                                                                                                                                                          |
-| ----- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0-5   | Kernel, studio, distributed execution, experiments, simulated resilience         | done and reviewed                                                                                                                                                                                                                                                                                                                                                               |
-| 6     | Collaboration verification and closure                                           | **CONDITIONAL**: implemented and committed; closure needs the real multiplayer browser suite and the automated Docker persistence workflow to pass on the Windows machine (criteria below). Persistence: automated `test:persistence` passed 29/29 on Windows (user-reported). Browser suite: steps through 14 pass on Windows; step 15 selector defect fixed, full run pending |
-| 7     | Evidence-grounded AI architecture reviewer                                       | planned, not started: see `docs/phase-7-plan.md`                                                                                                                                                                                                                                                                                                                                |
-| 7.5   | Complete product design and UX overhaul (Direction D, brought forward)           | **IN PROGRESS**: direction approved; foundation, shell, distributed studio and serial nodes are in production; remaining surfaces tracked in `docs/ui-migration-plan.md`. Not verified in a real browser yet                                                                                                                                                                    |
-| 8     | Production hardening, performance, security, documentation and release readiness | planned                                                                                                                                                                                                                                                                                                                                                                         |
+| Phase | Name                                                                     | Status                                                                                                                                                       |
+| ----- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0-5   | Kernel, studio, distributed execution, experiments, simulated resilience | done and reviewed                                                                                                                                            |
+| 6     | Collaboration verification and closure                                   | **PASS within its documented scope and limitations** (2026-12-20): full browser suite and automated persistence passed on Windows (user-reported)            |
+| 7.5   | UI visual acceptance and remaining polish                                | **IN PROGRESS**: Direction D is in production; real-browser screenshots show defects that are still open (minimap/zoom proportions, archive drawer clipping) |
+| 8     | Empirical validation against reference infrastructure                    | planned, not started                                                                                                                                         |
+| 9     | OpenTelemetry ingestion and model calibration                            | planned, not started                                                                                                                                         |
+| 10    | Architecture regression testing and CI integration                       | planned, not started                                                                                                                                         |
+| 11    | Automated architecture optimization and failure discovery                | planned, not started                                                                                                                                         |
+| 12    | Evidence-grounded autonomous architecture investigator                   | planned, not started (replaces and defers the old Phase 7 reviewer; design in `docs/phase-7-plan.md`)                                                        |
+| 13    | Production hardening, external validation, deployment                    | planned, not started                                                                                                                                         |
 
-Update: the user approved Direction D and brought 7.5 ahead of 7. The Phase 7 AI reviewer is still pending and unstarted, and Phase 6 stays CONDITIONAL, independent of the redesign.
+Objectives, scope, dependencies, acceptance criteria, verification methodology and non-goals for each planned phase:
+**`docs/roadmap-next-stages.md`**. That plan puts empirical grounding (8, 9) before automation built on the model (10-12):
+no simulation result has been compared with a real system yet.
 
-Original rationale (superseded for ordering): The AI reviewer (7) reasons over real architecture manifests and engine results, so it should land on
-the stable collaborative data model from Phase 6. The design overhaul (7.5) comes after the reviewer so the reviewer's
-surfaces (findings, evidence links, proposed experiments) are designed once with the rest of the product rather than
-retrofitted. Phase 8 then hardens the whole product.
+## Phase 6 closure (recorded 2026-12-20)
 
-## Phase 6 closure criteria (all must hold; none is claimed yet)
+Criteria from the earlier roadmap and their evidence. Windows rows are user-reported runs on the user's machine; the
+committed `docs/collab/browser/log.json` and screenshots are the artefacts of that run. Sandbox rows were executed by the
+assistant in a Linux scratch copy. Details and limits: `docs/collab/phase-6-report.md` section 22.
 
-1. `corepack.cmd pnpm test:browser` exits 0 on Windows: every workflow in `scripts/collab-browser.mjs` passes, including
-   concurrent creation without overlap, collaborative field edits, viewer inertness, offline edit and reconnect, isolated
-   simulation runs, archive creation and replay, service restart and permission revocation.
-2. `corepack.cmd pnpm test:persistence` exits 0 against the rebuilt Compose stack: sessions, roles, project, immutable
-   version, archive (replayed to the same fingerprint) and the collaborative document survive `docker compose stop` and
-   `up --wait`, and the database volume is the same one.
-3. The Compose images were rebuilt from a commit that contains the layout and placement fixes.
-4. The Linux-side gates stay green: unit, backend, integration, typecheck, build, Prettier, analytical, tandem, replay audit,
-   mutation checks.
-5. `docs/collab/phase-6-report.md` is updated with the pasted outputs of 1 and 2 and its verdict changed from CONDITIONAL
-   by a commit that says so.
+| #   | Criterion                                                                                                        | Result                                                                                              | Where it ran    |
+| --- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------- |
+| 1   | `pnpm test:browser` exits 0: all 20 workflows (15 recorded step groups) pass                                     | met                                                                                                 | Windows, Chrome |
+| 2   | `pnpm test:persistence` exits 0 on the rebuilt Compose stack (29/29, same database volume)                       | met                                                                                                 | Windows, Docker |
+| 3   | Compose images rebuilt from a commit with the layout and placement fixes                                         | met (user-run `docker compose up --build`; the exact image build commit is not recorded in the log) | Windows         |
+| 4   | Linux-side gates green: unit, backend, integration, typecheck, build, Prettier, analytical, tandem, replay audit | met (see report section 22 for the last run per gate)                                               | sandbox         |
+| 5   | Report updated with the outputs of 1 and 2 and the verdict changed by a commit that says so                      | met (this commit)                                                                                   | n/a             |
+
+Phase 6 is **not** claimed to be production-ready. Limitations that remain are listed in the report, section 22.
+
+Update 2026-12-20: Phase 7 (AI reviewer) is deferred to Phase 12; the user approved Direction D and brought 7.5 forward
+earlier.

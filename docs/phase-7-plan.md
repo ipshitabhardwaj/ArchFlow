@@ -1,6 +1,6 @@
 # Phase 7 plan: evidence-grounded AI architecture reviewer
 
-Status: **plan only; nothing here is implemented.** Do not start before Phase 6 closes (docs/ROADMAP.md).
+Status: **plan only; nothing here is implemented.** Phase 6 closed on 2026-12-20, but under `docs/roadmap-next-stages.md` this design is deferred to Phase 12 (the investigator), after the model has been validated against a real reference system (Phases 8 and 9).
 
 ## Principle
 

@@ -1,9 +1,11 @@
 # Docker persistence verification
 
-Status: **the script has been executed here only against the real API, collaboration service and web proxy without
-Docker** (seed, then collaboration-service restart, then verify: 18 of 18 applicable checks passed). The Docker stop/start
-and the database-volume identity check have **not** been executed. Phase 6 closure needs one passing run on your Windows
-machine against the Compose stack.
+Status: **executed on Windows against the Compose stack and passed 29/29** (2026-12-20, user-reported: 10 pre-restart and
+19 post-restart checks; the original `archflow_pgdata` volume was preserved; sessions, permissions, immutable versions,
+archives, the collaborative document and deterministic replay survived `docker compose stop` and `up --wait`). The readiness
+polling was exercised for real (attempt 1 ECONNRESET, attempt 2 HTTP 200, ready after 530 ms). Earlier runs here (Linux,
+no Docker) covered the API, collaboration service and web proxy only. Not covered: Docker on other hosts, backup/restore,
+upgrade with a schema migration, more than one collaboration instance.
 
 ## What it does
 

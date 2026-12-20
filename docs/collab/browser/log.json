@@ -1,70 +1,85 @@
 {
-  "startedAt": "2026-12-20T14:56:13.078Z",
+  "startedAt": "2026-12-20T15:05:41.588Z",
   "node": "v22.20.0",
   "steps": [
     {
       "name": "1 two users authenticate (and a third, for the viewer role)",
       "ok": true,
-      "ms": 2704
+      "ms": 4012
     },
     {
       "name": "2 owner creates a collaborative project from the example graph",
       "ok": true,
-      "ms": 678
+      "ms": 1398
     },
     {
       "name": "3 owner grants editor and viewer access through the share dialog",
       "ok": true,
-      "ms": 335
+      "ms": 487
     },
     {
       "name": "4 both users open the same project",
       "ok": true,
-      "ms": 2369
+      "ms": 1779
     },
     {
       "name": "5 both create components concurrently and 7 observe convergence",
       "ok": true,
-      "ms": 183
+      "ms": 401
     },
     {
       "name": "6 both modify different component configurations",
       "ok": true,
-      "ms": 293
+      "ms": 663
     },
     {
       "name": "viewer cannot modify: library, inspector and keyboard are inert, and nothing reaches the document",
       "ok": true,
-      "ms": 74
+      "ms": 140
     },
     {
       "name": "8 editor disconnects and edits offline, 9 reconnects and the changes merge",
       "ok": true,
-      "ms": 469
+      "ms": 828
     },
     {
       "name": "10b the owner removes the unconnected test components; every client converges on a runnable graph",
       "ok": true,
-      "ms": 357
+      "ms": 629
     },
     {
       "name": "11 editor starts a simulation, 12 another editor changes the architecture, 13 the run stays isolated",
       "ok": true,
-      "ms": 253
+      "ms": 444
     },
     {
       "name": "14 a completed experiment is archived (after saving a version)",
       "ok": true,
-      "ms": 337
+      "ms": 407
     },
     {
       "name": "15 both users inspect the archive, 20 and it replays to the same fingerprint",
-      "ok": false,
-      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /client-submitted/. Input:\n\n'Archive result'\n"
+      "ok": true,
+      "ms": 497
+    },
+    {
+      "name": "archive shows an earlier-revision indicator once the architecture is saved again",
+      "ok": true,
+      "ms": 196
+    },
+    {
+      "name": "18 the collaboration service restarts, 19 clients reconnect and recover the document",
+      "ok": true,
+      "ms": 1808
+    },
+    {
+      "name": "16 permission is revoked during an active connection, 17 the revoked client loses access",
+      "ok": true,
+      "ms": 1277
     }
   ],
   "errors": [],
   "chrome": "159.0.8154.110",
-  "verdict": "FAILED: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /client-submitted/. Input:\n\n'Archive result'\n",
-  "finishedAt": "2026-12-20T14:56:38.126Z"
+  "verdict": "all steps passed",
+  "finishedAt": "2026-12-20T15:06:14.350Z"
 }

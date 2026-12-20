@@ -1,5 +1,8 @@
 # Phase 6 engineering report
 
+**Verdict (2026-12-20): PASS within the documented scope and limitations (section 22).** The earlier CONDITIONAL verdict
+(section 1) is kept as history. This is not a claim of production readiness.
+
 ## 0. Windows execution evidence (reported by the user, run on their laptop; not reproduced in this sandbox)
 
 Environment: Windows, Node 22.20.0, Python 3.10.0, pnpm 10.28.2, Docker 29.6.2, Compose 5.3.1.
@@ -63,7 +66,7 @@ Evidence and conclusion, in the order asked:
    browser assertion in step 5 that no two components overlap on screen on any client. Verified here: 235 unit tests, typecheck,
    build, Prettier, 10 integration tests. **Browser steps 6-20 remain unexecuted.**
 
-## 1. Verdict: CONDITIONAL
+## 1. Verdict: CONDITIONAL (historical; superseded by section 22, PASS within scope)
 
 Everything verifiable in this sandbox passes. Two acceptance items are **not executed**: the Playwright multi-context
 browser suite (no Chrome obtainable: browser download failed) and Docker Compose (no Docker). No screenshots exist and
@@ -111,18 +114,18 @@ Windows commands: operations.md. The browser suite selectors have never run agai
 
 ## 18. Acceptance matrix
 
-| Criterion                                                | Status                                                             |
-| -------------------------------------------------------- | ------------------------------------------------------------------ |
-| Baseline preserved, no tests weakened                    | Met                                                                |
-| Editor integration, undo isolation, simulation isolation | Met (binding, integration and unit tests); UI not browser-verified |
-| Shared projects, archives, trust labels                  | Met (API and integration); UI not browser-verified                 |
-| Collaboration UI                                         | Implemented, builds; visual behaviour **pending browser run**      |
-| Security review and regressions                          | Met                                                                |
-| 20-step browser journey                                  | **Pending (blocked)**                                              |
-| Performance measurements                                 | Met with stated limits                                             |
-| Docker Compose                                           | **Pending (blocked)**                                              |
-| Unified verification entry point                         | Met                                                                |
-| Documentation                                            | Met                                                                |
+| Criterion                                                | Status                                                                                              |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Baseline preserved, no tests weakened                    | Met                                                                                                 |
+| Editor integration, undo isolation, simulation isolation | Met (binding, integration, unit tests and Windows browser run)                                      |
+| Shared projects, archives, trust labels                  | Met (API, integration and Windows browser run)                                                      |
+| Collaboration UI                                         | Functional behaviour met in the Windows browser run (section 22); visual defects remain (Phase 7.5) |
+| Security review and regressions                          | Met                                                                                                 |
+| 20-step browser journey                                  | **Met on Windows (section 22)**                                                                     |
+| Performance measurements                                 | Met with stated limits                                                                              |
+| Docker Compose                                           | **Met on Windows (section 22): up --build --wait, persistence 29/29**                               |
+| Unified verification entry point                         | Met                                                                                                 |
+| Documentation                                            | Met                                                                                                 |
 
 ## 19. Placement audit and closure preparation (2026-12-20)
 
@@ -194,3 +197,114 @@ the drawer and the disclosure and verdict elements exist; every literal button, 
 present in the UI. The audit of the remaining steps (15-20) found no further stale selector.
 
 Phase 6 remains CONDITIONAL until the complete browser suite passes on Windows.
+
+## 22. Formal closure: Phase 6 PASS within scope (2026-12-20)
+
+### 22.1 Evidence, by where it was executed
+
+**Executed on the user's Windows machine (user-reported; artefacts committed).** Chrome 159.0.8154.110, Node 22.20.0,
+Docker Compose stack built with `docker compose up --build --wait`.
+
+| Evidence                                                            | Result                                                                                                                   | Artefact                               |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| `pnpm test:browser` (Playwright, three authenticated users)         | exit 0, "all steps passed", 15 recorded step groups covering workflows 1-20, 2026-12-20 15:05:41-15:06:14 UTC            | `docs/collab/browser/log.json`, 8 PNGs |
+| `pnpm test:persistence` (seed, `compose stop`, `up --wait`, verify) | 29/29 (10 pre-restart, 19 post-restart); readiness polling: attempt 1 ECONNRESET, attempt 2 HTTP 200, ready after 530 ms | user's console output (not committed)  |
+
+What the browser run covers: concurrent component creation without overlap; different-field concurrent edits; viewer
+inertness; offline edit and reconnect merge; restoration of a runnable graph; simulation snapshot isolation while another
+editor changes the architecture; experiment archiving after a saved version; archive inspection with the
+`client-submitted` provenance disclosure; deterministic archive replay to the stored fingerprint; the earlier-revision
+indicator; collaboration-service restart with reconnect and document recovery; permission revocation during an active
+connection. What persistence covers: the original PostgreSQL volume (same creation time), sessions, roles, project,
+immutable version, archive (replayed to the same fingerprint) and the collaborative document survive a full stop and start.
+
+The Vite WebSocket `ECONNRESET`/`ECONNREFUSED` lines in the console come from the deliberate collaboration-service restart;
+the reconnect and recovery assertions that follow passed.
+
+**Executed in the assistant's Linux scratch copy (not Windows, no Docker, no browser).** Run at closure, from the tree that
+contains commits `1ce6962` and `dff6823`:
+
+| Gate                                                        | Result                                                      |
+| ----------------------------------------------------------- | ----------------------------------------------------------- |
+| Typecheck (root and web), Vite build                        | pass                                                        |
+| Unit (vitest)                                               | 294 passed, 37 files                                        |
+| Backend (pytest, real PostgreSQL)                           | 53 passed                                                   |
+| Integration (real sockets)                                  | 38 passed on the rerun; **one run failed** (see 22.3)       |
+| Schemas, demo, analytical, tandem, replay-audit (`--check`) | all exit 0 (replay audit: 66 normalized matches)            |
+| Mutation harnesses (serial, chaos, distributed)             | pass on rerun; **one serial-harness run failed** (see 22.3) |
+| Prettier (`prettier --check .`)                             | pass, run after the final documentation edits               |
+
+**Not executed anywhere for this closure:** `pnpm verify` end to end (its browser and Docker stages cannot run in the
+sandbox), any browser other than Chrome, any OS other than Windows (browser suite) and Linux (sandbox), HEAD-specific Windows
+re-run after the docs-only commit (the run above was on the tree containing `1ce6962`; `dff6823` changes only docs and
+artefacts). `log.json` records no git commit and no image identifiers, so the exact build under test is established by the
+user's report, not by the log.
+
+### 22.2 Publication audit (the repository is public)
+
+- **Working tree and all 34 commits** scanned for private keys, cloud, GitHub, Slack, Google and generic `sk-` token patterns
+  and for credential-shaped assignments. No match for a real credential. Matched lines were test fixtures
+  (`backend/tests/conftest.py`, `tests/integration/*`, `backend/tests/test_config.py`), generated-at-run values
+  (`scripts/compose-persistence.mjs` builds its password with `randomBytes`) and placeholders. Values are not reproduced here.
+- `.env` and `.env.*` are git-ignored (only `.env.example` files are tracked) and no `.env`, key, certificate or
+  `.persistence-state.json` file appears anywhere in history. The persistence state file, which holds throwaway users'
+  random password, is ignored and untracked.
+- The root `.env.example` has empty secret fields; `backend/.env.example` has non-empty development values. They look like
+  placeholders (low variety and wording); they are not used as the Compose secrets (Compose requires the user's own `.env`).
+  **Recommendation:** replace them with obvious markers (`change-me`) so no reader mistakes them for a working secret.
+- A test fixture in `backend/tests/test_config.py` is a random-looking 32-character string used only to prove production
+  config validation accepts a strong secret. It protects nothing. Acceptable, but it will trip generic scanners; add an
+  allowlist entry when scanning is automated (Phase 10).
+- `docs/collab/browser/log.json`: node and Chrome versions, timestamps, step names and timings. No emails, cookies, tokens,
+  addresses or IDs.
+- The eight screenshots were viewed. They contain test display names (for example Vera, Olivia, Eli), no email addresses,
+  no cookies or tokens, no local paths and no real data. PNG files carry no text or EXIF chunks. The test users are
+  `<name>-<timestamp>@example.com`, which do not appear in any artefact.
+- No tracked file contains a local Windows path or a username.
+- **Disclosure, not a defect:** all 34 commits use the author's personal Gmail address. It becomes public on push. GitHub's
+  `noreply` address plus the "keep my email private" setting avoids this for future commits; rewriting history is outside
+  this task and was not done.
+- Not done: an entropy-based scan with a dedicated tool (gitleaks, trufflehog; neither is installed in the sandbox) and a
+  scan of binary files other than the PNG chunk check. Pattern scanning can miss unusual secrets.
+
+### 22.3 Test instability observed during closure
+
+Two checks failed once and passed on rerun in the sandbox. They were not changed or weakened and the cause is not
+diagnosed:
+
+- `tests/integration/collab.integration.ts` > "flooding updates triggers the rate limit" (waits up to 3 s for an action): 1
+  failure in the first full integration run; 3 of 3 isolated runs and 2 of 2 further full runs passed. It is time-bounded
+  and probably load-sensitive.
+- `scripts/mutations.mjs` failed its internal assertion at the sixth mutant on one run (a mutation that stops decrementing
+  an active counter; a hang until the 90 s child timeout would produce that assertion) and passed on rerun.
+
+Both are tracked as flake candidates for Phase 10 (repeat-run measurement). Neither involves the Windows evidence above.
+
+### 22.4 Scope of the PASS and limitations that remain
+
+Phase 6 passes for: distributed-architecture documents edited collaboratively by authenticated users in one project, on a
+single host (Docker Compose, loopback), with the Chrome-driven suite above.
+
+Known limitations (none removed by this closure):
+
+- Archives are **client-submitted**. The server stores and hashes them but never recomputes a result; the UI says so, and
+  confidence comes only from a replay run in the viewer's own browser.
+- Distributed documents only (not the serial studio); nested configuration fields are last-write-wins.
+- Rate limits, presence and document ownership are process-local: one collaboration service instance only.
+- Only Chrome on Windows (browser) and one Linux sandbox (unit, integration, backend) have executed the tests; no Firefox,
+  Safari, macOS or CI evidence. One machine, one run of each Windows workflow; run-to-run repeatability on Windows is
+  unmeasured.
+- Performance figures are single-host loopback (`performance.md`); no UI-thread measurement; no load test on real hardware.
+- No TLS termination, backup/restore drill, external security review, accessibility audit by a third party, or
+  horizontal-scaling test. Security review was by the authors only.
+- The simulator has not been validated against a real system (Phase 8).
+- The redesigned UI functionally works in the Windows run, but the screenshots show visual defects (minimap and zoom control
+  proportions, clipped archive drawer, unstyled access-ended page). These belong to Phase 7.5 and do not affect the Phase 6
+  collaboration criteria.
+
+### 22.5 Commits
+
+`1ce6962` (browser suite locator fix and contract test), `dff6823` (Windows evidence in docs), then the commit titled "Phase 6 closure" (the
+latest commit that touches this section). Nothing is pushed.
+
+Next stages: `docs/roadmap-next-stages.md`.
