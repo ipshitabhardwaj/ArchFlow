@@ -4,15 +4,18 @@
 
 Environment: Windows, Node 22.20.0, Python 3.10.0, pnpm 10.28.2, Docker 29.6.2, Compose 5.3.1.
 
-| Item                                                               | Status                                                                                      |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `docker compose config` validation                                 | passed (user-reported)                                                                      |
-| `docker compose up --build --wait`                                 | succeeded; db, api, collab healthy; migrate exited 0; web at 127.0.0.1:8080 (user-reported) |
-| Frozen pnpm install, production build                              | succeeded (user-reported)                                                                   |
-| Browser suite steps 1-5                                            | passed (user-reported)                                                                      |
-| Browser suite step 6                                               | FAILED: `example graph has an application pool`                                             |
-| Browser steps 6-20                                                 | **pending re-run**                                                                          |
-| Compose restart, persistence, end-to-end through the container web | **pending**                                                                                 |
+| Item                                                               | Status                                                                                                                                                                                                                    |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docker compose config` validation                                 | passed (user-reported)                                                                                                                                                                                                    |
+| `docker compose up --build --wait`                                 | succeeded; db, api, collab healthy; migrate exited 0; web at 127.0.0.1:8080 (user-reported)                                                                                                                               |
+| Frozen pnpm install, production build                              | succeeded (user-reported)                                                                                                                                                                                                 |
+| Browser suite steps 1-5                                            | passed (user-reported)                                                                                                                                                                                                    |
+| Browser suite step 6                                               | FAILED: `example graph has an application pool`                                                                                                                                                                           |
+| Browser steps 6-20                                                 | **pending re-run**. A second user-reported run failed again at step 6 at `collab-browser.mjs:224`, the line number of the pre-fix script (the fixed script moves that assertion), so that run used a copy without the fix |
+| `docker compose restart collab` and `restart api`                  | both restarted and returned to health-check starting (user-reported)                                                                                                                                                      |
+| `docker compose stop` then `up --wait` (no `-v`)                   | all five containers stopped; db, api, collab, web Healthy, migrate Exited (user-reported; exit code not shown)                                                                                                            |
+| Data persistence across stop/up                                    | **still pending**: no check yet that a project, version or archive created before the restart survives; healthy containers alone do not prove it                                                                          |
+| Compose restart, persistence, end-to-end through the container web | **pending**                                                                                                                                                                                                               |
 
 Step 6 root cause: wrong fixture assumption in the test. The example graph (`scenario(1)`) names its application nodes
 `east` and `west`; the suite looked for ids starting with `app`. Not an application defect. Fixed by selecting components
