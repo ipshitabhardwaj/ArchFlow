@@ -338,7 +338,7 @@ export default function Lab() {
           </div>
           {tab === 0 ? (
             <>
-              <section>
+              <section className="cfgsection">
                 <div className="line">
                   <h2>New experiment</h2>
                   <label className="load">
@@ -361,183 +361,195 @@ export default function Lab() {
                     />
                   </label>
                 </div>
-                <div className="fields">
-                  <label>
-                    Experiment name
-                    <input
-                      value={o.name}
-                      onChange={(e) => O({ ...o, name: e.target.value })}
-                    />
-                  </label>
-                  <label>
-                    Architecture
-                    <select
-                      value={src}
-                      onChange={(e) => source(e.target.value)}
-                    >
-                      {src === "copy" && (
-                        <option value="copy">Copied snapshot</option>
-                      )}
-                      <option value="serial">Serial draft</option>
-                      <option value="distributed">Distributed draft</option>
-                      <option value="example">Serial example</option>
-                      {cases.map((name, i) => (
-                        <option key={i} value={i}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Seeds · {seeds.split(",").length} runs
-                    <input
-                      aria-label="Seeds"
-                      value={seeds}
-                      onChange={(e) => S(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Observation interval ms
-                    <input
-                      type="number"
-                      value={o.interval}
-                      onChange={(e) => O({ ...o, interval: +e.target.value })}
-                    />
-                  </label>
-                  <label>
-                    Worker limit
-                    <select
-                      value={limit}
-                      onChange={(e) => {
-                        pool.limit = +e.target.value;
-                        L(+e.target.value);
-                      }}
-                    >
-                      {[1, 2, 3].map((n) => (
-                        <option key={n}>{n}</option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                {m.version === 2 && (
-                  <Designer
-                    g={m}
-                    p={o.chaos}
-                    change={(chaos) => O({ ...o, chaos })}
-                  />
-                )}
-                <details>
-                  <summary>Service objectives · all seeds must pass</summary>
-                  <div className="fields">
-                    {Object.entries(fields).map(([k, title]) => (
-                      <label key={k}>
-                        {title}
+                <div className="cfg-grid">
+                  <fieldset className="cfg">
+                    <legend>Run</legend>
+                    <div className="fields">
+                      <label>
+                        Experiment name
+                        <input
+                          value={o.name}
+                          onChange={(e) => O({ ...o, name: e.target.value })}
+                        />
+                      </label>
+                      <label>
+                        Architecture
+                        <select
+                          value={src}
+                          onChange={(e) => source(e.target.value)}
+                        >
+                          {src === "copy" && (
+                            <option value="copy">Copied snapshot</option>
+                          )}
+                          <option value="serial">Serial draft</option>
+                          <option value="distributed">Distributed draft</option>
+                          <option value="example">Serial example</option>
+                          {cases.map((name, i) => (
+                            <option key={i} value={i}>
+                              {name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Seeds · {seeds.split(",").length} runs
+                        <input
+                          aria-label="Seeds"
+                          value={seeds}
+                          onChange={(e) => S(e.target.value)}
+                        />
+                      </label>
+                      <label>
+                        Observation interval ms
                         <input
                           type="number"
-                          step="any"
-                          value={o.slo[k as keyof Options["slo"]] ?? ""}
-                          placeholder="Off"
+                          value={o.interval}
                           onChange={(e) =>
-                            O({
-                              ...o,
-                              slo: {
-                                ...o.slo,
-                                [k]:
-                                  e.target.value === ""
-                                    ? undefined
-                                    : +e.target.value,
-                              },
-                            })
+                            O({ ...o, interval: +e.target.value })
                           }
                         />
                       </label>
-                    ))}
+                      <label>
+                        Worker limit
+                        <select
+                          value={limit}
+                          onChange={(e) => {
+                            pool.limit = +e.target.value;
+                            L(+e.target.value);
+                          }}
+                        >
+                          {[1, 2, 3].map((n) => (
+                            <option key={n}>{n}</option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  </fieldset>
+                  <div className="wide">
+                    {m.version === 2 && (
+                      <Designer
+                        g={m}
+                        p={o.chaos}
+                        change={(chaos) => O({ ...o, chaos })}
+                      />
+                    )}
                   </div>
-                  <p>
-                    Success is required. Use fractions from 0 to 1. Job delay
-                    and timeout require distributed models.
-                  </p>
-                </details>
-                <details>
-                  <summary>Resource cost · user assumptions</summary>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={!!o.cost}
-                      onChange={(e) =>
-                        O({
-                          ...o,
-                          cost: e.target.checked
-                            ? {
-                                instance: 0,
-                                slot: 0,
-                                sql: 0,
-                                key: 0,
-                                worker: 0,
-                              }
-                            : null,
-                        })
-                      }
-                    />{" "}
-                    Include modeled costs
-                  </label>
-                  {o.cost && (
+                  <fieldset className="cfg">
+                    <legend>Service objectives · all seeds must pass</legend>
                     <div className="fields">
-                      {Object.entries(o.cost).map(([k, v]) => (
+                      {Object.entries(fields).map(([k, title]) => (
                         <label key={k}>
-                          {k}
+                          {title}
                           <input
                             type="number"
-                            value={v}
+                            step="any"
+                            value={o.slo[k as keyof Options["slo"]] ?? ""}
+                            placeholder="Off"
                             onChange={(e) =>
                               O({
                                 ...o,
-                                cost: { ...o.cost!, [k]: +e.target.value },
+                                slo: {
+                                  ...o.slo,
+                                  [k]:
+                                    e.target.value === ""
+                                      ? undefined
+                                      : +e.target.value,
+                                },
                               })
                             }
                           />
                         </label>
                       ))}
                     </div>
-                  )}
-                </details>
-                {axes.map((r, i) => (
-                  <div className="line" key={i}>
+                    <p>
+                      Success is required. Use fractions from 0 to 1. Job delay
+                      and timeout require distributed models.
+                    </p>
+                  </fieldset>
+                  <fieldset className="cfg">
+                    <legend>Resource cost · user assumptions</legend>
                     <label>
-                      Parameter {i + 1}
-                      <select
-                        value={r.axis}
-                        onChange={(e) => replace(i, { axis: e.target.value })}
-                      >
-                        {targets(m).map((n) => (
-                          <option key={n}>{n}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Spacing
-                      <select
-                        value={r.mode}
-                        onChange={(e) => replace(i, { mode: e.target.value })}
-                      >
-                        {["list", "linear", "log"].map((n) => (
-                          <option key={n}>{n}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      {r.mode === "list" ? "Values" : "Start, end, count"}
                       <input
-                        value={r.text}
-                        onChange={(e) => replace(i, { text: e.target.value })}
-                      />
+                        type="checkbox"
+                        checked={!!o.cost}
+                        onChange={(e) =>
+                          O({
+                            ...o,
+                            cost: e.target.checked
+                              ? {
+                                  instance: 0,
+                                  slot: 0,
+                                  sql: 0,
+                                  key: 0,
+                                  worker: 0,
+                                }
+                              : null,
+                          })
+                        }
+                      />{" "}
+                      Include modeled costs
                     </label>
-                    <button onClick={() => X(axes.filter((_, j) => j !== i))}>
-                      Remove
-                    </button>
-                  </div>
-                ))}
-                <div className="line">
+                    {o.cost && (
+                      <div className="fields">
+                        {Object.entries(o.cost).map(([k, v]) => (
+                          <label key={k}>
+                            {k}
+                            <input
+                              type="number"
+                              value={v}
+                              onChange={(e) =>
+                                O({
+                                  ...o,
+                                  cost: { ...o.cost!, [k]: +e.target.value },
+                                })
+                              }
+                            />
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </fieldset>
+                </div>
+                <fieldset className="cfg sweep">
+                  <legend>Parameter sweep · up to two parameters</legend>
+                  {axes.map((r, i) => (
+                    <div className="line" key={i}>
+                      <label>
+                        Parameter {i + 1}
+                        <select
+                          value={r.axis}
+                          onChange={(e) => replace(i, { axis: e.target.value })}
+                        >
+                          {targets(m).map((n) => (
+                            <option key={n}>{n}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Spacing
+                        <select
+                          value={r.mode}
+                          onChange={(e) => replace(i, { mode: e.target.value })}
+                        >
+                          {["list", "linear", "log"].map((n) => (
+                            <option key={n}>{n}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        {r.mode === "list" ? "Values" : "Start, end, count"}
+                        <input
+                          value={r.text}
+                          onChange={(e) => replace(i, { text: e.target.value })}
+                        />
+                      </label>
+                      <button onClick={() => X(axes.filter((_, j) => j !== i))}>
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </fieldset>
+                <div className="line runbar">
                   <button className="primary" disabled={!ready} onClick={run}>
                     <Play />
                     {axes.length ? "Run sweep" : "Run experiment"}

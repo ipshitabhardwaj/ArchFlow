@@ -1,3 +1,4 @@
+import { diff } from "./diff";
 import { useState } from "react";
 import { assess, capacity, pareto, verdict } from "./analysis";
 import { nameOf } from "./report";
@@ -95,6 +96,65 @@ export function Comparison({ list }: { list: Trial[] }) {
           </tbody>
         </table>
       </div>
+      {list.length > 1 && (
+        <section className="cfgdiff">
+          <h3>Configuration differences from baseline</h3>
+          {list.slice(1).map((t, i) => {
+            const rows = diff(
+              {
+                manifest: a.spec.manifest,
+                workload: undefined,
+                options: {
+                  ...a.spec,
+                  manifest: undefined,
+                  project: undefined,
+                  name: undefined,
+                },
+              },
+              {
+                manifest: t.spec.manifest,
+                workload: undefined,
+                options: {
+                  ...t.spec,
+                  manifest: undefined,
+                  project: undefined,
+                  name: undefined,
+                },
+              },
+            );
+            return (
+              <details key={t.id} open={i === 0}>
+                <summary>
+                  {i + 2} · {nameOf(t.spec)} · {rows.length} difference
+                  {rows.length === 1 ? "" : "s"}
+                </summary>
+                {rows.length ? (
+                  <table className="diff">
+                    <thead>
+                      <tr>
+                        <th>Setting</th>
+                        <th>Baseline</th>
+                        <th>This run</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((c) => (
+                        <tr key={c.path} className={c.kind}>
+                          <td>{c.path}</td>
+                          <td>{c.from ?? "—"}</td>
+                          <td>{c.to ?? "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p>Identical architecture and options.</p>
+                )}
+              </details>
+            );
+          })}
+        </section>
+      )}
       <details>
         <summary>Component comparison · completed replication means</summary>
         <div className="scroll">
