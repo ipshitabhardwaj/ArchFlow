@@ -1,0 +1,1079 @@
+{
+ "source": "scenario(12) executed by the ArchFlow distributed engine (seed 42), generated 2026-12-20",
+ "graph": {
+  "nodes": [
+   {
+    "kind": "source",
+    "id": "web"
+   },
+   {
+    "kind": "balance",
+    "id": "router",
+    "policy": "roundRobin"
+   },
+   {
+    "kind": "app",
+    "id": "east",
+    "slots": 2,
+    "waiting": 16,
+    "service": {
+     "kind": "fixed",
+     "ms": 8
+    }
+   },
+   {
+    "kind": "app",
+    "id": "west",
+    "slots": 2,
+    "waiting": 16,
+    "service": {
+     "kind": "fixed",
+     "ms": 8
+    }
+   },
+   {
+    "kind": "fan",
+    "id": "orders",
+    "join": "all"
+   },
+   {
+    "kind": "cache",
+    "id": "items",
+    "capacity": 50,
+    "hit": 1,
+    "miss": 2,
+    "ttl": 2000,
+    "coalesce": true
+   },
+   {
+    "kind": "sql",
+    "id": "store",
+    "slots": 2,
+    "waiting": 16,
+    "service": {
+     "kind": "fixed",
+     "ms": 12
+    },
+    "write": {
+     "kind": "fixed",
+     "ms": 20
+    }
+   },
+   {
+    "kind": "queue",
+    "id": "mail",
+    "capacity": 40,
+    "retries": 2
+   },
+   {
+    "kind": "worker",
+    "id": "send",
+    "slots": 2,
+    "service": {
+     "kind": "fixed",
+     "ms": 25
+    },
+    "failure": 0.2
+   }
+  ],
+  "edges": [
+   {
+    "from": "web",
+    "to": "router",
+    "port": "next",
+    "input": "call",
+    "delay": 0,
+    "weight": 1
+   },
+   {
+    "from": "router",
+    "to": "east",
+    "port": "backend",
+    "input": "call",
+    "delay": 0,
+    "weight": 1
+   },
+   {
+    "from": "router",
+    "to": "west",
+    "port": "backend",
+    "input": "call",
+    "delay": 0,
+    "weight": 1
+   },
+   {
+    "from": "east",
+    "to": "orders",
+    "port": "next",
+    "input": "call",
+    "delay": 0,
+    "weight": 1
+   },
+   {
+    "from": "west",
+    "to": "orders",
+    "port": "next",
+    "input": "call",
+    "delay": 0,
+    "weight": 1
+   },
+   {
+    "from": "orders",
+    "to": "items",
+    "port": "branch",
+    "input": "call",
+    "delay": 0,
+    "weight": 1
+   },
+   {
+    "from": "items",
+    "to": "store",
+    "port": "origin",
+    "input": "call",
+    "delay": 0,
+    "weight": 1
+   },
+   {
+    "from": "orders",
+    "to": "mail",
+    "port": "branch",
+    "input": "call",
+    "delay": 0,
+    "weight": 1
+   },
+   {
+    "from": "mail",
+    "to": "send",
+    "port": "job",
+    "input": "consume",
+    "delay": 0,
+    "weight": 1
+   }
+  ]
+ },
+ "runs": {
+  "healthy": {
+   "rate": 100,
+   "seed": 42,
+   "durationMs": 5000,
+   "offered": 100,
+   "throughput": 73.6,
+   "loss": 0.264,
+   "latency": {
+    "meanMs": 17.30163043478261,
+    "p50Ms": 22,
+    "p95Ms": 28,
+    "p99Ms": 28,
+    "maxMs": 28
+   },
+   "counts": {
+    "roots": 500,
+    "success": 368,
+    "rejected": 132,
+    "failed": 0
+   },
+   "components": [
+    {
+     "id": "web",
+     "kind": "source",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 500,
+     "success": 368,
+     "rejected": 132,
+     "hitRatio": null,
+     "rejectRate": 26.4,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "router",
+     "kind": "balance",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 500,
+     "success": 368,
+     "rejected": 132,
+     "hitRatio": null,
+     "rejectRate": 26.4,
+     "breaker": "closed",
+     "routes": {
+      "east": 250,
+      "west": 250
+     }
+    },
+    {
+     "id": "east",
+     "kind": "app",
+     "active": 0,
+     "slots": 2,
+     "queued": 0,
+     "utilization": 0.2,
+     "meanDepth": 0,
+     "calls": 250,
+     "success": 183,
+     "rejected": 67,
+     "hitRatio": null,
+     "rejectRate": 13.4,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "west",
+     "kind": "app",
+     "active": 0,
+     "slots": 2,
+     "queued": 0,
+     "utilization": 0.2,
+     "meanDepth": 0,
+     "calls": 250,
+     "success": 185,
+     "rejected": 65,
+     "hitRatio": null,
+     "rejectRate": 13,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "orders",
+     "kind": "fan",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 500,
+     "success": 368,
+     "rejected": 132,
+     "hitRatio": null,
+     "rejectRate": 26.4,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "items",
+     "kind": "cache",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 500,
+     "success": 500,
+     "hitRatio": 0.5281173594132029,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "store",
+     "kind": "sql",
+     "active": 0,
+     "slots": 2,
+     "queued": 0,
+     "utilization": 0.4112,
+     "meanDepth": 0,
+     "calls": 282,
+     "success": 282,
+     "hitRatio": null,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "mail",
+     "kind": "queue",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 500,
+     "success": 368,
+     "rejected": 132,
+     "hitRatio": null,
+     "rejectRate": 26.4,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "send",
+     "kind": "worker",
+     "active": 2,
+     "slots": 2,
+     "queued": 40,
+     "utilization": 0.9974,
+     "meanDepth": 35.991,
+     "calls": 440,
+     "success": 324,
+     "hitRatio": null,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {}
+    }
+   ],
+   "series": [
+    {
+     "t": 250,
+     "roots": 26,
+     "success": 23,
+     "rejected": 0,
+     "pending": 6
+    },
+    {
+     "t": 500,
+     "roots": 51,
+     "success": 49,
+     "rejected": 0,
+     "pending": 5
+    },
+    {
+     "t": 750,
+     "roots": 76,
+     "success": 76,
+     "rejected": 0,
+     "pending": 3
+    },
+    {
+     "t": 1000,
+     "roots": 103,
+     "success": 102,
+     "rejected": 0,
+     "pending": 5
+    },
+    {
+     "t": 1250,
+     "roots": 130,
+     "success": 120,
+     "rejected": 8,
+     "pending": 5
+    },
+    {
+     "t": 1500,
+     "roots": 156,
+     "success": 139,
+     "rejected": 16,
+     "pending": 5
+    },
+    {
+     "t": 1750,
+     "roots": 183,
+     "success": 159,
+     "rejected": 21,
+     "pending": 6
+    },
+    {
+     "t": 2000,
+     "roots": 210,
+     "success": 174,
+     "rejected": 33,
+     "pending": 5
+    },
+    {
+     "t": 2250,
+     "roots": 236,
+     "success": 190,
+     "rejected": 43,
+     "pending": 6
+    },
+    {
+     "t": 2500,
+     "roots": 262,
+     "success": 205,
+     "rejected": 54,
+     "pending": 6
+    },
+    {
+     "t": 2750,
+     "roots": 288,
+     "success": 227,
+     "rejected": 60,
+     "pending": 4
+    },
+    {
+     "t": 3000,
+     "roots": 315,
+     "success": 247,
+     "rejected": 67,
+     "pending": 5
+    },
+    {
+     "t": 3250,
+     "roots": 341,
+     "success": 264,
+     "rejected": 77,
+     "pending": 3
+    },
+    {
+     "t": 3500,
+     "roots": 368,
+     "success": 281,
+     "rejected": 85,
+     "pending": 5
+    },
+    {
+     "t": 3750,
+     "roots": 394,
+     "success": 300,
+     "rejected": 92,
+     "pending": 6
+    },
+    {
+     "t": 4000,
+     "roots": 421,
+     "success": 318,
+     "rejected": 102,
+     "pending": 4
+    },
+    {
+     "t": 4250,
+     "roots": 447,
+     "success": 334,
+     "rejected": 111,
+     "pending": 5
+    },
+    {
+     "t": 4500,
+     "roots": 474,
+     "success": 350,
+     "rejected": 122,
+     "pending": 5
+    },
+    {
+     "t": 4750,
+     "roots": 500,
+     "success": 368,
+     "rejected": 131,
+     "pending": 3
+    },
+    {
+     "t": 5000,
+     "roots": 500,
+     "success": 368,
+     "rejected": 132,
+     "pending": 2
+    }
+   ]
+  },
+  "saturated": {
+   "rate": 400,
+   "seed": 42,
+   "durationMs": 5000,
+   "offered": 400,
+   "throughput": 64,
+   "loss": 0.8379746835443038,
+   "latency": {
+    "meanMs": 65.8890625,
+    "p50Ms": 38.5,
+    "p95Ms": 149.5,
+    "p99Ms": 158.5,
+    "maxMs": 169.5
+   },
+   "counts": {
+    "roots": 2000,
+    "success": 320,
+    "rejected": 1655,
+    "failed": 0
+   },
+   "components": [
+    {
+     "id": "web",
+     "kind": "source",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 2000,
+     "success": 320,
+     "rejected": 1655,
+     "hitRatio": null,
+     "rejectRate": 331,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "router",
+     "kind": "balance",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 2000,
+     "success": 320,
+     "rejected": 1655,
+     "hitRatio": null,
+     "rejectRate": 331,
+     "breaker": "closed",
+     "routes": {
+      "east": 1000,
+      "west": 1000
+     }
+    },
+    {
+     "id": "east",
+     "kind": "app",
+     "active": 1,
+     "slots": 2,
+     "queued": 0,
+     "utilization": 0.7997,
+     "meanDepth": 0,
+     "calls": 1000,
+     "success": 155,
+     "rejected": 834,
+     "hitRatio": null,
+     "rejectRate": 166.8,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "west",
+     "kind": "app",
+     "active": 2,
+     "slots": 2,
+     "queued": 0,
+     "utilization": 0.7994,
+     "meanDepth": 0,
+     "calls": 1000,
+     "success": 165,
+     "rejected": 821,
+     "hitRatio": null,
+     "rejectRate": 164.2,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "orders",
+     "kind": "fan",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 1997,
+     "success": 320,
+     "rejected": 1655,
+     "hitRatio": null,
+     "rejectRate": 331,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "items",
+     "kind": "cache",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 1997,
+     "success": 1708,
+     "rejected": 267,
+     "hitRatio": 0.5242236024844721,
+     "rejectRate": 53.4,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "store",
+     "kind": "sql",
+     "active": 2,
+     "slots": 2,
+     "queued": 15,
+     "utilization": 0.99795,
+     "meanDepth": 14.8987,
+     "calls": 947,
+     "success": 663,
+     "rejected": 267,
+     "hitRatio": null,
+     "rejectRate": 53.4,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "mail",
+     "kind": "queue",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 1997,
+     "success": 367,
+     "rejected": 1630,
+     "hitRatio": null,
+     "rejectRate": 326,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "send",
+     "kind": "worker",
+     "active": 2,
+     "slots": 2,
+     "queued": 40,
+     "utilization": 0.99815,
+     "meanDepth": 39.4705,
+     "calls": 440,
+     "success": 324,
+     "hitRatio": null,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {}
+    }
+   ],
+   "series": [
+    {
+     "t": 250,
+     "roots": 117,
+     "success": 48,
+     "rejected": 38,
+     "pending": 9
+    },
+    {
+     "t": 500,
+     "roots": 203,
+     "success": 58,
+     "rejected": 124,
+     "pending": 9
+    },
+    {
+     "t": 750,
+     "roots": 320,
+     "success": 75,
+     "rejected": 224,
+     "pending": 9
+    },
+    {
+     "t": 1000,
+     "roots": 408,
+     "success": 85,
+     "rejected": 298,
+     "pending": 9
+    },
+    {
+     "t": 1250,
+     "roots": 524,
+     "success": 104,
+     "rejected": 395,
+     "pending": 9
+    },
+    {
+     "t": 1500,
+     "roots": 611,
+     "success": 115,
+     "rejected": 473,
+     "pending": 10
+    },
+    {
+     "t": 1750,
+     "roots": 728,
+     "success": 139,
+     "rejected": 563,
+     "pending": 9
+    },
+    {
+     "t": 2000,
+     "roots": 815,
+     "success": 147,
+     "rejected": 644,
+     "pending": 9
+    },
+    {
+     "t": 2250,
+     "roots": 902,
+     "success": 159,
+     "rejected": 718,
+     "pending": 9
+    },
+    {
+     "t": 2500,
+     "roots": 1019,
+     "success": 173,
+     "rejected": 822,
+     "pending": 9
+    },
+    {
+     "t": 2750,
+     "roots": 1106,
+     "success": 184,
+     "rejected": 896,
+     "pending": 9
+    },
+    {
+     "t": 3000,
+     "roots": 1223,
+     "success": 206,
+     "rejected": 991,
+     "pending": 9
+    },
+    {
+     "t": 3250,
+     "roots": 1310,
+     "success": 219,
+     "rejected": 1066,
+     "pending": 9
+    },
+    {
+     "t": 3500,
+     "roots": 1425,
+     "success": 234,
+     "rejected": 1167,
+     "pending": 9
+    },
+    {
+     "t": 3750,
+     "roots": 1513,
+     "success": 249,
+     "rejected": 1240,
+     "pending": 8
+    },
+    {
+     "t": 4000,
+     "roots": 1629,
+     "success": 267,
+     "rejected": 1339,
+     "pending": 9
+    },
+    {
+     "t": 4250,
+     "roots": 1716,
+     "success": 280,
+     "rejected": 1413,
+     "pending": 10
+    },
+    {
+     "t": 4500,
+     "roots": 1804,
+     "success": 290,
+     "rejected": 1492,
+     "pending": 9
+    },
+    {
+     "t": 4750,
+     "roots": 1920,
+     "success": 308,
+     "rejected": 1591,
+     "pending": 10
+    },
+    {
+     "t": 5000,
+     "roots": 2000,
+     "success": 320,
+     "rejected": 1655,
+     "pending": 7
+    }
+   ]
+  },
+  "scaled": {
+   "rate": 100,
+   "seed": 42,
+   "durationMs": 5000,
+   "offered": 100,
+   "throughput": 100,
+   "loss": 0,
+   "latency": {
+    "meanMs": 17.436,
+    "p50Ms": 22,
+    "p95Ms": 28,
+    "p99Ms": 28,
+    "maxMs": 28
+   },
+   "counts": {
+    "roots": 500,
+    "success": 500,
+    "rejected": 0,
+    "failed": 0
+   },
+   "components": [
+    {
+     "id": "web",
+     "kind": "source",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 500,
+     "success": 500,
+     "hitRatio": null,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "router",
+     "kind": "balance",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 500,
+     "success": 500,
+     "hitRatio": null,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {
+      "east": 250,
+      "west": 250
+     }
+    },
+    {
+     "id": "east",
+     "kind": "app",
+     "active": 0,
+     "slots": 2,
+     "queued": 0,
+     "utilization": 0.2,
+     "meanDepth": 0,
+     "calls": 250,
+     "success": 250,
+     "hitRatio": null,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "west",
+     "kind": "app",
+     "active": 0,
+     "slots": 2,
+     "queued": 0,
+     "utilization": 0.2,
+     "meanDepth": 0,
+     "calls": 250,
+     "success": 250,
+     "hitRatio": null,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "orders",
+     "kind": "fan",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 500,
+     "success": 500,
+     "hitRatio": null,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "items",
+     "kind": "cache",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 500,
+     "success": 500,
+     "hitRatio": 0.5281173594132029,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "store",
+     "kind": "sql",
+     "active": 0,
+     "slots": 2,
+     "queued": 0,
+     "utilization": 0.4112,
+     "meanDepth": 0,
+     "calls": 282,
+     "success": 282,
+     "hitRatio": null,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "mail",
+     "kind": "queue",
+     "active": 0,
+     "slots": 0,
+     "queued": 0,
+     "utilization": null,
+     "meanDepth": 0,
+     "calls": 500,
+     "success": 500,
+     "hitRatio": null,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {}
+    },
+    {
+     "id": "send",
+     "kind": "worker",
+     "active": 4,
+     "slots": 4,
+     "queued": 0,
+     "utilization": 0.75965,
+     "meanDepth": 0.057,
+     "calls": 610,
+     "success": 491,
+     "hitRatio": null,
+     "rejectRate": 0,
+     "breaker": "closed",
+     "routes": {}
+    }
+   ],
+   "series": [
+    {
+     "t": 250,
+     "roots": 49,
+     "success": 47,
+     "rejected": 0,
+     "pending": 6
+    },
+    {
+     "t": 500,
+     "roots": 73,
+     "success": 71,
+     "rejected": 0,
+     "pending": 7
+    },
+    {
+     "t": 750,
+     "roots": 99,
+     "success": 97,
+     "rejected": 0,
+     "pending": 7
+    },
+    {
+     "t": 1000,
+     "roots": 125,
+     "success": 123,
+     "rejected": 0,
+     "pending": 8
+    },
+    {
+     "t": 1250,
+     "roots": 150,
+     "success": 149,
+     "rejected": 0,
+     "pending": 6
+    },
+    {
+     "t": 1500,
+     "roots": 175,
+     "success": 173,
+     "rejected": 0,
+     "pending": 5
+    },
+    {
+     "t": 1750,
+     "roots": 201,
+     "success": 200,
+     "rejected": 0,
+     "pending": 4
+    },
+    {
+     "t": 2000,
+     "roots": 201,
+     "success": 200,
+     "rejected": 0,
+     "pending": 4
+    },
+    {
+     "t": 2250,
+     "roots": 227,
+     "success": 225,
+     "rejected": 0,
+     "pending": 7
+    },
+    {
+     "t": 2500,
+     "roots": 252,
+     "success": 250,
+     "rejected": 0,
+     "pending": 6
+    },
+    {
+     "t": 2750,
+     "roots": 277,
+     "success": 274,
+     "rejected": 0,
+     "pending": 8
+    },
+    {
+     "t": 3000,
+     "roots": 303,
+     "success": 301,
+     "rejected": 0,
+     "pending": 6
+    },
+    {
+     "t": 3250,
+     "roots": 328,
+     "success": 326,
+     "rejected": 0,
+     "pending": 6
+    },
+    {
+     "t": 3500,
+     "roots": 353,
+     "success": 351,
+     "rejected": 0,
+     "pending": 7
+    },
+    {
+     "t": 3750,
+     "roots": 379,
+     "success": 377,
+     "rejected": 0,
+     "pending": 7
+    },
+    {
+     "t": 4000,
+     "roots": 404,
+     "success": 403,
+     "rejected": 0,
+     "pending": 6
+    },
+    {
+     "t": 4250,
+     "roots": 430,
+     "success": 427,
+     "rejected": 0,
+     "pending": 7
+    },
+    {
+     "t": 4500,
+     "roots": 455,
+     "success": 453,
+     "rejected": 0,
+     "pending": 6
+    },
+    {
+     "t": 4750,
+     "roots": 480,
+     "success": 479,
+     "rejected": 0,
+     "pending": 5
+    },
+    {
+     "t": 5000,
+     "roots": 500,
+     "success": 500,
+     "rejected": 0,
+     "pending": 4
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArchFlow · Direction C · Ledger</title>
+<style>
+:root{
+  --font:"Inter Variable","Inter","Segoe UI",system-ui,sans-serif;--mono:"Berkeley Mono","JetBrains Mono","Cascadia Mono",ui-monospace,monospace;
+  --bg:#f5f6f4;--s1:#ffffff;--s2:#eceeeb;--line:#d9dcd7;--ink:#1a1d1b;--mute:#6a706b;--acc:#1f7a5f;--acc-s:rgba(31,122,95,.10);
+  --ok:#1f7a5f;--warn:#a9740c;--bad:#b4332a;--c1:#1a1d1b;--c2:#1f7a5f;--c3:#b4332a;
+}
+[data-theme=dark]{
+  --bg:#121413;--s1:#181b1a;--s2:#1f2321;--line:#2b302d;--ink:#e6e9e6;--mute:#8d958f;--acc:#5fc2a1;--acc-s:rgba(95,194,161,.12);
+  --ok:#5fc2a1;--warn:#e0a94a;--bad:#f0786d;--c1:#e6e9e6;--c2:#5fc2a1;--c3:#f0786d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:12px/1.35 var(--font);height:100vh;display:grid;grid-template-columns:44px 1fr;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:4px 8px;border-radius:4px;cursor:pointer}
+button:hover{background:var(--s2)}button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outline-offset:-1px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.rail{background:var(--s1);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0}
+.rail button{width:32px;height:32px;padding:0;display:grid;place-items:center;color:var(--mute)}
+.rail button[aria-current=true]{color:var(--ink);background:var(--acc-s);box-shadow:inset 2px 0 var(--acc)}
+.rail .sp{flex:1}
+.mainc{display:grid;grid-template-rows:36px minmax(220px,42%) 1fr 22px;min-height:0;min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--s1)}
+.word{font:600 13px var(--font);letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.word svg{display:block}
+.path{color:var(--mute)}.path b{color:var(--ink);font-weight:500}
+.tag{font:11px var(--mono);color:var(--mute)}
+.tag.on{color:var(--acc)}
+.sp{flex:1}
+.pr{display:flex;align-items:center}.pr i{width:18px;height:18px;border-radius:50%;background:var(--s2);border:1.5px solid var(--bg);margin-left:-5px;display:grid;place-items:center;font:600 9px var(--mono);font-style:normal;color:var(--ink)}
+.pr i:first-child{margin-left:0;box-shadow:0 0 0 1.5px var(--acc)}
+.btn{border:1px solid var(--line)}.btn.p{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.split{display:grid;grid-template-columns:1fr 292px;min-height:0;border-bottom:1px solid var(--line)}
+.cv{position:relative;min-width:0;background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/22px 22px}
+.cv svg{width:100%;height:100%;display:block}
+.cvbar{position:absolute;left:10px;top:8px;display:flex;gap:2px;background:var(--s1);border:1px solid var(--line);border-radius:5px;padding:2px}
+.cvbar button{padding:2px 8px;border-radius:3px;font-size:11px}.cvbar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.side{border-left:1px solid var(--line);background:var(--s1);overflow:auto;min-height:0}
+.side h3{margin:0;padding:7px 12px;font:600 11px var(--font);color:var(--mute);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.diff{padding:8px 12px;font:11.5px/1.7 var(--mono)}
+.diff .del{color:var(--bad)}.diff .add{color:var(--ok)}.diff .ctx{color:var(--mute)}
+.diff div{padding-left:6px;border-left:2px solid transparent}.diff .del,.diff .add{border-left-color:currentColor;background:var(--s2)}
+.bottom{display:grid;grid-template-columns:1fr 1fr 292px;min-height:0}
+.pane{border-right:1px solid var(--line);min-width:0;overflow:auto;padding:8px 12px}
+.pane:last-child{border-right:0;background:var(--s1);padding:0}
+.pane h4{margin:0 0 6px;font:600 11px var(--font);color:var(--mute);display:flex;justify-content:space-between}
+table{width:100%;border-collapse:collapse;font:11.5px var(--mono)}
+th{font:600 10.5px var(--font);color:var(--mute);text-align:right;padding:2px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}td{padding:2px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+td.bar{width:70px;padding:3px 6px}.bar i{display:block;height:5px;background:var(--ink);opacity:.8}.bar i.h{background:var(--bad);opacity:1}
+tr.sel td{background:var(--acc-s)}
+.d{font-weight:600}.d.good{color:var(--ok)}.d.bad{color:var(--bad)}
+.q{padding:8px 12px;border-bottom:1px solid var(--line);color:var(--mute);font-size:11px}
+.q b{color:var(--ink);font-weight:500}
+.status{display:flex;gap:16px;align-items:center;padding:0 12px;border-top:1px solid var(--line);background:var(--s1);font:11px var(--mono);color:var(--mute)}
+text{font-family:var(--mono)}
+.chip{cursor:pointer}.chip:hover rect.b{stroke:var(--mute)}.chip.sel rect.b{stroke:var(--acc);stroke-width:1.6}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="rail" aria-label="Views">
+  <svg width="22" height="22" viewBox="0 0 22 22" aria-label="ArchFlow mark" style="margin:2px 0 10px"><rect x="2" y="2" width="8" height="8" fill="none" stroke="var(--ink)" stroke-width="1.6"/><rect x="12" y="12" width="8" height="8" fill="var(--acc)"/><path d="M10 6H16V12M6 10V16H12" fill="none" stroke="var(--ink)" stroke-width="1.6"/></svg>
+  <button aria-current="true" aria-label="Architecture" title="Architecture"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="1.5" width="5" height="5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M6.5 4H12V9.5"/></svg></button>
+  <button aria-label="Experiments" title="Experiments"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 13V3M2 13H14M5 10l3-3 2 2 4-5"/></svg></button>
+  <button aria-label="Chaos" title="Fault plans"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8H5L7 3L9 13L11 8H14"/></svg></button>
+  <button aria-label="Traces" title="Traces"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4H9M4 8H13M6 12H11"/></svg></button>
+  <button aria-label="Archives" title="Archives"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="3"/><path d="M3 5.5V13H13V5.5M6.5 8.5H9.5"/></svg></button>
+  <div class="sp"></div>
+  <button id="theme" aria-label="Toggle light or dark" title="Theme"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5V13.5" /><path d="M8 2.5A5.5 5.5 0 0 1 8 13.5Z" fill="currentColor"/></svg></button>
+</nav>
+<div class="mainc">
+  <header class="top">
+    <span class="word">archflow</span>
+    <span class="path">Checkout / <b>order-flow</b></span>
+    <span class="tag on" title="Collaborative draft, not yet a saved revision">● draft · 3 editing</span>
+    <span class="tag">base v3 · synced 2 s ago</span>
+    <div class="sp"></div>
+    <div class="pr" title="Presence (representative)"><i>IB</i><i>AK</i><i>RM</i></div>
+    <button class="btn" data-cmp="1">Compare ⇄</button>
+    <button class="btn p">Run ⌘↵</button>
+  </header>
+  <div class="split">
+    <section class="cv" aria-label="Architecture canvas"><svg id="svg" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="cvbar" role="group" aria-label="Level of detail"><button data-lod="topology" aria-pressed="false">Topology</button><button data-lod="detail" aria-pressed="true">Detail</button><span style="width:1px;background:var(--line);margin:2px 4px"></span><button data-run="healthy" aria-pressed="true">100/s</button><button data-run="saturated" aria-pressed="false">400/s</button><button data-run="scaled" aria-pressed="false">send ×4</button></div></section>
+    <aside class="side"><h3>Variant vs baseline <span class="mono">single seed</span></h3>
+      <div class="diff" id="diff"></div>
+      <div class="q" id="why"></div></aside>
+  </div>
+  <div class="bottom">
+    <div class="pane"><h4>Components <span class="mono" id="runlabel"></span></h4><table id="ctab"></table></div>
+    <div class="pane"><h4>Interval rates · shared virtual-time axis <span class="mono">250 ms bins</span></h4><div id="chart"></div></div>
+    <div class="pane"><h3 style="margin:0;padding:7px 12px;font:600 11px var(--font);color:var(--mute);border-bottom:1px solid var(--line)">Baseline → variant</h3><div id="cmp"></div></div>
+  </div>
+  <footer class="status"><span>distributed-v2.1</span><span id="vt"></span><span>seed 42</span><span class="sp"></span><span id="foot"></span></footer>
+</div>
+<script src="../../shared/data.js"></script>
+<script>
+(function(){
+const D=window.ARCHFLOW_DATA,NS="http://www.w3.org/2000/svg";
+const POS={web:[70,150],router:[236,150],east:[402,80],west:[402,220],orders:[568,150],items:[734,70],mail:[734,230],store:[900,70],send:[900,230]};
+const G={source:"S",balance:"B",app:"A",fan:"F",cache:"C",sql:"D",queue:"Q",worker:"W"};
+let runKey="healthy",lod="detail",selected="send";
+const $=s=>document.querySelector(s),el=(n,a={},p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const f=(x,d=1)=>x==null?"–":Number(x).toFixed(d),v=x=>x==null?"–":x,pct=x=>x==null?"–":(x*100).toFixed(1)+"%";
+const R=k=>D.runs[k||runKey],comp=(id,k)=>R(k).components.find(c=>c.id===id),node=id=>D.graph.nodes.find(n=>n.id===id);
+const changed=id=>id==="send"&&runKey==="scaled";
+function render(){
+  const svg=$("#svg");svg.innerHTML="";const d=el("defs",{},svg);const m=el("marker",{id:"a",markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:"auto"},d);el("path",{d:"M0 .5L6 3.5L0 6.5",fill:"none",stroke:"var(--mute)"},m);
+  const W=lod==="detail"?128:92;
+  D.graph.edges.forEach(e=>{const a=POS[e.from],b=POS[e.to],x1=a[0]+W/2,x2=b[0]-W/2,mx=(x1+x2)/2;
+    el("path",{d:`M${x1} ${a[1]}H${mx}V${b[1]}H${x2}`,fill:"none",stroke:"var(--mute)","stroke-width":1,"stroke-dasharray":e.port==="job"?"4 3":"","marker-end":"url(#a)"},svg)});
+  D.graph.nodes.forEach(n=>{
+    const c=comp(n.id),[x,y]=POS[n.id],hot=c.utilization!=null&&c.utilization>=.9,H=lod==="detail"?44:30;
+    const g=el("g",{class:"chip"+(selected===n.id?" sel":""),transform:`translate(${x-W/2} ${y-H/2})`,tabindex:0,role:"button","aria-label":n.id+" "+n.kind},svg);
+    g.addEventListener("click",()=>{selected=n.id;paint()});g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){selected=n.id;paint()}});
+    el("rect",{class:"b",width:W,height:H,rx:3,fill:"var(--s1)",stroke:hot?"var(--bad)":"var(--line)","stroke-width":hot?1.6:1},g);
+    el("rect",{width:22,height:H,rx:3,fill:hot?"var(--bad)":"var(--s2)"},g);
+    el("text",{x:11,y:H/2+4,"text-anchor":"middle","font-size":12,"font-weight":700,fill:hot?"var(--bg)":"var(--ink)"},g).textContent=G[n.kind];
+    el("text",{x:30,y:lod==="detail"?17:H/2+4,"font-size":11,"font-weight":600,fill:"var(--ink)"},g).textContent=n.id;
+    const rl=c.utilization!=null?f(c.utilization,2):n.kind==="cache"?pct(c.hitRatio):n.kind==="queue"?c.queued+"/"+n.capacity:"";
+    el("text",{x:W-7,y:lod==="detail"?17:H/2+4,"text-anchor":"end","font-size":11,fill:hot?"var(--bad)":"var(--mute)","font-weight":hot?700:400},g).textContent=rl;
+    if(lod==="detail"){
+      const frac=c.utilization!=null?c.utilization:n.kind==="cache"?c.hitRatio||0:n.kind==="queue"?(c.queued||0)/n.capacity:0;
+      el("rect",{x:30,y:27,width:W-38,height:4,fill:"var(--s2)"},g);el("rect",{x:30,y:27,width:(W-38)*frac,height:4,fill:hot?"var(--bad)":"var(--ink)",opacity:hot?1:.75},g);
+      const sub=n.slots?n.slots+" slots · "+c.active+" busy":n.kind==="balance"?Object.entries(c.routes).map(([k,q])=>k+" "+q).join(" · "):n.kind==="fan"?"join "+n.join:n.kind==="cache"?"cap "+n.capacity+" · ttl "+n.ttl:n.kind==="queue"?"retries "+n.retries:"offered "+R().offered+"/s";
+      el("text",{x:30,y:40,"font-size":8.5,fill:"var(--mute)"},g).textContent=sub;
+    }
+    if(changed(n.id)){el("rect",{x:W-34,y:-8,width:34,height:13,rx:2,fill:"var(--acc)"},g);el("text",{x:W-17,y:2,"text-anchor":"middle","font-size":8.5,"font-weight":700,fill:"var(--bg)"},g).textContent="2 → 4"}
+  });
+}
+function table(){
+  const r=R();$("#runlabel").textContent=({healthy:"100/s",saturated:"400/s",scaled:"100/s · send ×4"})[runKey];
+  $("#ctab").innerHTML=`<tr><th>id</th><th>kind</th><th>ρ</th><th></th><th>calls</th><th>refused</th><th>busy</th></tr>`+r.components.map(c=>{const hot=c.utilization!=null&&c.utilization>=.9;return `<tr class="${c.id===selected?"sel":""}"><td>${c.id}</td><td style="font-family:var(--font);color:var(--mute)">${c.kind}</td><td style="${hot?"color:var(--bad);font-weight:600":""}">${c.utilization==null?"–":f(c.utilization,2)}</td><td class="bar">${c.utilization==null?"":`<i class="${hot?"h":""}" style="width:${Math.round(c.utilization*100)}%"></i>`}</td><td>${v(c.calls)}</td><td style="${c.rejected?"color:var(--bad)":""}">${v(c.rejected)}</td><td>${c.slots?c.active+"/"+c.slots:"–"}</td></tr>`}).join("");
+}
+function chart(){
+  const r=R(),s=r.series,Wd=400,H=150,pl=30,pb=16;const rate=(k,i)=>(s[i][k]-(i?s[i-1][k]:0))*4;
+  const ok=s.map((_,i)=>rate("success",i)),rej=s.map((_,i)=>rate("rejected",i)),all=s.map((_,i)=>rate("roots",i));const mx=Math.max(...all,10);
+  const X=i=>pl+i*(Wd-pl-4)/(s.length-1),Y=q=>H-pb-(q/mx)*(H-pb-12);
+  const path=(a)=>a.map((q,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(q).toFixed(1)).join("");
+  $("#chart").innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="Offered, completed and refused rate over time"><g font-size="9" fill="var(--mute)" font-family="var(--mono)">${[0,.5,1].map(q=>`<path d="M${pl} ${Y(mx*q)}H${Wd-4}" stroke="var(--line)"/><text x="${pl-4}" y="${Y(mx*q)+3}" text-anchor="end">${Math.round(mx*q)}</text>`).join("")}<text x="${pl}" y="${H-3}">0 s</text><text x="${Wd-4}" y="${H-3}" text-anchor="end">${r.durationMs/1000} s</text></g>
+  <path d="${path(all)}" fill="none" stroke="var(--mute)" stroke-dasharray="3 3"/><path d="${path(ok)}" fill="none" stroke="var(--c2)" stroke-width="1.6"/><path d="${path(rej)}" fill="none" stroke="var(--c3)" stroke-width="1.6"/></svg>
+  <div class="mono" style="font-size:10.5px;color:var(--mute);display:flex;gap:14px"><span><b style="color:var(--mute)">╌</b> offered</span><span style="color:var(--c2)">━ completed</span><span style="color:var(--c3)">━ refused</span><span>/s per bin</span></div>`;
+}
+function cmp(){
+  const a=R("healthy"),b=R("scaled");
+  const row=(l,x,y,fmt,better)=>{const dx=y-x;const cls=Math.abs(dx)<1e-9?"":(better==="lower"?dx<0:dx>0)?"good":"bad";return `<tr><td style="font-family:var(--font)">${l}</td><td>${fmt(x)}</td><td>${fmt(y)}</td><td class="d ${cls}">${dx>0?"+":""}${fmt(dx)}</td></tr>`};
+  const sa=comp("send","healthy"),sb=comp("send","scaled");
+  $("#cmp").innerHTML=`<table><tr><th>metric</th><th>base</th><th>variant</th><th>Δ</th></tr>
+  ${row("throughput /s",a.throughput,b.throughput,x=>f(x,1),"higher")}${row("loss",a.loss*100,b.loss*100,x=>f(x,1)+"%","lower")}${row("p95 ms",a.latency.p95Ms,b.latency.p95Ms,x=>f(x,1),"lower")}${row("p99 ms",a.latency.p99Ms,b.latency.p99Ms,x=>f(x,1),"lower")}${row("send ρ",sa.utilization,sb.utilization,x=>f(x,2),"lower")}</table>
+  <div class="q"><b>Not shown, not claimed:</b> one seed, so no confidence interval; one change at a time; no cost model in this prototype.</div>`;
+  $("#diff").innerHTML=`<div class="ctx">order-flow · workload 100 req/s</div><div class="ctx">  worker send {</div><div class="del">-   slots: 2</div><div class="add">+   slots: 4</div><div class="ctx">    service: fixed 25 ms</div><div class="ctx">    failure: 0.2</div><div class="ctx">  }</div><div class="ctx">8 components · 9 links unchanged</div>`;
+  $("#why").innerHTML=`<b>Observed:</b> in the baseline, <span class="mono">send</span> ran at ${pct(sa.utilization)} and the queue refused ${comp("mail","healthy").rejected??0} calls.<br><b>Inference:</b> capacity of <span class="mono">send</span> limits the join. The variant tests exactly that change.`;
+}
+function paint(){render();table();chart();cmp();$("#vt").textContent="t = "+R().durationMs/1000+" s virtual";$("#foot").textContent=lod==="topology"?"topology view: detail hidden at this zoom":"detail view · figures are end-of-run averages, not live telemetry"}
+document.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>{runKey=b.dataset.run;document.querySelectorAll("[data-run]").forEach(x=>x.setAttribute("aria-pressed",x===b));paint()}));
+document.querySelectorAll("[data-lod]").forEach(b=>b.addEventListener("click",()=>{lod=b.dataset.lod;document.querySelectorAll("[data-lod]").forEach(x=>x.setAttribute("aria-pressed",x===b));paint()}));
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark"});
+paint();
+})();
+</script>
+</body>
+</html>

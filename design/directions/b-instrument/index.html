@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArchFlow · Direction B · Instrument</title>
+<style>
+:root{
+  --font:"Arial Narrow","Helvetica Neue",Arial,sans-serif;--body:"Helvetica Neue","Segoe UI",Arial,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Mono",ui-monospace,Consolas,monospace;
+  --case:#d6d2c8;--panel:#e6e2d8;--module:#f0ede4;--ink:#242321;--mute:#6f6c63;--edge:#b3aea2;--inset:#2a2926;--lcd:#ff8a3d;--lcd-dim:#6b4a31;
+  --accent:#f0560f;--ok:#3d8b5f;--warn:#c98a0a;--bad:#c4261c;--cell-off:#cdc9be;
+}
+[data-theme=dark]{
+  --case:#232326;--panel:#2e2e32;--module:#38383d;--ink:#ecebe6;--mute:#9b9a94;--edge:#4a4a50;--inset:#141416;--lcd:#ff9a52;--lcd-dim:#5a3d28;
+  --accent:#ff6a22;--ok:#63c28d;--warn:#e8b13a;--bad:#ff6b5e;--cell-off:#4a4a50;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--case);color:var(--ink);font:12px/1.3 var(--body);height:100vh;display:grid;grid-template-rows:64px 1fr;overflow:hidden}
+button{font:inherit;color:inherit;border:1px solid var(--edge);background:var(--module);border-radius:3px;padding:4px 9px;cursor:pointer;box-shadow:0 1px 0 var(--edge)}
+button:active{transform:translateY(1px);box-shadow:none}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--case);border-color:var(--ink)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.transport{display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--panel);border-bottom:2px solid var(--edge)}
+.logo{display:flex;align-items:center;gap:8px;font:700 15px var(--font);letter-spacing:.06em;text-transform:lowercase}
+.lcd{background:var(--inset);color:var(--lcd);font:600 22px var(--mono);letter-spacing:.06em;padding:5px 12px;border-radius:3px;box-shadow:inset 0 2px 5px rgba(0,0,0,.5);min-width:158px;text-align:right}
+.lcd small{font-size:10px;color:var(--lcd-dim);letter-spacing:.1em;margin-right:8px}
+.lcd.s{font-size:13px;min-width:0;padding:4px 9px}
+.sp{flex:1}
+.pads{display:flex;gap:6px}
+.pads button{min-width:70px;text-align:left;padding:5px 9px}
+.pads button b{display:block;font:700 10px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.pads button[aria-pressed=true] b{color:var(--lcd)}
+.led{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.led.warn{background:var(--warn)}
+.who{display:flex;gap:4px}.who span{width:24px;height:24px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;font:700 10px var(--mono);background:var(--module)}
+.who span:nth-child(2){border-color:var(--ok)}.who span:nth-child(3){border-color:var(--warn)}
+.rack{display:grid;grid-template-columns:var(--l,176px) 1fr var(--r,236px);grid-template-rows:1fr var(--d,252px);min-height:0;gap:6px;padding:6px}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:4px;min-height:0;overflow:auto}
+.box h2{margin:0;padding:6px 10px;font:700 10.5px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--edge);position:sticky;top:0;background:var(--panel);z-index:1}
+.lib{grid-row:1/3}
+.padgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}
+.padgrid button{height:48px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px}
+.padgrid i{font:700 11px var(--mono);color:var(--accent);font-style:normal}
+.padgrid span{font:600 10.5px var(--font);letter-spacing:.03em}
+.canvasbox{position:relative;background:var(--case);overflow:hidden}
+.canvasbox svg{display:block;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:8px;font:11px var(--mono);color:var(--mute)}
+text{font-family:var(--mono)}
+.mod{cursor:pointer}
+.mod:hover .plate{stroke:var(--ink)}
+.mod.sel .plate{stroke:var(--accent);stroke-width:2.5}
+.dock{grid-column:2/4;display:grid;grid-template-columns:260px 1fr;gap:6px;min-height:0}
+.dock>.box{padding:0}
+.master{padding:10px;display:grid;gap:8px}
+.master .lcd{font-size:20px;display:flex;justify-content:space-between;align-items:baseline;min-width:0}
+.master .lcd small{margin:0}
+.tracks{padding:8px 10px}
+.trk{display:grid;grid-template-columns:78px 1fr 62px;gap:8px;align-items:center;margin-bottom:6px}
+.trk label{font:700 10px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.trk .v{font:600 11px var(--mono);text-align:right}
+.meters{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:6px}
+.meter{text-align:center}.meter .cells{display:flex;flex-direction:column-reverse;gap:2px;height:70px;justify-content:flex-start}
+.meter .cells i{height:5px;background:var(--cell-off);border-radius:1px;display:block}
+.meter .cells i.on{background:var(--ok)}.meter .cells i.on.w{background:var(--warn)}.meter .cells i.on.h{background:var(--bad)}
+.meter span{font:600 9.5px var(--mono);display:block;margin-top:3px;white-space:nowrap}
+.strip{padding:10px}.strip .knob{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--edge);padding:4px 0;font:11.5px var(--mono)}
+.strip .knob span:first-child{font-family:var(--body);color:var(--mute)}
+.callout{margin:8px 10px;padding:7px 9px;background:var(--module);border-left:3px solid var(--bad);font-size:11.5px}
+.callout b{font-family:var(--font);letter-spacing:.06em;text-transform:uppercase;font-size:10px;color:var(--mute);display:block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="transport">
+  <div class="logo">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-label="ArchFlow mark"><rect x="2" y="2" width="22" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 19V9l6 5 6-5v10" fill="none" stroke="var(--accent)" stroke-width="2.4"/></svg>
+    archflow
+  </div>
+  <div class="lcd" id="clock" aria-label="Virtual time"><small>T</small>00:05.000</div>
+  <div style="display:flex;gap:5px"><button aria-label="Run">▶ Run</button><button aria-label="Step">Step</button><button aria-label="Reset">Reset</button></div>
+  <div class="lcd s"><small>SEED</small>42</div>
+  <div class="pads" role="group" aria-label="Workload scene">
+    <button data-run="healthy" aria-pressed="true"><b>A</b>100 /s</button>
+    <button data-run="saturated" aria-pressed="false"><b>B</b>400 /s</button>
+    <button data-run="scaled" aria-pressed="false"><b>C</b>100 /s · send×4</button>
+  </div>
+  <div class="sp"></div>
+  <span class="mono" style="font-size:11px"><i class="led warn"></i>draft · synced</span>
+  <div class="who" title="Presence (representative)"><span>IB</span><span>AK</span><span>RM</span></div>
+  <button id="theme" aria-label="Toggle light or dark">Light / Dark</button>
+</div>
+<div class="rack">
+  <aside class="box lib"><h2>Modules</h2>
+    <div class="padgrid">
+      <button><i>01</i><span>Source</span></button><button><i>02</i><span>Balancer</span></button><button><i>03</i><span>App pool</span></button><button><i>04</i><span>Fan out</span></button>
+      <button><i>05</i><span>Cache</span></button><button><i>06</i><span>SQL pool</span></button><button><i>07</i><span>Queue</span></button><button><i>08</i><span>Workers</span></button>
+      <button><i>09</i><span>Dependency</span></button><button><i>10</i><span>Limiter</span></button><button><i>11</i><span>Breaker</span></button>
+    </div>
+    <h2>Patches</h2>
+    <div style="padding:8px;display:grid;gap:5px"><button style="text-align:left">order-flow <span class="mono" style="float:right;color:var(--accent)">●</span></button><button style="text-align:left">baseline</button><button style="text-align:left">kill-send</button></div>
+  </aside>
+  <section class="box canvasbox" aria-label="Architecture canvas"><svg id="svg" viewBox="-12 0 1024 440" preserveAspectRatio="xMidYMid meet"></svg><div class="hint" id="hint"></div></section>
+  <aside class="box"><h2>Channel</h2><div id="insp" class="strip"></div></aside>
+  <section class="dock">
+    <div class="box"><h2>Master</h2><div class="master" id="master"></div></div>
+    <div class="box"><h2>Tracks · virtual time <span class="mono" id="trkscale" style="float:right;text-transform:none;letter-spacing:0"></span></h2><div class="tracks" id="tracks"></div></div>
+  </section>
+</div>
+<script src="../../shared/data.js"></script>
+<script>
+(function(){
+const D=window.ARCHFLOW_DATA,NS="http://www.w3.org/2000/svg";
+const POS={web:[66,220],router:[224,220],east:[396,130],west:[396,310],orders:[566,220],items:[736,120],mail:[736,320],store:[906,120],send:[906,320]};
+const NAME={source:"SOURCE",balance:"BALANCER",app:"APP POOL",fan:"FAN OUT",cache:"CACHE",sql:"SQL POOL",queue:"QUEUE",worker:"WORKERS"};
+let runKey="healthy",selected="send";
+const $=s=>document.querySelector(s);
+const el=(n,a={},p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const f=(x,d=1)=>x==null?"–":Number(x).toFixed(d), v=x=>x==null?"–":x, pct=x=>x==null?"–":(x*100).toFixed(1)+"%";
+const R=()=>D.runs[runKey], comp=id=>R().components.find(c=>c.id===id), node=id=>D.graph.nodes.find(n=>n.id===id);
+const idx=id=>String(D.graph.nodes.findIndex(n=>n.id===id)+1).padStart(2,"0");
+function cellsBar(g,x,y,w,frac,n=10,hi=.9){
+  const cw=(w-(n-1)*2)/n;
+  for(let i=0;i<n;i++){const on=i<Math.round(frac*n)||(i===0&&frac>0);const lvl=(i+1)/n;
+    el("rect",{x:x+i*(cw+2),y,width:cw,height:9,rx:1,fill:on?(lvl>hi?"var(--bad)":lvl>.7?"var(--warn)":"var(--ok)"):"var(--cell-off)"},g)}
+}
+function render(){
+  const svg=$("#svg");svg.innerHTML="";
+  const d=el("defs",{},svg);
+  const sh=el("filter",{id:"sh",x:"-10%",y:"-10%",width:"120%",height:"130%"},d);el("feDropShadow",{dx:0,dy:2,stdDeviation:0,"flood-color":"var(--edge)"},sh);
+  D.graph.edges.forEach(e=>{
+    const a=POS[e.from],b=POS[e.to],x1=a[0]+62,x2=b[0]-62,mx=(x1+x2)/2;
+    // cable: thick back stroke + highlight
+    const p=`M${x1} ${a[1]}C${mx} ${a[1]} ${mx} ${b[1]} ${x2} ${b[1]}`;
+    el("path",{d:p,fill:"none",stroke:"var(--ink)","stroke-width":e.port==="job"?2:3.2,"stroke-dasharray":e.port==="job"?"2 5":"",opacity:.78,"stroke-linecap":"round"},svg);
+    if(e.port!=="next"){const t=el("text",{x:mx,y:(a[1]+b[1])/2-8,"font-size":8,"text-anchor":"middle",fill:"var(--mute)"},svg);t.textContent=e.port.toUpperCase()}
+  });
+  D.graph.nodes.forEach(n=>{
+    const c=comp(n.id),[x,y]=POS[n.id],hot=c.utilization!=null&&c.utilization>=.9;
+    const g=el("g",{class:"mod"+(selected===n.id?" sel":""),transform:`translate(${x-62} ${y-38})`,tabindex:0,role:"button","aria-label":n.id+" "+NAME[n.kind]},svg);
+    g.addEventListener("click",()=>{selected=n.id;paint()});g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){selected=n.id;paint()}});
+    el("rect",{class:"plate",width:124,height:76,rx:4,fill:"var(--module)",stroke:"var(--edge)","stroke-width":1.5,filter:"url(#sh)"},g);
+    el("rect",{x:0,y:0,width:124,height:17,rx:4,fill:hot?"var(--bad)":"var(--ink)"},g);el("rect",{x:0,y:10,width:124,height:7,fill:hot?"var(--bad)":"var(--ink)"},g);
+    el("text",{x:7,y:12,"font-size":9.5,"font-weight":700,fill:"var(--case)"},g).textContent=idx(n.id)+" "+NAME[n.kind];
+    el("text",{x:117,y:12,"font-size":9.5,"text-anchor":"end",fill:"var(--case)"},g).textContent=n.id;
+    // body per kind
+    if(c.utilization!=null){
+      el("text",{x:8,y:34,"font-size":9,fill:"var(--mute)"},g).textContent="LOAD";
+      el("text",{x:116,y:34,"font-size":12,"font-weight":700,"text-anchor":"end",fill:hot?"var(--bad)":"var(--ink)"},g).textContent=f(c.utilization,2);
+      cellsBar(g,8,40,108,c.utilization);
+      el("text",{x:8,y:66,"font-size":9,fill:"var(--mute)"},g).textContent=n.slots+" SLOTS";
+      for(let i=0;i<n.slots;i++)el("circle",{cx:70+i*11,cy:63,r:3.6,fill:c.active>i?"var(--accent)":"var(--cell-off)"},g);
+    }else if(n.kind==="queue"){
+      el("text",{x:8,y:34,"font-size":9,fill:"var(--mute)"},g).textContent="DEPTH";
+      el("text",{x:116,y:34,"font-size":12,"font-weight":700,"text-anchor":"end"},g).textContent=c.queued+" / "+n.capacity;
+      cellsBar(g,8,40,108,(c.queued||0)/n.capacity,20,2);
+      el("text",{x:8,y:66,"font-size":9,fill:"var(--mute)"},g).textContent="RETRIES "+n.retries;
+    }else if(n.kind==="cache"){
+      el("text",{x:8,y:34,"font-size":9,fill:"var(--mute)"},g).textContent="HIT";
+      el("text",{x:116,y:34,"font-size":12,"font-weight":700,"text-anchor":"end"},g).textContent=pct(c.hitRatio);
+      cellsBar(g,8,40,108,c.hitRatio||0,20,2);
+      el("text",{x:8,y:66,"font-size":9,fill:"var(--mute)"},g).textContent="CAP "+n.capacity+" · TTL "+n.ttl+"ms";
+    }else{
+      el("text",{x:8,y:34,"font-size":9,fill:"var(--mute)"},g).textContent=n.kind==="balance"?"POLICY":"CALLS";
+      el("text",{x:116,y:34,"font-size":12,"font-weight":700,"text-anchor":"end"},g).textContent=n.kind==="balance"?"RR":v(c.calls);
+      if(n.kind==="balance"){const r=Object.entries(c.routes);const tot=r.reduce((s,[,q])=>s+q,0)||1;let xx=8;r.forEach(([k,q],i)=>{const w=108*q/tot-2;el("rect",{x:xx,y:40,width:w,height:9,fill:i?"var(--ink)":"var(--accent)"},g);el("text",{x:xx+3,y:60,"font-size":8.5,fill:"var(--mute)"},g).textContent=k+" "+q;xx+=w+2})}
+      else el("text",{x:8,y:66,"font-size":9,fill:"var(--mute)"},g).textContent=n.kind==="fan"?"JOIN "+n.join.toUpperCase():"";
+    }
+    // jacks
+    el("circle",{cx:0,cy:38,r:5,fill:"var(--case)",stroke:"var(--ink)","stroke-width":2},g);el("circle",{cx:124,cy:38,r:5,fill:"var(--case)",stroke:"var(--ink)","stroke-width":2},g);
+    if(c.rejected>0){el("rect",{x:70,y:21,width:48,height:0},g)}
+  });
+}
+function insp(){
+  const n=node(selected),c=comp(selected);
+  const rows=[];for(const k of Object.keys(n)){if(k==="id"||k==="kind")continue;const q=n[k];rows.push([k,typeof q==="object"?q.kind+" "+q.ms+"ms":String(q)])}
+  const hot=c.utilization!=null&&c.utilization>=.9;
+  $("#insp").innerHTML=`<div class="mono" style="font-size:15px;font-weight:700;margin-bottom:6px"><span style="color:var(--accent)">${idx(n.id)}</span> ${n.id}</div>
+  <div style="font:700 10px var(--font);letter-spacing:.08em;color:var(--mute);margin-bottom:3px">SETTINGS</div>
+  ${rows.map(r=>`<div class="knob"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")||'<div class="knob"><span>defaults</span><span>–</span></div>'}
+  <div style="font:700 10px var(--font);letter-spacing:.08em;color:var(--mute);margin:10px 0 3px">MEASURED · END OF RUN</div>
+  <div class="knob"><span>calls</span><span>${v(c.calls)}</span></div><div class="knob"><span>refused</span><span style="color:${c.rejected?"var(--bad)":"inherit"}">${v(c.rejected)}</span></div>
+  <div class="knob"><span>utilization</span><span>${pct(c.utilization)}</span></div><div class="knob"><span>mean depth</span><span>${f(c.meanDepth,2)}</span></div>
+  ${hot?`<div class="callout"><b>Observed</b>Busy ${pct(c.utilization)} of the window. That is saturation evidence in this model; it is not proof of first cause.</div>`:""}`;
+}
+function dock(){
+  const r=R();
+  const seg=(k,val,unit)=>`<div class="lcd"><small>${k}</small><span>${val}<small style="margin-left:5px">${unit||""}</small></span></div>`;
+  $("#master").innerHTML=seg("THRU",f(r.throughput,1),"/s")+seg("LOSS",pct(r.loss),"")+seg("P95",f(r.latency.p95Ms,1),"ms")+seg("P99",f(r.latency.p99Ms,1),"ms")+`<div class="mono" style="color:var(--mute);font-size:10.5px">offered ${r.offered}/s · 1 seed · no interval</div>`;
+  const s=r.series,W=620,H=40,rate=(k,i)=>(s[i][k]-(i?s[i-1][k]:0))*4;
+  const lane=(label,key,col,val)=>{const a=s.map((_,i)=>rate(key,i));const mx=Math.max(1,...s.map((_,i)=>rate("roots",i)));
+    const bw=W/s.length;return `<div class="trk"><label>${label}</label><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="${label} over time">${a.map((q,i)=>`<rect x="${(i*bw+1).toFixed(1)}" y="${(H-q/mx*H).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${(q/mx*H).toFixed(1)}" fill="${col}"/>`).join("")}<path d="M0 ${H-.5}H${W}" stroke="var(--edge)"/></svg><div class="v">${val}</div></div>`};
+  const tot=(k)=>s[s.length-1][k];
+  $("#tracks").innerHTML=lane("Offered","roots","var(--ink)",tot("roots"))+lane("Completed","success","var(--ok)",tot("success"))+lane("Refused","rejected","var(--bad)",tot("rejected"))
+   +`<div style="font:700 10px var(--font);letter-spacing:.08em;color:var(--mute);margin-top:8px">COMPONENT LOAD · AVERAGE OVER THE RUN</div><div class="meters">${r.components.map(c=>{const u=c.utilization;const k=u==null?0:Math.round(u*14);return `<div class="meter"><div class="cells">${Array.from({length:14},(_,i)=>`<i class="${i<k?"on "+(i/14>.9?"h":i/14>.7?"w":""):""}"></i>`).join("")}</div><span>${c.id}</span><span style="color:var(--mute)">${u==null?"n/a":f(u,2)}</span></div>`}).join("")}</div>`;
+  $("#trkscale").textContent="bins 250 ms · all lanes share one scale · cumulative totals at right";
+  $("#clock").innerHTML="<small>T</small>"+"00:0"+Math.floor(r.durationMs/1000)+"."+String(r.durationMs%1000).padStart(3,"0");
+  $("#hint").textContent="Meters show run averages; slot dots show busy slots at the final instant. Cable motion is not drawn: nothing here is animated telemetry.";
+}
+function paint(){render();insp();dock()}
+document.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>{runKey=b.dataset.run;document.querySelectorAll("[data-run]").forEach(x=>x.setAttribute("aria-pressed",x===b));paint()}));
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark"});
+paint();
+})();
+</script>
+</body>
+</html>
