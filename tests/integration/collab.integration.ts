@@ -439,4 +439,32 @@ describe("hostile input", () => {
       await slow.server.close();
     }
   });
+
+  test("a flood is rejected and audited once, not once per frame already in flight", async () => {
+    const t = await team();
+    const slow = await startCollab(stack, { updatesPerSecond: 5 });
+    try {
+      const c = track(connect(t.editor, t.project, slow.url));
+      await c.whenSynced();
+      for (let i = 0; i < 80; i++) setLayout(c.doc, appId(), i, i);
+      // The client sees the close only after the server has handled every frame sent before it, in order.
+      await until(
+        () => c.status === "denied" || c.reconnects > 0,
+        3000,
+        "rate limit action",
+      );
+      const rows = async () =>
+        (
+          (await call(stack, "GET", `${t.project.base}/audit`, t.owner.token))
+            .json as { action: string }[]
+        ).filter((e) => e.action === "collab.rate_limited").length;
+      await until(async () => (await rows()) >= 1, 3000, "rate limit audit");
+      expect(slow.server.stats["rejected"]).toBe(1);
+      expect(await rows()).toBe(1);
+      // Frames that arrived after the kick were not applied either: only the burst allowance got through.
+      expect(slow.server.stats["applied"]).toBeLessThanOrEqual(10);
+    } finally {
+      await slow.server.close();
+    }
+  });
 });

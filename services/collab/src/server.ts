@@ -54,6 +54,8 @@ type Conn = {
   bucket: Bucket;
   aware: Bucket;
   failures: number;
+  /** Set by kick(): the socket is closing, so frames still in flight are ignored, not re-judged and re-audited. */
+  kicked?: boolean;
   authTimer?: ReturnType<typeof setTimeout>;
 };
 
@@ -330,6 +332,10 @@ export class CollabServer {
   }
 
   private kick(c: Conn, code: number, reason: string, audit?: string) {
+    // A close takes a round trip, and frames the peer already sent keep arriving meanwhile. Each of them used to
+    // fail the same check and kick again: one flood produced dozens of identical audit rows and backend calls.
+    if (c.kicked) return;
+    c.kicked = true;
     this.stats["rejected"]!++;
     if (audit && c.session)
       void this.cfg.backend.audit(
@@ -373,6 +379,7 @@ export class CollabServer {
   }
 
   private async onMessage(c: Conn, data: Buffer, isBinary: boolean) {
+    if (c.kicked) return;
     if (c.state === "auth") return this.onAuth(c, data, isBinary);
     if (!isBinary)
       return this.kick(c, CLOSE.malformed, "text frame after auth");
