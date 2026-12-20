@@ -1,0 +1,438 @@
+// Multi-context browser verification of Phase 6 against REAL services (PostgreSQL via pgserver, FastAPI, the collab
+// service) and the built web app. Every step drives the UI; the backend is only used to read ground truth.
+//
+//   pnpm build && node scripts/collab-browser.mjs
+//
+// Requires Google Chrome (playwright channel "chrome"), Python with backend/requirements-dev.txt (ARCHFLOW_PYTHON),
+// and free ports 4182 (web) and 1235 (collab). Writes docs/collab/browser/{log.json,*.png}. Not executed in the
+// authoring sandbox (no browser available); see docs/collab/verification.md for the exact status.
+import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+
+const out = "docs/collab/browser/";
+mkdirSync(out, { recursive: true });
+const python =
+  process.env.ARCHFLOW_PYTHON ??
+  (process.platform === "win32" ? "python" : "python3");
+const WEB = "http://127.0.0.1:4182";
+const log = {
+  startedAt: new Date().toISOString(),
+  node: process.version,
+  steps: [],
+  errors: [],
+};
+const children = [];
+const step = async (name, f) => {
+  const t = Date.now();
+  try {
+    await f();
+    log.steps.push({ name, ok: true, ms: Date.now() - t });
+    console.log("ok  ", name);
+  } catch (e) {
+    log.steps.push({ name, ok: false, error: String(e).slice(0, 400) });
+    console.error("FAIL", name, e);
+    throw e;
+  }
+};
+
+function start(cmd, args, env, ready) {
+  return new Promise((resolve, reject) => {
+    const p = spawn(cmd, args, {
+      env: { ...process.env, ...env },
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+    children.push(p);
+    let buf = "";
+    p.stdout.on("data", (d) => {
+      buf += d;
+      const m = ready.exec(buf);
+      if (m) resolve({ p, match: m });
+    });
+    p.on("exit", (c) => reject(new Error(`${cmd} exited ${c} before ready`)));
+  });
+}
+const stop = (p) =>
+  new Promise((r) => {
+    p.removeAllListeners("exit");
+    p.once("exit", r);
+    p.kill("SIGTERM");
+    setTimeout(r, 3000);
+  });
+
+const { match } = await start(
+  python,
+  ["backend/scripts/run_test_stack.py"],
+  { ARCHFLOW_CORS_ORIGINS: WEB },
+  /READY (\{.*\})/,
+);
+const stack = JSON.parse(match[1]);
+process.env.ARCHFLOW_API_URL = stack.api;
+process.env.ARCHFLOW_COLLAB_URL = "http://127.0.0.1:1235";
+const collabEnv = {
+  ARCHFLOW_INTERNAL_SECRET: stack.secret,
+  ARCHFLOW_API_URL: stack.api,
+  ARCHFLOW_CORS_ORIGINS: WEB,
+  COLLAB_PORT: "1235",
+};
+const startCollab = () =>
+  start(
+    "node",
+    ["services/collab/dist/main.js"],
+    collabEnv,
+    /"event":"listening"/,
+  );
+let collab = (await startCollab()).p;
+const { serve } = await import("../apps/web/serve.mjs");
+const web = await serve(true);
+
+const browser = await chromium.launch({ channel: "chrome" });
+log.chrome = browser.version();
+const people = {};
+const pass = "browser test passphrase";
+async function person(name) {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(20000);
+  page.on("pageerror", (e) => log.errors.push(name + ": " + e.message));
+  people[name] = { context, page, email: `${name}-${Date.now()}@example.com` };
+  return people[name];
+}
+const shot = async (who, n) => who.page.screenshot({ path: `${out}${n}.png` });
+const testid = (p, id) => p.getByTestId(id);
+const synced = (p) =>
+  p.locator('[data-testid="sync-status"][data-status="synced"]').waitFor();
+const nodeIds = (p) =>
+  p
+    .locator('[data-testid^="infra-"]')
+    .evaluateAll((els) => els.map((e) => e.dataset.testid.slice(6)).sort());
+
+async function register(who, display) {
+  const p = who.page;
+  await p.goto(WEB + "/?collab");
+  await p.getByRole("button", { name: "Create an account" }).click();
+  await p.getByLabel("Display name").fill(display);
+  await p.getByLabel("Email").fill(who.email);
+  await p.getByLabel("Password").fill(pass);
+  await p.getByRole("button", { name: "Register" }).click();
+  await testid(p, "whoami").waitFor();
+}
+const openProject = async (who, name) => {
+  await who.page.goto(WEB + "/?collab&e2e");
+  await testid(who.page, "open-" + name).click();
+  await synced(who.page);
+  await who.page.locator('[data-testid^="infra-"]').first().waitFor();
+};
+const addComponent = (p, label) =>
+  p.getByRole("button", { name: label, exact: true }).click();
+
+try {
+  const owner = await person("owner");
+  const editor = await person("editor");
+  const viewer = await person("viewer");
+
+  await step(
+    "1 two users authenticate (and a third, for the viewer role)",
+    async () => {
+      await register(owner, "Olivia Owner");
+      await register(editor, "Eli Editor");
+      await register(viewer, "Vera Viewer");
+      for (const w of [owner, editor, viewer])
+        assert.match(
+          await testid(w.page, "whoami").innerText(),
+          /@example\.com/,
+        );
+    },
+  );
+
+  await step(
+    "2 owner creates a collaborative project from the example graph",
+    async () => {
+      const p = owner.page;
+      await p.getByLabel("Project name").fill("Shop");
+      await p.getByRole("button", { name: "Create project" }).click();
+      await synced(p);
+      await p.locator('[data-testid^="infra-"]').first().waitFor();
+      assert.equal(await testid(p, "role").innerText(), "owner");
+      await shot(owner, "02-owner-opened");
+    },
+  );
+
+  await step(
+    "3 owner grants editor and viewer access through the share dialog",
+    async () => {
+      const p = owner.page;
+      await testid(p, "open-share").click();
+      for (const [who, role] of [
+        [editor, "editor"],
+        [viewer, "viewer"],
+      ]) {
+        await p.getByLabel("Invite role").selectOption(role);
+        await p.getByLabel("Invite by email").fill(who.email);
+        await p.getByRole("button", { name: "Add", exact: true }).click();
+        await testid(p, "member-" + who.email).waitFor();
+      }
+      await p.getByRole("button", { name: "Close" }).click();
+    },
+  );
+
+  await step("4 both users open the same project", async () => {
+    await openProject(editor, "Shop");
+    await openProject(viewer, "Shop");
+    assert.deepEqual(await nodeIds(owner.page), await nodeIds(editor.page));
+    assert.equal(await testid(editor.page, "role").innerText(), "editor");
+    await shot(editor, "04-editor-opened");
+  });
+
+  const before = await nodeIds(owner.page);
+  await step(
+    "5 both create components concurrently and 7 observe convergence",
+    async () => {
+      await Promise.all([
+        addComponent(owner.page, "Cache"),
+        addComponent(editor.page, "Rate limiter"),
+      ]);
+      await owner.page.waitForFunction(
+        (n) =>
+          document.querySelectorAll('[data-testid^="infra-"]').length === n,
+        before.length + 2,
+      );
+      await editor.page.waitForFunction(
+        (n) =>
+          document.querySelectorAll('[data-testid^="infra-"]').length === n,
+        before.length + 2,
+      );
+      assert.deepEqual(await nodeIds(owner.page), await nodeIds(editor.page));
+      assert.deepEqual(await nodeIds(viewer.page), await nodeIds(owner.page));
+      await shot(owner, "05-converged");
+    },
+  );
+
+  await step("6 both modify different component configurations", async () => {
+    const field = async (who, id, label, value) => {
+      await testid(who.page, "infra-" + id).click();
+      const input = who.page
+        .getByRole("spinbutton", { name: label, exact: true })
+        .first();
+      await input.fill(String(value));
+      await input.press("Enter");
+    };
+    const apps = (await nodeIds(owner.page)).filter((i) => i.startsWith("app"));
+    assert.ok(apps.length >= 1, "example graph has an application pool");
+    await field(owner, apps[0], "slots", 21);
+    const cache = (await nodeIds(owner.page)).find((i) =>
+      i.startsWith("cache"),
+    );
+    await field(editor, cache, "capacity", 777);
+    await owner.page.waitForTimeout(800);
+    await testid(editor.page, "infra-" + apps[0]).click();
+    assert.equal(
+      await editor.page
+        .getByRole("spinbutton", { name: "slots", exact: true })
+        .first()
+        .inputValue(),
+      "21",
+    );
+    await testid(owner.page, "infra-" + cache).click();
+    assert.equal(
+      await owner.page
+        .getByRole("spinbutton", { name: "capacity", exact: true })
+        .first()
+        .inputValue(),
+      "777",
+    );
+  });
+
+  await step(
+    "viewer cannot modify: library, inspector and keyboard are inert, and nothing reaches the document",
+    async () => {
+      const p = viewer.page;
+      assert.equal(await testid(p, "role").innerText(), "viewer");
+      assert.ok(
+        await p
+          .getByRole("button", { name: "Cache", exact: true })
+          .isDisabled(),
+      );
+      const count = (await nodeIds(p)).length;
+      await p.keyboard.press("Delete");
+      assert.equal((await nodeIds(p)).length, count);
+      assert.equal((await nodeIds(owner.page)).length, count);
+      await shot(viewer, "10-viewer-readonly");
+    },
+  );
+
+  await step(
+    "8 editor disconnects and edits offline, 9 reconnects and the changes merge",
+    async () => {
+      const e = editor.page;
+      await e.route("**/collab-ticket", (r) => r.abort());
+      await e.evaluate(() => window.__archflow.drop());
+      await e
+        .locator('[data-testid="sync-status"][data-status="synced"]')
+        .waitFor({ state: "detached" });
+      await addComponent(e, "Job queue");
+      await owner.page.waitForTimeout(500);
+      const ownerIds = await nodeIds(owner.page);
+      const editorIds = await nodeIds(e);
+      assert.ok(
+        editorIds.length === ownerIds.length + 1,
+        "offline add is local only",
+      );
+      await addComponent(owner.page, "Fan out");
+      await shot(editor, "08-editor-offline");
+      await e.unroute("**/collab-ticket");
+      await synced(e);
+      await e.waitForFunction(
+        () => document.querySelectorAll('[data-testid^="infra-"]').length >= 0,
+      );
+      await owner.page.waitForFunction(
+        (n) =>
+          document.querySelectorAll('[data-testid^="infra-"]').length === n,
+        editorIds.length + 1,
+      );
+      assert.deepEqual(await nodeIds(owner.page), await nodeIds(e));
+    },
+  );
+
+  await step(
+    "11 editor starts a simulation, 12 another editor changes the architecture, 13 the run stays isolated",
+    async () => {
+      const e = editor.page;
+      await e.getByRole("button", { name: "Step", exact: true }).click();
+      await e
+        .getByRole("status")
+        .filter({ hasText: "Paused" })
+        .first()
+        .waitFor();
+      const apps = (await nodeIds(owner.page)).filter((i) =>
+        i.startsWith("app"),
+      );
+      await testid(owner.page, "infra-" + apps[0]).click();
+      const input = owner.page
+        .getByRole("spinbutton", { name: "slots", exact: true })
+        .first();
+      await input.fill("33");
+      await input.press("Enter");
+      await e
+        .getByRole("alert")
+        .filter({ hasText: "configuration changed" })
+        .waitFor();
+      await e.getByRole("button", { name: "Resume" }).click();
+      await e
+        .getByRole("status")
+        .filter({ hasText: "Completed" })
+        .first()
+        .waitFor();
+      assert.equal(
+        await testid(e, "archive-result").isDisabled(),
+        true,
+        "a result of an earlier configuration cannot be archived",
+      );
+      await shot(editor, "13-isolated-run");
+    },
+  );
+
+  await step(
+    "14 a completed experiment is archived (after saving a version)",
+    async () => {
+      const e = editor.page;
+      await e.getByRole("button", { name: "Reset" }).click();
+      await e.getByRole("button", { name: "Run", exact: true }).click();
+      await e
+        .getByRole("status")
+        .filter({ hasText: "Completed" })
+        .first()
+        .waitFor();
+      await testid(e, "archive-result").click();
+      await testid(e, "note").filter({ hasText: "Archived" }).waitFor();
+    },
+  );
+
+  await step(
+    "15 both users inspect the archive, 20 and it replays to the same fingerprint",
+    async () => {
+      for (const who of [owner, editor]) {
+        await testid(who.page, "open-archives").click();
+        const row = who.page.locator('[data-testid^="archive-"]').first();
+        await row.waitFor();
+        assert.match(await row.innerText(), /client-submitted/);
+        await row.getByTestId("verify").click();
+        await row
+          .getByTestId("verdict")
+          .filter({ hasText: "reproduced" })
+          .waitFor();
+        if (who === owner) await shot(owner, "15-archive-verified");
+        await who.page.getByRole("button", { name: "Close" }).click();
+      }
+    },
+  );
+
+  await step(
+    "archive shows an earlier-revision indicator once the architecture is saved again",
+    async () => {
+      await testid(owner.page, "save-version").click();
+      await testid(owner.page, "note")
+        .filter({ hasText: "Saved version" })
+        .waitFor();
+      await testid(owner.page, "open-archives").click();
+      await owner.page
+        .getByTestId("revision-status")
+        .filter({ hasText: "Earlier revision" })
+        .waitFor();
+      await owner.page.getByRole("button", { name: "Close" }).click();
+    },
+  );
+
+  await step(
+    "18 the collaboration service restarts, 19 clients reconnect and recover the document",
+    async () => {
+      const ids = await nodeIds(owner.page);
+      await stop(collab);
+      await owner.page
+        .locator('[data-testid="sync-status"][data-status="synced"]')
+        .waitFor({ state: "detached" });
+      collab = (await startCollab()).p;
+      await synced(owner.page);
+      await synced(editor.page);
+      assert.deepEqual(await nodeIds(owner.page), ids);
+      assert.deepEqual(await nodeIds(editor.page), ids);
+      await openProject(viewer, "Shop");
+      assert.deepEqual(await nodeIds(viewer.page), ids);
+    },
+  );
+
+  await step(
+    "16 permission is revoked during an active connection, 17 the revoked client loses access",
+    async () => {
+      await testid(owner.page, "open-share").click();
+      await owner.page
+        .getByTestId("member-" + editor.email)
+        .getByRole("button", { name: "Remove" })
+        .click();
+      await owner.page
+        .getByTestId("member-" + editor.email)
+        .waitFor({ state: "detached" });
+      await testid(editor.page, "access-lost").waitFor({ timeout: 30000 });
+      await shot(editor, "17-revoked");
+      // reconnection cannot restore it
+      await editor.page.reload();
+      await editor.page.goto(WEB + "/?collab&e2e");
+      assert.equal(await testid(editor.page, "open-Shop").count(), 0);
+    },
+  );
+
+  log.verdict = "all steps passed";
+} catch (e) {
+  log.verdict = "FAILED: " + String(e).slice(0, 300);
+  process.exitCode = 1;
+} finally {
+  log.finishedAt = new Date().toISOString();
+  writeFileSync(out + "log.json", JSON.stringify(log, null, 2) + "\n");
+  await browser.close().catch(() => undefined);
+  await web.close?.();
+  for (const c of children) c.kill("SIGTERM");
+  setTimeout(() => process.exit(process.exitCode ?? 0), 500);
+}

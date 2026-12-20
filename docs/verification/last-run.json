@@ -1,0 +1,68 @@
+{
+  "stages": {
+    "schemas": {
+      "at": "2026-12-20T09:05:44.448Z",
+      "status": "PASS",
+      "exitCode": 0,
+      "ms": 83,
+      "tail": "schemas/distributed.schema.json\nschemas/architecture.schema.json\nschemas/workload.schema.json\nschemas/manifest.schema.json\n"
+    },
+    "analytical": {
+      "at": "2026-12-20T09:05:44.562Z",
+      "status": "PASS",
+      "exitCode": 0,
+      "ms": 28894,
+      "tail": "c=1 lambda=20 { mean: 12.488435116397548, se: 0.024174153546400595 } drops 0\nc=1 lambda=70 { mean: 33.160042049234505, se: 0.11211537004974563 } drops 0\nc=1 lambda=90 { mean: 99.41401302892625, se: 0.6922334199452728 } drops 0\nc=2 lambda=70 { mean: 11.374704077120304, se: 0.011502665674264058 } drops 0\nc=2 lambda=150 { mean: 22.790745452238657, se: 0.04843878976336691 } drops 0\nc=4 lambda=140 { mean: 27.08284470934877, se: 0.03084749142639089 } drops 0\n48 checks, 0 failures\n"
+    },
+    "tandem": {
+      "at": "2026-12-20T09:06:13.491Z",
+      "status": "PASS",
+      "exitCode": 0,
+      "ms": 14516,
+      "tail": "  rates: [ 100, 100, 100 ],\n  metric: 'residence ms',\n  expected: 75,\n  mean: 74.80474664088914,\n  se: 0.1024825673758671,\n  relative: 0.0026033781214781964,\n  tolerance: 0.05,\n  absolute: false,\n  pass: true\n}\n44 checks passed\n"
+    },
+    "replay-audit": {
+      "at": "2026-12-20T09:06:28.039Z",
+      "status": "PASS",
+      "exitCode": 0,
+      "ms": 29130,
+      "tail": "66 normalized matches\n"
+    },
+    "mutations": {
+      "at": "2026-12-20T09:07:02.859Z",
+      "status": "PASS",
+      "exitCode": 0,
+      "ms": 10795,
+      "tail": "a.sequence < b.sequence 1 undefined\ns.depth >= s.node.queueCapacity 1 undefined\nthis.count(\"dropped\", measured) 1 undefined\nratio(this.sum, this.size) 1 undefined\nMath.ceil 1 undefined\ns.active-- 1 undefined\nt >= this.m.workload.warmupMs 1 undefined\nm.seed, 1 undefined\nthis.processed >= this.m.limits.maxEvents 1 undefined\nratio(v.queued, v.admissions) 0 1\n"
+    },
+    "chaos-mutations": {
+      "at": "2026-12-20T09:07:13.690Z",
+      "status": "PASS",
+      "exitCode": 0,
+      "ms": 5451,
+      "tail": "]\nthis.cooldown = t + p.cooldown [\n  'scale decision waits for startup and cooldown, drain lowers admissions immediately'\n]\nstreak >= r.sustain && recovered [ 'recovery needs two whole bins, not a single favorable exit' ]\nif (canInterrupt && !s.interrupts.delete(c.op)) return; [\n  'active worker interruption releases once, retries queue until recovery'\n]\nthis.inc(\"redelivered\"); [\n  'active worker interruption releases once, retries queue until recovery'\n]\n"
+    },
+    "distributed-mutations": {
+      "at": "2026-12-20T09:07:19.170Z",
+      "status": "PASS",
+      "exitCode": 0,
+      "ms": 4385,
+      "tail": "]\nretry < policy.retries 1 [\n  'timeouts continue consuming service, retry stops on logical success'\n]\n!left || (n.join === \"first\" && x === \"success\" 1 [\n  'racing fan success ignores late failures while all waits for failure'\n]\nworker.gauge.fifo.size >= n.capacity 1 [ 'parallel maximum, per child conservation and exact FIFO' ]\nif (waiting && n.coalesce) 1 [\n  'cold cache fills once, hits update LRU, zero processing and boundary expiration'\n]\n"
+    },
+    "browser": {
+      "at": "2026-12-20T09:07:23.602Z",
+      "status": "BLOCKED",
+      "reason": "Python with backend/requirements-dev.txt is not available (ARCHFLOW_PYTHON=python3)"
+    },
+    "compose-config": {
+      "at": "2026-12-20T09:07:23.633Z",
+      "status": "BLOCKED",
+      "reason": "docker compose is not available"
+    }
+  },
+  "environment": {
+    "node": "v22.24.0",
+    "platform": "linux",
+    "python": "python3"
+  }
+}

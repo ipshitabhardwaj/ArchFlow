@@ -6,13 +6,13 @@ Status: accepted for Phase 6.
 
 One `Y.Doc` per project, schema tag `archflow-collab/1`.
 
-| Shared type                   | Key                       | Value                                                                   |
-| ----------------------------- | ------------------------- | ----------------------------------------------------------------------- |
-| `Y.Map` `meta`                | `schema`, `kind`, `name`  | scalars; `kind` is 1 (serial) or 2 (distributed)                         |
-| `Y.Map` `nodes`               | node id                   | `Y.Map` of that node's top-level configuration fields                   |
-| `Y.Map` `edges`               | `from>to:port`            | `Y.Map` of the edge's fields                                            |
-| `Y.Map` `layout`              | node id                   | `Y.Map` with `x`, `y`, `name`                                           |
-| `Y.Map` `settings`            | `workload`, `retry`, …    | one JSON value per top-level model section                              |
+| Shared type        | Key                      | Value                                                 |
+| ------------------ | ------------------------ | ----------------------------------------------------- |
+| `Y.Map` `meta`     | `schema`, `kind`, `name` | scalars; `kind` is 1 (serial) or 2 (distributed)      |
+| `Y.Map` `nodes`    | node id                  | `Y.Map` of that node's top-level configuration fields |
+| `Y.Map` `edges`    | `from>to:port`           | `Y.Map` of the edge's fields                          |
+| `Y.Map` `layout`   | node id                  | `Y.Map` with `x`, `y`, `name`                         |
+| `Y.Map` `settings` | `workload`, `retry`, …   | one JSON value per top-level model section            |
 
 The model is never stored as one replaced blob. Node fields merge per field, so two editors changing different fields of one node both win. Nested values (a service distribution, a segment list) are atomic per field: concurrent edits of the same field resolve by Yjs's deterministic last-writer rule, identical on every replica.
 

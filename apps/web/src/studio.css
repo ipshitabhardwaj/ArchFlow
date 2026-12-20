@@ -1236,3 +1236,195 @@ dialog .split {
     display: none;
   }
 }
+
+/* Collaboration (docs/collab/user-guide.md) */
+.cursors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: hidden;
+}
+.cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  transition: transform 60ms linear;
+}
+.cursor span {
+  color: #0b0d14;
+  font:
+    600 11px/1 Inter Variable,
+    system-ui,
+    sans-serif;
+  padding: 3px 6px;
+  border-radius: 6px;
+  margin-top: 12px;
+  white-space: nowrap;
+}
+.peerTag {
+  position: absolute;
+  top: -18px;
+  left: 0;
+  font:
+    600 10px/1 Inter Variable,
+    system-ui,
+    sans-serif;
+  color: #cfd4ff;
+  background: #1b2030;
+  border: 1px solid #363d51;
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+.collabbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.collabbar .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #363d51;
+  background: #181d2b;
+  color: #cfd4ff;
+  font-size: 12px;
+}
+.chip.ok {
+  border-color: #2f7a66;
+  color: #7ee0c6;
+}
+.chip.warn {
+  border-color: #8a6a24;
+  color: #ffcf7a;
+}
+.chip.bad {
+  border-color: #8a3342;
+  color: #ff9aa9;
+}
+.avatars {
+  display: flex;
+}
+.avatars b {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: #0b0d14;
+  margin-left: -6px;
+  border: 2px solid #11141b;
+}
+.avatars b:first-child {
+  margin-left: 0;
+}
+.shell {
+  min-height: 100vh;
+  background: #101218;
+  color: #e6e8f2;
+  font-family:
+    Inter Variable,
+    system-ui,
+    sans-serif;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.shell header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid #262c3d;
+  background: #11141b;
+}
+.shell main {
+  padding: 24px;
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.shell .card {
+  background: #161a26;
+  border: 1px solid #262c3d;
+  border-radius: 10px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+.shell input,
+.shell select {
+  background: #0f121a;
+  border: 1px solid #363d51;
+  color: #e6e8f2;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.shell table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.shell td,
+.shell th {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid #262c3d;
+}
+.shell .row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.shell small {
+  color: #9aa3c4;
+}
+.shell .err {
+  color: #ff9aa9;
+}
+.shell .okmsg {
+  color: #7ee0c6;
+}
+.dialog {
+  position: fixed;
+  inset: 0;
+  background: #05070bcc;
+  display: grid;
+  place-items: center;
+  z-index: 50;
+}
+.dialog > div {
+  background: #161a26;
+  border: 1px solid #363d51;
+  border-radius: 12px;
+  padding: 20px;
+  width: min(640px, 94vw);
+  max-height: 84vh;
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+}
+.revision {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #363d51;
+}
+.revision.current {
+  color: #7ee0c6;
+  border-color: #2f7a66;
+}
+.revision.superseded {
+  color: #ffcf7a;
+  border-color: #8a6a24;
+}

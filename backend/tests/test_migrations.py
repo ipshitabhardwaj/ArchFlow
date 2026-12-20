@@ -34,7 +34,7 @@ def test_upgrade_from_empty_creates_schema_and_downgrade_removes_it(fresh):
     insp = inspect(engine)
     assert TABLES <= set(insp.get_table_names())
     with engine.connect() as c:
-        assert c.execute(text("select version_num from alembic_version")).scalar() == "0001"
+        assert c.execute(text("select version_num from alembic_version")).scalar() == "0002"
         triggers = {r[0] for r in c.execute(text("select tgname from pg_trigger where not tgisinternal"))}
     assert {"project_versions_immutable", "experiment_archives_immutable", "project_versions_no_truncate"} <= triggers
     command.downgrade(cfg, "base")
@@ -65,4 +65,4 @@ def test_readyz_reports_migration(migrated):
     c = TestClient(create_app())
     assert c.get("/healthz").json()["status"] == "ok"
     r = c.get("/readyz")
-    assert r.status_code == 200 and r.json()["migration"] == "0001"
+    assert r.status_code == 200 and r.json()["migration"] == "0002"

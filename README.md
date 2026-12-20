@@ -69,3 +69,8 @@ No backend, multiplayer, AI or deployment services are included at this gate. No
 After setup, open **Distributed** from the top bar or visit http://127.0.0.1:5173/?distributed. Choose a scenario, press Run and inspect Stations or Trace. Click a component to edit it. Select Experiment for segments, root policies and budgets. Select Custom graph to build from one source. Connect with handles or inspector menus. Arrange recomputes positions. Use Undo and Redo for committed edits. Project saves layout and Manifest exports an executable graph. The distributed editor autosaves one draft per origin independently of serial projects. Export before switching examples if you need multiple copies.
 
 See the [Phase 3 review](docs/phase-3-report.md), [models](docs/simulation/component-models.md) and [schema](docs/architecture/schema.md). The full check now includes tandem and historical replay. After building, run `node scripts/studio.mjs` and `node scripts/distributed-browser.mjs` sequentially with Chrome installed. They now write beneath docs/distributed. Earlier audit and studio evidence stays unchanged.
+
+## Collaboration (Phase 6)
+
+Optional shared projects at `/?collab`; local mode is unchanged. See `docs/collab/README.md`. `pnpm verify` runs every stage and
+reports blocked ones explicitly.

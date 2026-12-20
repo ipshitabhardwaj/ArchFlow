@@ -103,3 +103,11 @@ Stages 1 to 5 and 7 are done and tested; stages 6 (web editor integration), 8 (s
 ### Next
 
 Stage 6 web integration, stage 8 and 9 UI, measurements with bounded workloads, Docker Compose and docs, then the final Phase 6 report.
+
+## Phase 6 completion (stages 6, 8, 9, 10) - CONDITIONAL
+
+Editor integration (`packages/collab` binding, `apps/web/src/collab`), shared projects/versions/archives UI, archive trust
+labels and client-side replay verification, production config guards, ticket rate limit and purge, Docker/Compose files,
+`pnpm verify` entry point, docs in `docs/collab/`. Verified: 226 unit, 53 backend, 38 integration tests, analytical, tandem,
+replay-audit and mutation checks, typecheck, build, Prettier. NOT executed: Playwright suite (`scripts/collab-browser.mjs`) and
+Docker Compose; both are reported BLOCKED by `pnpm verify`. See `docs/collab/phase-6-report.md`.

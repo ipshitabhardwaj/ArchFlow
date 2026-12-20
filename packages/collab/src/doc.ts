@@ -170,14 +170,26 @@ export function addNode(doc: Y.Doc, node: Obj, layout?: Obj, origin?: unknown) {
   doc.transact(() => addNodeIn(roots(doc), node, layout), origin);
 }
 
+/** Removes every occurrence of the given ids from an order array, so add/delete churn does not accumulate. */
+function dropOrder(order: Y.Array<string>, ids: Set<string>) {
+  for (let i = order.length - 1; i >= 0; i--)
+    if (ids.has(order.get(i))) order.delete(i, 1);
+}
+
 /** Removes the node, its layout entry and the edges the local replica can see. */
 export function removeNode(doc: Y.Doc, id: string, origin?: unknown) {
   doc.transact(() => {
     const r = roots(doc);
     r.nodes.delete(id);
     r.layout.delete(id);
+    dropOrder(r.nodeOrder, new Set([id]));
+    const gone = new Set<string>();
     for (const [k, e] of [...r.edges.entries()])
-      if (e.get("from") === id || e.get("to") === id) r.edges.delete(k);
+      if (e.get("from") === id || e.get("to") === id) {
+        r.edges.delete(k);
+        gone.add(k);
+      }
+    dropOrder(r.edgeOrder, gone);
   }, origin);
 }
 
@@ -194,12 +206,60 @@ export function setNodeField(
   return true;
 }
 
+/** Sets and removes several fields of one node in a single transaction. False when the node does not exist. */
+export function patchNode(
+  doc: Y.Doc,
+  id: string,
+  set: Obj,
+  unset: string[] = [],
+  origin?: unknown,
+): boolean {
+  const n = roots(doc).nodes.get(id);
+  if (!n) return false;
+  doc.transact(() => {
+    for (const [k, v] of Object.entries(set)) n.set(k, v);
+    for (const k of unset) n.delete(k);
+  }, origin);
+  return true;
+}
+
+/** Same for an edge, addressed by its key. */
+export function patchEdge(
+  doc: Y.Doc,
+  key: string,
+  set: Obj,
+  unset: string[] = [],
+  origin?: unknown,
+): boolean {
+  const e = roots(doc).edges.get(key);
+  if (!e) return false;
+  doc.transact(() => {
+    for (const [k, v] of Object.entries(set)) e.set(k, v);
+    for (const k of unset) e.delete(k);
+  }, origin);
+  return true;
+}
+
+export function unsetSetting(doc: Y.Doc, key: string, origin?: unknown) {
+  doc.transact(() => roots(doc).settings.delete(key), origin);
+}
+
+/** The shared types an undo manager should scope to: everything that is durable document state. */
+export function undoScope(doc: Y.Doc): Y.AbstractType<any>[] {
+  const r = roots(doc);
+  return [r.nodes, r.nodeOrder, r.edges, r.edgeOrder, r.layout, r.settings];
+}
+
 export function addEdge(doc: Y.Doc, edge: Obj, origin?: unknown) {
   doc.transact(() => addEdgeIn(roots(doc), edge), origin);
 }
 
 export function removeEdge(doc: Y.Doc, key: string, origin?: unknown) {
-  doc.transact(() => roots(doc).edges.delete(key), origin);
+  doc.transact(() => {
+    const r = roots(doc);
+    r.edges.delete(key);
+    dropOrder(r.edgeOrder, new Set([key]));
+  }, origin);
 }
 
 export function setLayout(

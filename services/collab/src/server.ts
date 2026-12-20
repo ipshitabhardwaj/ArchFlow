@@ -178,6 +178,7 @@ export class Room {
       try {
         const { seq } = await this.srv.cfg.backend.append(this.id, merged);
         this.lastSeq = Math.max(this.lastSeq, seq);
+        this.srv.stats["persisted"] = (this.srv.stats["persisted"] ?? 0) + 1;
         this.sinceCompact.n += 1;
         this.sinceCompact.bytes += merged.byteLength;
         this.degraded = false;

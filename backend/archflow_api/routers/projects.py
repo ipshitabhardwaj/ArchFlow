@@ -2,7 +2,7 @@ import base64
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import delete as sql_delete, func, select
 from sqlalchemy.orm import Session as Db
 
 from .. import audit, timeutil
@@ -11,7 +11,7 @@ from ..db import get_db
 from ..deps import Access, project_access
 from ..models import ExperimentArchive, Project, ProjectMember, ProjectVersion, User, WorkspaceMember, CollabTicket, AuditEvent
 from ..schemas import ArchiveIn, MemberIn, NameIn, RoleIn, VersionIn
-from ..security import content_hash, new_token, token_hash
+from ..security import content_hash, limiter, new_token, token_hash
 from ..validation import bounded_json, validate_model
 from datetime import timedelta
 
@@ -152,6 +152,7 @@ def _archive_summary(r: ExperimentArchive, version: ProjectVersion, head: uuid.U
             "version_id": r.version_id, "version_number": version.number, "version_hash": version.content_hash,
             "revision_status": "current" if r.version_id == head else "superseded",
             "payload_bytes": r.payload_bytes, "content_hash": r.content_hash,
+            "trust": r.trust, "manifest_bound": r.manifest_bound,
             "created_by": r.created_by, "created_at": r.created_at}
 
 
@@ -185,8 +186,11 @@ def create_archive(body: ArchiveIn, a: Access = Depends(editor), db: Db = Depend
     if count >= cfg.max_archives_per_project:
         audit.record(db, "archive.create", "denied", actor=a.principal.user.id, project=a.project.id, subject="quota", commit=True)
         raise HTTPException(409, "Archive quota reached")
+    manifest = body.payload.get("manifest")
+    bound = isinstance(manifest, dict) and manifest == v.document
     r = ExperimentArchive(project_id=a.project.id, workspace_id=a.project.workspace_id, version_id=v.id, title=body.title,
                           kind=body.kind, engine=body.engine, seeds=body.seeds, payload=body.payload, payload_bytes=size,
+                          trust="client-submitted", manifest_bound=bound,
                           content_hash=content_hash(body.payload), created_by=a.principal.user.id, created_at=timeutil.now())
     db.add(r)
     db.flush()
@@ -200,6 +204,11 @@ def create_archive(body: ArchiveIn, a: Access = Depends(editor), db: Db = Depend
 
 @router.post("/collab-ticket", status_code=201)
 def ticket(a: Access = Depends(viewer), db: Db = Depends(get_db), cfg: Settings = Depends(get_settings)):
+    if not limiter.allow("ticket:" + str(a.principal.user.id), cfg.ticket_per_minute):
+        audit.record(db, "collab.ticket", "denied", actor=a.principal.user.id, project=a.project.id, subject="rate limited", commit=True)
+        raise HTTPException(429, "Too many connection attempts, slow down")
+    # Tickets live 60 s; keep the table from growing without bound by purging long-expired rows.
+    db.execute(sql_delete(CollabTicket).where(CollabTicket.expires_at < timeutil.now() - timedelta(hours=1)))
     raw = new_token()
     db.add(CollabTicket(ticket_hash=token_hash(raw), user_id=a.principal.user.id, session_id=a.principal.session.id,
                         project_id=a.project.id, expires_at=timeutil.now() + timedelta(seconds=cfg.ticket_ttl_s)))

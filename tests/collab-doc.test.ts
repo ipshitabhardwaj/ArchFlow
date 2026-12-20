@@ -82,6 +82,39 @@ describe("document round trip", () => {
   });
 });
 
+describe("add and delete churn", () => {
+  test("repeatedly adding and deleting a node does not grow the order arrays (unbounded-growth regression)", () => {
+    const d = createDoc();
+    Y.applyUpdate(d, seedUpdate(2, graph()));
+    const before = Y.encodeStateAsUpdate(d).byteLength;
+    const node = (graph()["nodes"] as Obj[])[1]!;
+    for (let i = 0; i < 300; i++) {
+      addNode(d, { ...node, id: "tmp" }, { x: 0, y: 0, name: "" });
+      removeNode(d, "tmp");
+    }
+    expect(d.getArray("nodeOrder").length).toBe(
+      (graph()["nodes"] as Obj[]).length,
+    );
+    // Yjs keeps tombstones, so churn costs a bounded amount per cycle (about 31 bytes measured), never an order entry.
+    expect(Y.encodeStateAsUpdate(d).byteLength - before).toBeLessThan(300 * 40);
+  });
+  test("a concurrent re-add survives the other replica's delete", () => {
+    const a = createDoc(),
+      b = createDoc();
+    const seed = seedUpdate(2, graph());
+    Y.applyUpdate(a, seed);
+    Y.applyUpdate(b, seed);
+    const node = (graph()["nodes"] as Obj[])[1]!;
+    addNode(a, { ...node, id: "tmp" });
+    Y.applyUpdate(b, Y.encodeStateAsUpdate(a));
+    removeNode(b, "tmp");
+    addNode(a, { ...node, id: "tmp", label: "again" });
+    Y.applyUpdate(a, Y.encodeStateAsUpdate(b));
+    Y.applyUpdate(b, Y.encodeStateAsUpdate(a));
+    expect(materialize(a)).toEqual(materialize(b));
+  });
+});
+
 describe("deterministic seeding", () => {
   test("seeding the same version twice yields byte-identical updates that integrate once", () => {
     const u1 = seedUpdate(2, graph()),

@@ -8,10 +8,9 @@
     "baseline": {
       "status": 1,
       "failed": [
-        "simultaneous releases across nodes keep insertion sequence, zero-delay routing and ordinal",
-        "manual D/D/1 finite queue, competing transitions, right censoring"
+        "interleaved heap operations agree with sorted insertion-order reference"
       ],
-      "passed": 2
+      "passed": 0
     },
     "extra": null
   },
@@ -24,10 +23,9 @@
     "baseline": {
       "status": 1,
       "failed": [
-        "canonical hash excludes traces, repeated runs and resets match, independent of service streams",
         "manual D/D/1 finite queue, competing transitions, right censoring"
       ],
-      "passed": 16
+      "passed": 10
     },
     "extra": null
   },
@@ -40,10 +38,9 @@
     "baseline": {
       "status": 1,
       "failed": [
-        "canonical hash excludes traces, repeated runs and resets match, independent of service streams",
         "manual D/D/1 finite queue, competing transitions, right censoring"
       ],
-      "passed": 16
+      "passed": 10
     },
     "extra": null
   },
@@ -58,7 +55,7 @@
       "failed": [
         "manual D/D/1 finite queue, competing transitions, right censoring"
       ],
-      "passed": 18
+      "passed": 7
     },
     "extra": null
   },
@@ -73,7 +70,7 @@
       "failed": [
         "manual D/D/1 finite queue, competing transitions, right censoring"
       ],
-      "passed": 18
+      "passed": 19
     },
     "extra": null
   },
@@ -86,11 +83,9 @@
     "baseline": {
       "status": 1,
       "failed": [
-        "simultaneous releases across nodes keep insertion sequence, zero-delay routing and ordinal",
-        "atomic maxSamples limit",
-        "manual D/D/1 finite queue, competing transitions, right censoring"
+        "atomic maxSamples limit"
       ],
-      "passed": 2
+      "passed": 0
     },
     "extra": null
   },
@@ -105,7 +100,7 @@
       "failed": [
         "manual D/D/1 finite queue, competing transitions, right censoring"
       ],
-      "passed": 18
+      "passed": 23
     },
     "extra": null
   },
@@ -120,7 +115,7 @@
       "failed": [
         "canonical hash excludes traces, repeated runs and resets match, independent of service streams"
       ],
-      "passed": 25
+      "passed": 30
     },
     "extra": null
   },
@@ -133,9 +128,9 @@
     "baseline": {
       "status": 1,
       "failed": [
-        "stopping before warm-up leaves no fabricated measurements"
+        "atomic maxEvents limit"
       ],
-      "passed": 4
+      "passed": 6
     },
     "extra": null
   },
@@ -153,9 +148,10 @@
     "extra": {
       "status": 1,
       "failed": [
+        "successful latencies absent when every measured exit is a rejection",
         "1200 serial scenarios match independent list calendar, visits and offline metrics"
       ],
-      "passed": 0
+      "passed": 6
     }
   }
 ]

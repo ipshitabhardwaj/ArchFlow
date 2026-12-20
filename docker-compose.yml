@@ -1,0 +1,93 @@
+# Local development stack. NOT a production deployment: single instances, no TLS, development ARCHFLOW_ENV.
+# Usage: cp .env.example .env, fill the two secrets, then `docker compose up --build --wait`.
+# Everything is bound to 127.0.0.1. See docs/collab/docker.md. Status of this file: validated by scripts only when
+# Docker is available; it has not been executed in the authoring sandbox (docs/collab/verification.md).
+name: archflow
+
+x-api-env: &api-env
+  ARCHFLOW_ENV: ${ARCHFLOW_ENV:-development}
+  ARCHFLOW_DATABASE_URL: postgresql+psycopg://archflow:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/archflow
+  ARCHFLOW_INTERNAL_SECRET: ${ARCHFLOW_INTERNAL_SECRET:?set ARCHFLOW_INTERNAL_SECRET in .env}
+  ARCHFLOW_CORS_ORIGINS: ${ARCHFLOW_PUBLIC_ORIGIN:-http://127.0.0.1:8080}
+  ARCHFLOW_SECURE_COOKIES: ${ARCHFLOW_SECURE_COOKIES:-false}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: archflow
+      POSTGRES_DB: archflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U archflow -d archflow"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  migrate:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment: *api-env
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3).status == 200 else 1)",
+        ]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+  collab:
+    build: { context: ., dockerfile: services/collab/Dockerfile }
+    environment:
+      ARCHFLOW_ENV: ${ARCHFLOW_ENV:-development}
+      ARCHFLOW_INTERNAL_SECRET: ${ARCHFLOW_INTERNAL_SECRET:?set ARCHFLOW_INTERNAL_SECRET in .env}
+      ARCHFLOW_API_URL: http://api:8000
+      ARCHFLOW_CORS_ORIGINS: ${ARCHFLOW_PUBLIC_ORIGIN:-http://127.0.0.1:8080}
+      COLLAB_HOST: 0.0.0.0
+      COLLAB_PORT: "1235"
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:1235/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api: { condition: service_healthy }
+      collab: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  pgdata:

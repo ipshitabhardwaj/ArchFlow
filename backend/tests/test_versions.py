@@ -123,3 +123,19 @@ def test_version_quota(app, monkeypatch):
     finally:
         monkeypatch.undo()
         config.get_settings.cache_clear()
+
+
+def test_archive_provenance_is_never_server_verified(proj):
+    doc = graph_doc()
+    v = proj.post(f"{proj.base}/versions", {"document": doc}).json()
+    body = {"version_id": v["id"], "title": "t", "kind": "experiment", "engine": "distributed-v2.1", "seeds": [1]}
+    bound = proj.post(f"{proj.base}/archives", body | {"payload": {"manifest": doc, "result": {"x": 1}, "fingerprint": "0" * 64}}).json()
+    assert bound["trust"] == "client-submitted" and bound["manifest_bound"] is True
+    # a fabricated result is stored (the database cannot know) but is labelled, and a foreign manifest is not "bound"
+    foreign = copy.deepcopy(doc)
+    foreign["seed"] = doc["seed"] + 1
+    other = proj.post(f"{proj.base}/archives", body | {"payload": {"manifest": foreign, "result": {"x": 999}}}).json()
+    assert other["trust"] == "client-submitted" and other["manifest_bound"] is False
+    none = proj.post(f"{proj.base}/archives", body | {"payload": {"result": {}}}).json()
+    assert none["manifest_bound"] is False
+    assert all(a["trust"] == "client-submitted" for a in proj.get(f"{proj.base}/archives").json())

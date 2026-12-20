@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from . import API_VERSION
-from .config import get_settings
+from .config import assert_safe, get_settings
 from .db import engine
 from .routers import auth, internal, projects, workspaces
 
@@ -13,6 +13,7 @@ MAX_BODY = 10 * 1024 * 1024
 
 def create_app() -> FastAPI:
     cfg = get_settings()
+    assert_safe(cfg)
     app = FastAPI(title="ArchFlow API", version=API_VERSION, docs_url=None, redoc_url=None)
     app.add_middleware(CORSMiddleware, allow_origins=[o for o in cfg.cors_origins.split(",") if o],
                        allow_credentials=True, allow_methods=["GET", "POST", "PATCH", "DELETE"],

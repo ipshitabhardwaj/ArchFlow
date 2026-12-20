@@ -47,6 +47,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@archflow/collab':
+        specifier: workspace:*
+        version: link:../../packages/collab
       '@archflow/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -84,6 +87,12 @@ importers:
 
   packages/collab:
     dependencies:
+      '@archflow/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@archflow/simulation-engine':
+        specifier: workspace:*
+        version: link:../simulation-engine
       lib0:
         specifier: 0.2.117
         version: 0.2.117

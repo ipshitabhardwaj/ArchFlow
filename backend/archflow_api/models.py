@@ -102,6 +102,10 @@ class ExperimentArchive(Base):
     payload: Mapped[dict] = mapped_column(JSONB)
     payload_bytes: Mapped[int] = mapped_column(Integer)
     content_hash: Mapped[str] = mapped_column(String(64))
+    # Provenance (docs/collab/archive-trust.md). The server never executes the engine, so trust is always
+    # "client-submitted"; manifest_bound records only that payload.manifest equals the referenced version's document.
+    trust: Mapped[str] = mapped_column(String(24), default="client-submitted", server_default="client-submitted")
+    manifest_bound: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, type ReactNode } from "react";
 import {
   ReactFlow,
   Handle,
@@ -7,6 +7,7 @@ import {
   Controls,
   MarkerType,
   useReactFlow,
+  useViewport,
   type NodeProps,
   type Node,
   applyNodeChanges,
@@ -55,6 +56,7 @@ import type {
 } from "@archflow/simulation-engine";
 import type { Control } from "./distributed.worker";
 import { Btn, Pick, Field } from "./ui";
+import type { CollabState, Peer } from "./collab/useCollab";
 import { fmt } from "./editor";
 import "./distributed.css";
 const names = {
@@ -180,10 +182,14 @@ function ports(kind: Kind): Link["port"][] {
         ];
 }
 type Block = Node<
-  { n: GraphNode; m?: DistributedResult["components"][number] | undefined },
+  {
+    n: GraphNode;
+    m?: DistributedResult["components"][number] | undefined;
+    peers?: Peer[];
+  },
   "infra"
 >;
-function Infra({ data: { n, m } }: NodeProps<Block>) {
+function Infra({ data: { n, m, peers = [] } }: NodeProps<Block>) {
   const Icon = icons[n.kind];
   const caption =
     "slots" in n
@@ -205,7 +211,24 @@ function Infra({ data: { n, m } }: NodeProps<Block>) {
                   ? n.threshold + " failures"
                   : "Workload";
   return (
-    <div className={"infra " + n.kind} data-testid={"infra-" + n.id}>
+    <div
+      className={"infra " + n.kind}
+      data-testid={"infra-" + n.id}
+      style={
+        peers.length
+          ? {
+              boxShadow: peers
+                .map((p, i) => `0 0 0 ${2 + i * 2}px ${p.color}`)
+                .join(","),
+            }
+          : undefined
+      }
+    >
+      {peers.length > 0 && (
+        <span className="peerTag" data-testid={"peer-on-" + n.id}>
+          {peers.map((p) => p.name.split(" ")[0]).join(", ")}
+        </span>
+      )}
       {n.kind !== "source" && (
         <Handle
           type="target"
@@ -513,9 +536,45 @@ function depth(trace: DistributedResult["trace"], id: number) {
   }
   return i;
 }
-export function GraphStudio() {
+function CursorLayer({ peers }: { peers: Peer[] }) {
+  const { x, y, zoom } = useViewport();
+  return (
+    <div className="cursors" aria-hidden>
+      {peers
+        .filter((p) => !p.self && p.cursor)
+        .map((p) => (
+          <div
+            key={p.clientId}
+            className="cursor"
+            data-testid={"cursor-" + p.userId}
+            style={{
+              transform: `translate(${x + p.cursor!.x * zoom}px, ${y + p.cursor!.y * zoom}px)`,
+              color: p.color,
+            }}
+          >
+            <svg width="14" height="18" viewBox="0 0 14 18">
+              <path d="M0 0l13 9-6 1-3 7z" fill="currentColor" />
+            </svg>
+            <span style={{ background: p.color }}>{p.name}</span>
+          </div>
+        ))}
+    </div>
+  );
+}
+export function GraphStudio({
+  collab,
+  bar,
+  onOutcome,
+}: {
+  collab?: CollabState;
+  bar?: ReactNode;
+  /** Reports the latest result with whether it still matches the draft (collaboration archive flow). */
+  onOutcome?: (
+    o: { result: DistributedResult; stale: boolean; phase: string } | null,
+  ) => void;
+} = {}) {
   const [initial] = useState(init),
-    [doc, set] = useState(initial.doc),
+    [localDoc, set] = useState(initial.doc),
     [past, P] = useState<Doc[]>([]),
     [future, F] = useState<Doc[]>([]);
   const [notice, N] = useState(initial.error),
@@ -536,6 +595,7 @@ export function GraphStudio() {
   const [left, L] = useState(true),
     [right, D] = useState(true),
     [blocks, B] = useState<Block[]>([]);
+  const cursorAt = useRef(0);
   const flow = useReactFlow(),
     file = useRef<HTMLInputElement>(null);
   const channel = useRef<{
@@ -543,15 +603,32 @@ export function GraphStudio() {
     session: string;
     id: number;
   } | null>(null);
+  // A shared draft may be malformed (concurrent edits, hostile peer). The editor keeps the last well-formed
+  // projection, goes read-only and says so; it never renders or runs a document that fails the editor schema.
+  const lastGood = useRef<Doc | null>(null);
+  const shared = useMemo(
+    () => (collab?.doc ? docSchema.safeParse(collab.doc) : null),
+    [collab?.doc],
+  );
+  if (shared?.success) lastGood.current = shared.data;
+  const broken = !!collab && !!shared && !shared.success;
+  const doc: Doc = collab
+    ? ((shared?.success ? shared.data : lastGood.current) ?? localDoc)
+    : localDoc;
+  const viewer = collab?.role === "viewer" || broken;
   const g = doc.model,
     n = g.nodes.find((x) => x.id === picked),
     edgeIndex = Number(picked.split(":")[1]),
     edge = g.edges[edgeIndex];
-  const locked = ["Running", "Starting", "Paused", "Waiting"].includes(phase);
+  const running = ["Running", "Starting", "Paused", "Waiting"].includes(phase);
+  const locked = running || viewer;
   const stale =
     !!result &&
     JSON.stringify(distributedSchema.parse(g)) !==
       JSON.stringify(result.manifest);
+  useEffect(() => {
+    onOutcome?.(result ? { result, stale, phase } : null);
+  }, [result, stale, phase]);
   const problem = useMemo(() => {
     try {
       parseGraph(g);
@@ -567,13 +644,18 @@ export function GraphStudio() {
     fit();
   }, [left, right, !!result]);
   useEffect(() => {
+    if (collab) return;
     try {
       localStorage.setItem(key, JSON.stringify(doc));
       S(true);
     } catch {
       S(false);
     }
-  }, [doc]);
+  }, [doc, !!collab]);
+  const others = (collab?.peers ?? []).filter((p) => !p.self);
+  useEffect(() => {
+    collab?.setSelection(picked ? [picked] : []);
+  }, [picked, !!collab]);
   useEffect(() => {
     B((old) =>
       g.nodes.map((item, i) => ({
@@ -589,11 +671,12 @@ export function GraphStudio() {
           m: stale
             ? undefined
             : result?.components.find((m) => m.id === item.id),
+          peers: others.filter((p) => p.selection.includes(item.id)),
         },
         measured: old.find((o) => o.id === item.id)?.measured ?? {},
       })),
     );
-  }, [doc, picked, result, stale, g]);
+  }, [doc, picked, result, stale, g, collab?.peers]);
   function halt() {
     channel.current?.worker.terminate();
     channel.current = null;
@@ -685,9 +768,13 @@ export function GraphStudio() {
   function commit(next: Doc) {
     if (locked) return;
     try {
-      set(docSchema.parse(next));
-      P([...past.slice(-49), doc]);
-      F([]);
+      const ok = docSchema.parse(next);
+      if (collab) collab.commit(ok);
+      else {
+        set(ok);
+        P([...past.slice(-49), doc]);
+        F([]);
+      }
       N("");
     } catch (e) {
       N(
@@ -736,8 +823,15 @@ export function GraphStudio() {
     pick("");
   }
   function undo(redo = false) {
+    if (locked) return;
+    if (collab) {
+      if (redo) collab.redo();
+      else collab.undo();
+      pick("");
+      return;
+    }
     const next = redo ? future[0] : past.at(-1);
-    if (!next || locked) return;
+    if (!next) return;
     set(next);
     P(redo ? [...past, doc] : past.slice(0, -1));
     F(redo ? future.slice(1) : [doc, ...future]);
@@ -769,14 +863,16 @@ export function GraphStudio() {
           <Workflow />
           ArchFlow
         </div>
-        <a className="link" href="./">
-          Serial studio
-        </a>
+        {!collab && (
+          <a className="link" href="./">
+            Serial studio
+          </a>
+        )}
         <a className="link" href="?lab&source=distributed">
           Experiments
         </a>
         <i />
-        <fieldset disabled={locked}>
+        <fieldset disabled={locked} hidden={!!collab}>
           <Pick
             title="Distributed example"
             value={preset}
@@ -802,23 +898,23 @@ export function GraphStudio() {
         </fieldset>
         <Btn
           tip="Undo"
-          disabled={locked || !past.length}
+          disabled={locked || !(collab ? collab.canUndo : past.length)}
           onClick={() => undo()}
         >
           <Undo2 />
         </Btn>
         <Btn
           tip="Redo"
-          disabled={locked || !future.length}
+          disabled={locked || !(collab ? collab.canRedo : future.length)}
           onClick={() => undo(true)}
         >
           <Redo2 />
         </Btn>
         <div className="push row">
-          <small>{saved ? "Saved locally" : "Unsaved"}</small>
+          {bar ?? <small>{saved ? "Saved locally" : "Unsaved"}</small>}
           <Btn
             tip="Import"
-            disabled={locked}
+            disabled={locked || !!collab}
             onClick={() => file.current?.click()}
           >
             <Upload />
@@ -900,12 +996,12 @@ export function GraphStudio() {
               </Btn>
               <Btn
                 tip="Step"
-                disabled={!!problem || (locked && phase !== "Paused")}
+                disabled={!!problem || (running && phase !== "Paused")}
                 onClick={() => run(true)}
               >
                 <StepForward />
               </Btn>
-              {locked && (
+              {running && (
                 <Btn tip="Cancel" onClick={() => send("cancel")}>
                   <Square />
                 </Btn>
@@ -934,13 +1030,34 @@ export function GraphStudio() {
               </Btn>
             </div>
           </div>
-          {(notice || problem || stale) && (
+          {(broken || notice || problem || stale) && (
             <div role="alert">
-              {notice || problem || "Earlier run · configuration changed"}
+              {broken
+                ? "The shared draft is malformed (" +
+                  (shared && !shared.success
+                    ? shared.error.issues[0]?.path.join(".")
+                    : "") +
+                  "). Showing the last valid state, read-only."
+                : notice || problem || "Earlier run · configuration changed"}
               {notice && <button onClick={() => N("")}>Dismiss</button>}
             </div>
           )}
-          <section className="canvas">
+          <section
+            className="canvas"
+            data-testid="canvas"
+            onPointerMove={(e) => {
+              if (!collab) return;
+              const now = performance.now();
+              if (now - cursorAt.current < 50) return;
+              cursorAt.current = now;
+              const p = flow.screenToFlowPosition({
+                x: e.clientX,
+                y: e.clientY,
+              });
+              collab.setCursor({ x: Math.round(p.x), y: Math.round(p.y) });
+            }}
+            onPointerLeave={() => collab?.setCursor(null)}
+          >
             <ReactFlow<Block>
               nodes={blocks}
               nodeTypes={nodeTypes}
@@ -991,6 +1108,7 @@ export function GraphStudio() {
             >
               <Background gap={20} color="#363d51" />
               <Controls showInteractive={false} />
+              {collab && <CursorLayer peers={others} />}
             </ReactFlow>
             <button
               className="arrange"

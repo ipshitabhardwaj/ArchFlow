@@ -1,10 +1,26 @@
 import * as Y from "yjs";
 import { Awareness } from "y-protocols/awareness";
 import {
-  CLOSE, MSG_AWARENESS, MSG_SYNC, awarenessFrame, awarenessProtocol, decoding, parseSync, step2Frame, syncStep1Frame, updateFrame,
+  CLOSE,
+  MSG_AWARENESS,
+  MSG_SYNC,
+  awarenessFrame,
+  awarenessProtocol,
+  decoding,
+  parseSync,
+  step2Frame,
+  syncStep1Frame,
+  updateFrame,
 } from "./protocol.js";
 
-export type Status = "idle" | "connecting" | "syncing" | "synced" | "offline" | "denied" | "closed";
+export type Status =
+  | "idle"
+  | "connecting"
+  | "syncing"
+  | "synced"
+  | "offline"
+  | "denied"
+  | "closed";
 type WS = {
   binaryType: string;
   readyState: number;
@@ -44,7 +60,10 @@ export class CollabClient {
   private listeners = new Set<(s: Status) => void>();
   private closeWaiters: (() => void)[] = [];
   private readonly onDoc: (u: Uint8Array, origin: unknown) => void;
-  private readonly onAware: (c: { added: number[]; updated: number[]; removed: number[] }, origin: unknown) => void;
+  private readonly onAware: (
+    c: { added: number[]; updated: number[]; removed: number[] },
+    origin: unknown,
+  ) => void;
 
   constructor(private readonly o: Options) {
     this.doc = o.doc ?? new Y.Doc();
@@ -53,7 +72,10 @@ export class CollabClient {
       if (origin !== REMOTE && this.open()) this.ws!.send(updateFrame(u));
     };
     this.onAware = ({ added, updated, removed }, origin) => {
-      if (origin !== REMOTE && this.open()) this.ws!.send(awarenessFrame(this.awareness, [...added, ...updated, ...removed]));
+      if (origin !== REMOTE && this.open())
+        this.ws!.send(
+          awarenessFrame(this.awareness, [...added, ...updated, ...removed]),
+        );
     };
     this.doc.on("update", this.onDoc);
     this.awareness.on("update", this.onAware);
@@ -71,7 +93,11 @@ export class CollabClient {
   }
 
   private open() {
-    return !!this.ws && this.ws.readyState === 1 && (this.status === "syncing" || this.status === "synced");
+    return (
+      !!this.ws &&
+      this.ws.readyState === 1 &&
+      (this.status === "syncing" || this.status === "synced")
+    );
   }
 
   connect() {
@@ -88,11 +114,14 @@ export class CollabClient {
       ticket = await this.o.getTicket();
     } catch (e) {
       const status = (e as { status?: number }).status;
-      if (status === 401 || status === 403 || status === 404) return this.deny(CLOSE.unauthorized);
+      if (status === 401 || status === 403 || status === 404)
+        return this.deny(CLOSE.unauthorized);
       return this.retry();
     }
     if (!this.wantOnline) return;
-    const Impl = this.o.WebSocketImpl ?? (globalThis as unknown as { WebSocket: new (u: string) => WS }).WebSocket;
+    const Impl =
+      this.o.WebSocketImpl ??
+      (globalThis as unknown as { WebSocket: new (u: string) => WS }).WebSocket;
     const ws = new Impl(this.o.url);
     ws.binaryType = "arraybuffer";
     this.ws = ws;
@@ -102,14 +131,26 @@ export class CollabClient {
       ws.send(syncStep1Frame(this.doc));
       ws.send(awarenessFrame(this.awareness, [this.doc.clientID]));
     };
-    ws.onmessage = (e) => this.message(ws, new Uint8Array(e.data as ArrayBuffer));
+    ws.onmessage = (e) =>
+      this.message(ws, new Uint8Array(e.data as ArrayBuffer));
     ws.onerror = () => undefined;
     ws.onclose = (e) => {
       if (this.ws === ws) this.ws = null;
-      awarenessProtocol.removeAwarenessStates(this.awareness, [...this.awareness.getStates().keys()].filter((id) => id !== this.doc.clientID), REMOTE);
+      awarenessProtocol.removeAwarenessStates(
+        this.awareness,
+        [...this.awareness.getStates().keys()].filter(
+          (id) => id !== this.doc.clientID,
+        ),
+        REMOTE,
+      );
       for (const w of this.closeWaiters.splice(0)) w();
       if (!this.wantOnline) return this.set("closed");
-      if (e.code === CLOSE.unauthorized || e.code === CLOSE.forbidden || e.code === CLOSE.revoked) return this.deny(e.code);
+      if (
+        e.code === CLOSE.unauthorized ||
+        e.code === CLOSE.forbidden ||
+        e.code === CLOSE.revoked
+      )
+        return this.deny(e.code);
       this.retry();
     };
   }
@@ -129,7 +170,11 @@ export class CollabClient {
           }
         }
       } else if (type === MSG_AWARENESS) {
-        awarenessProtocol.applyAwarenessUpdate(this.awareness, decoding.readVarUint8Array(d), REMOTE);
+        awarenessProtocol.applyAwarenessUpdate(
+          this.awareness,
+          decoding.readVarUint8Array(d),
+          REMOTE,
+        );
       }
     } catch {
       ws.close(CLOSE.malformed, "malformed");
@@ -147,7 +192,8 @@ export class CollabClient {
     this.set("offline");
     const min = this.o.minDelayMs ?? 250,
       max = this.o.maxDelayMs ?? 10000;
-    const delay = Math.min(max, min * 2 ** this.attempt++) * (0.5 + Math.random() / 2);
+    const delay =
+      Math.min(max, min * 2 ** this.attempt++) * (0.5 + Math.random() / 2);
     this.reconnects++;
     this.timer = setTimeout(() => void this.dial(), delay);
   }
@@ -165,7 +211,11 @@ export class CollabClient {
     const ws = this.ws;
     if (ws) {
       const closed = new Promise<void>((r) => this.closeWaiters.push(r));
-      awarenessProtocol.removeAwarenessStates(this.awareness, [this.doc.clientID], REMOTE);
+      awarenessProtocol.removeAwarenessStates(
+        this.awareness,
+        [this.doc.clientID],
+        REMOTE,
+      );
       ws.close(1000, "bye");
       await closed;
     }
@@ -176,10 +226,14 @@ export class CollabClient {
   async whenSynced(timeoutMs = 5000) {
     if (this.status === "synced") return;
     await new Promise<void>((res, rej) => {
-      const t = setTimeout(() => (off(), rej(new Error("sync timeout, status " + this.status))), timeoutMs);
+      const t = setTimeout(
+        () => (off(), rej(new Error("sync timeout, status " + this.status))),
+        timeoutMs,
+      );
       const off = this.onStatus((s) => {
         if (s === "synced") (clearTimeout(t), off(), res());
-        if (s === "denied") (clearTimeout(t), off(), rej(new Error("denied " + this.denied)));
+        if (s === "denied")
+          (clearTimeout(t), off(), rej(new Error("denied " + this.denied)));
       });
     });
   }
