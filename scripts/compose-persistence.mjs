@@ -24,6 +24,7 @@ import {
   replay,
   setNodeField,
 } from "@archflow/collab";
+import { waitReady } from "./readiness.mjs";
 import { distributedSchema, parseGraph, scenario } from "@archflow/contracts";
 
 const args = process.argv.slice(2);
@@ -119,11 +120,19 @@ const until = async (f, what, ms = 20000) => {
 const canon = (v) => canonicalJson(v);
 
 async function ready() {
-  const r = await fetch(BASE + "/api/readyz").catch(() => null);
-  if (!r?.ok)
+  const r = await waitReady({
+    endpoints: [BASE + "/", BASE + "/api/readyz"],
+    timeoutMs: Number(opt("ready-timeout", "120")) * 1000,
+    log: console.log,
+  });
+  if (!r.ok)
     fatal(
-      `the stack is not reachable at ${BASE} (start it with: docker compose up --build --wait)`,
+      `the stack did not become ready at ${BASE} within the bound (${r.attempts} attempts, ${r.elapsedMs} ms):\n  ` +
+        r.report.join("\n  ") +
+        "\n  Start it with: docker compose up --build --wait. Inspect with: docker compose ps, docker compose logs --tail 80",
     );
+  if (r.attempts > 1)
+    console.log(`  ready after ${r.attempts} attempts (${r.elapsedMs} ms)`);
 }
 
 async function seed() {
