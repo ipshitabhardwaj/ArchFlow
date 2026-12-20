@@ -25,6 +25,17 @@ simulation-isolation step was fixed the same way. Remaining selectors and labels
 The sandbox cannot run Chrome, so the corrected suite has **not** been run since the fix.
 The pip conflict (`sse-starlette`/`starlette`) belongs to the global Python; see windows.md for the isolated venv.
 
+### Third Windows browser run (user-reported log in `docs/collab/browser/log.json`)
+
+Steps 1-5 passed again and step 6 got past the fixture assertion, then failed: `getByTestId('infra-cache1')` click timed out
+(element visible, enabled and stable, then not clickable). **Genuine application defect found**: the collaboration shell's page
+styles (`.shell main`, `.shell header`, `.shell input/select/table/td/th/small`) also matched the studio rendered inside the shell,
+squeezing it into a padded 1040 px column taller than the viewport (clipped header, tiny canvas, page scroll, click target moved
+out of reach). Fix: those rules now exclude anything inside `main.graph`. Regression coverage: `tests/collab-layout.test.ts`
+(fast suite, includes a check that the guard detects the old rule) and a new layout assertion in browser step 2 (studio spans the
+viewport, page does not scroll). The fix has been verified only by typecheck, build and the unit test; **the browser run with the
+fix has not happened**, so steps 6-20 remain pending.
+
 ## 1. Verdict: CONDITIONAL
 
 Everything verifiable in this sandbox passes. Two acceptance items are **not executed**: the Playwright multi-context

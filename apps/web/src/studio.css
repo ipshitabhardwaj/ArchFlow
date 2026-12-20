@@ -1336,7 +1336,7 @@ dialog .split {
   display: grid;
   grid-template-rows: auto 1fr;
 }
-.shell header {
+.shell header:not(.graph *) {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -1344,7 +1344,9 @@ dialog .split {
   border-bottom: 1px solid #262c3d;
   background: #11141b;
 }
-.shell main {
+/* Page styles for the sign-in, project list and message screens only. The studio is also rendered inside the shell
+   (<main class="graph">) and must keep its own layout, so none of these may match inside it. */
+.shell main:not(.graph) {
   padding: 24px;
   max-width: 1040px;
   width: 100%;
@@ -1361,21 +1363,21 @@ dialog .split {
   display: grid;
   gap: 10px;
 }
-.shell input,
-.shell select {
+.shell input:not(.graph *),
+.shell select:not(.graph *) {
   background: #0f121a;
   border: 1px solid #363d51;
   color: #e6e8f2;
   border-radius: 8px;
   padding: 8px 10px;
 }
-.shell table {
+.shell table:not(.graph *) {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
 }
-.shell td,
-.shell th {
+.shell td:not(.graph *),
+.shell th:not(.graph *) {
   text-align: left;
   padding: 6px 8px;
   border-bottom: 1px solid #262c3d;
@@ -1386,7 +1388,7 @@ dialog .split {
   align-items: center;
   flex-wrap: wrap;
 }
-.shell small {
+.shell small:not(.graph *) {
   color: #9aa3c4;
 }
 .shell .err {

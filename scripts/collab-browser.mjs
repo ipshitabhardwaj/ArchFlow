@@ -164,6 +164,27 @@ try {
       await synced(p);
       await p.locator('[data-testid^="infra-"]').first().waitFor();
       assert.equal(await testid(p, "role").innerText(), "owner");
+      // Layout regression: the studio must fill the viewport (it was once squeezed into the shell's padded page box,
+      // which pushed the header out of view and shrank the canvas).
+      const box = await p.evaluate(() => {
+        const m = document.querySelector("main.graph").getBoundingClientRect();
+        return {
+          w: m.width,
+          h: m.height,
+          top: m.top,
+          vw: innerWidth,
+          vh: innerHeight,
+          scroll: document.scrollingElement.scrollHeight,
+        };
+      });
+      assert.ok(
+        box.w >= box.vw - 2,
+        "studio spans the viewport width: " + JSON.stringify(box),
+      );
+      assert.ok(
+        box.top >= 0 && box.scroll <= box.vh + 1,
+        "page does not scroll: " + JSON.stringify(box),
+      );
       await shot(owner, "02-owner-opened");
     },
   );
