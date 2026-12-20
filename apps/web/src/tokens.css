@@ -1,0 +1,83 @@
+/*
+ * ArchFlow design tokens. Every colour, radius and type size used by the application comes from here, so the dark and
+ * light themes cannot drift apart. Surfaces are layered on purpose (app < chrome < panel < raised) so regions read as
+ * different planes instead of one shade of black. Theme is set on <html data-theme="dark|light"> (see theme.ts).
+ */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0c0f;
+  --canvas: #101216;
+  --chrome: #15171b;
+  --panel: #1a1c21;
+  --raised: #23262c;
+  --field: #0f1013;
+  --hover: #2b2f36;
+  --line: #272a31;
+  --border: #383c45;
+  --text: #eceef1;
+  --muted: #a6abb4;
+  --dim: #8b909a;
+  --accent: #6fdcb0;
+  --accent-ink: #06130e;
+  --accent-soft: rgba(111, 220, 176, 0.14);
+  --ok: #6fdcb0;
+  --ok-soft: rgba(111, 220, 176, 0.14);
+  --warn: #e8b04a;
+  --warn-soft: rgba(232, 176, 74, 0.16);
+  --bad: #f27a68;
+  --bad-soft: rgba(242, 122, 104, 0.16);
+  --info: #8fb4e8;
+  --edge: #6a707b;
+  --dot: #23262c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.28);
+  --scroll: #3b3f48;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e6e9ed;
+  --canvas: #f2f4f6;
+  --chrome: #f8f9fa;
+  --panel: #ffffff;
+  --raised: #ffffff;
+  --field: #eef0f3;
+  --hover: #e8ebef;
+  --line: #dde0e5;
+  --border: #c5cad2;
+  --text: #14171a;
+  --muted: #4f5964;
+  --dim: #646b75;
+  --accent: #0b7a56;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(11, 122, 86, 0.1);
+  --ok: #0b7a56;
+  --ok-soft: rgba(11, 122, 86, 0.1);
+  --warn: #8f5c0b;
+  --warn-soft: rgba(148, 96, 16, 0.12);
+  --bad: #b83a2b;
+  --bad-soft: rgba(184, 58, 43, 0.1);
+  --info: #2f5fa8;
+  --edge: #8a919b;
+  --dot: #d3d7dd;
+  --shadow: 0 1px 2px rgba(20, 23, 26, 0.08), 0 6px 16px rgba(20, 23, 26, 0.08);
+  --scroll: #b5bbc4;
+}
+:root {
+  /* legacy names, kept so older rules keep working while views migrate */
+  --blue: var(--accent);
+  --teal: var(--ok);
+  --amber: var(--warn);
+  --red: var(--bad);
+  --sans:
+    "Inter Variable", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui,
+    sans-serif;
+  --mono:
+    "JetBrains Mono", "Cascadia Mono", "SF Mono", ui-monospace, Consolas,
+    monospace;
+  --r-s: 5px;
+  --r-m: 8px;
+  --r-l: 12px;
+  --fs-s: 12px;
+  --fs-m: 13px;
+  --fs-l: 14px;
+}

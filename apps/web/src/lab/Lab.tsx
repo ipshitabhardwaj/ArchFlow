@@ -1,13 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { cases, scenario } from "@archflow/contracts";
-import {
-  Workflow,
-  Play,
-  Copy,
-  Trash2,
-  ArrowLeft,
-  FileDown,
-} from "lucide-react";
+import { Play, Copy, Trash2, FileDown } from "lucide-react";
 import { example } from "../editor";
 import {
   snapshot,
@@ -31,6 +24,7 @@ import { demo, demos } from "./demos";
 import { resilienceSuite, suites } from "./suites";
 import { download, exportText, nameOf } from "./report";
 import "./lab.css";
+import { Brand, NavTabs, ThemeButton } from "../shell";
 import { Designer, Timeline } from "./Designer";
 const tabs = [
   "Experiments",
@@ -190,16 +184,10 @@ export default function Lab() {
   return (
     <main className="lab">
       <header>
-        <div className="brand row">
-          <Workflow />
-          ArchFlow
-        </div>
-        <a href="./">
-          <ArrowLeft />
-          Serial studio
-        </a>
-        <a href="?distributed">Distributed studio</a>
-        <span>Local experiments</span>
+        <Brand />
+        <NavTabs current="lab" />
+        <span className="push">Local experiments</span>
+        <ThemeButton />
       </header>
       <div className="labgrid">
         <aside>

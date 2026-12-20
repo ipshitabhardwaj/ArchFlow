@@ -1,4 +1,5 @@
 @import "@xyflow/react/dist/style.css";
+@import "./tokens.css";
 @font-face {
   font-family: "Inter Variable";
   src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
@@ -7,29 +8,15 @@
   font-display: swap;
 }
 :root {
-  color-scheme: dark;
-  --bg: #0e1016;
-  --panel: #161920;
-  --field: #101218;
-  --line: #2a2e39;
-  --border: #363b48;
-  --text: #e6e9f1;
-  --muted: #a1a9bb;
-  --blue: #919bff;
-  --teal: #59d4b1;
-  --amber: #f4bd73;
-  --red: #ff9298;
-  --mono: "Cascadia Mono", Consolas, monospace;
-  font:
-    13px "Inter Variable",
-    sans-serif;
+  font: 13px/1.45 var(--sans);
   color: var(--text);
   background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
 * {
   box-sizing: border-box;
   scrollbar-width: thin;
-  scrollbar-color: #3b4150 transparent;
+  scrollbar-color: var(--scroll) transparent;
 }
 body {
   margin: 0;
@@ -61,7 +48,7 @@ button {
   background: transparent;
   border-radius: 6px;
   white-space: nowrap;
-  color: #bdc4d4;
+  color: var(--text);
   font-weight: 500;
   transition:
     background 0.12s,
@@ -76,18 +63,18 @@ fieldset:disabled button {
   cursor: default;
 }
 button:hover:enabled {
-  background: #262b36;
+  background: var(--raised);
   color: white;
 }
 button[aria-pressed="true"] {
   color: var(--blue);
-  background: #282d48;
+  background: var(--accent-soft);
 }
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid #8996ff;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 svg.lucide {
@@ -139,11 +126,10 @@ b {
   font-weight: 570;
 }
 h3 {
-  text-transform: uppercase;
-  font-size: 10.5px;
-  letter-spacing: 1.1px;
+  font-size: 12px;
+  letter-spacing: 0;
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 600;
   display: flex;
   gap: 7px;
   align-items: center;
@@ -176,7 +162,7 @@ strong {
 .top {
   flex-shrink: 0;
   height: 59px;
-  background: #16181f;
+  background: var(--panel);
   border-bottom: 1px solid var(--line);
   padding: 0 18px;
   gap: 4px;
@@ -285,8 +271,8 @@ strong {
   width: 100%;
   padding: 11px 9px;
   gap: 10px;
-  border: 1px solid #303441;
-  background: #1c202a;
+  border: 1px solid var(--border);
+  background: var(--raised);
   margin-bottom: 9px;
   cursor: grab;
 }
@@ -298,7 +284,7 @@ strong {
   display: block;
 }
 .libraryItem b {
-  color: #e3e6ee;
+  color: var(--text);
   font-size: 12.5px;
   margin-bottom: 2px;
 }
@@ -307,7 +293,7 @@ strong {
 }
 .libraryItem > svg:last-child {
   margin-left: auto;
-  color: #737b8e;
+  color: var(--dim);
   width: 14px;
 }
 .library p {
@@ -316,16 +302,16 @@ strong {
   margin: 12px 0 7px;
 }
 .client {
-  --tone: #60d3bc;
-  --wash: #183633;
+  --tone: var(--ok);
+  --wash: var(--ok-soft);
 }
 .app {
-  --tone: #999fff;
-  --wash: #2c3052;
+  --tone: var(--accent);
+  --wash: var(--accent-soft);
 }
 .sql {
-  --tone: #f1b66c;
-  --wash: #423225;
+  --tone: var(--warn);
+  --wash: var(--warn-soft);
 }
 .tile {
   background: var(--wash);
@@ -358,8 +344,8 @@ strong {
   margin-bottom: 2px;
 }
 .examples button[aria-pressed="true"] {
-  background: #262b44;
-  color: #aab2ff;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .guide {
   border-radius: 0;
@@ -380,7 +366,7 @@ strong {
   height: 52px;
   padding: 0 14px;
   border-bottom: 1px solid var(--line);
-  background: #151820;
+  background: var(--panel);
   flex: none;
   gap: 5px;
 }
@@ -400,15 +386,15 @@ strong {
 }
 .commands .primary {
   padding: 8px 15px;
-  border-color: #858cff;
+  border-color: var(--accent);
   font-size: 12.5px;
-  background: #626bf0;
+  background: var(--accent);
   box-shadow: inset 0 1px #ffffff1a;
   font-weight: 600;
-  color: #fff;
+  color: var(--text);
 }
 .commands .primary:hover:enabled {
-  background: #737cf7;
+  background: var(--accent);
 }
 .state {
   font-size: 12px;
@@ -459,7 +445,7 @@ strong {
 }
 .toolbox,
 .canvasTools {
-  background: #1b1e27;
+  background: var(--raised);
   border: 1px solid var(--border);
   padding: 3px;
   border-radius: 8px;
@@ -485,8 +471,8 @@ strong {
   color: var(--teal);
   font-size: 11.5px;
   padding: 6px 9px;
-  background: #122421;
-  border: 1px solid #204039;
+  background: var(--ok-soft);
+  border: 1px solid var(--ok-soft);
   border-radius: 20px;
 }
 .valid svg {
@@ -495,15 +481,15 @@ strong {
 }
 .warn {
   color: var(--amber);
-  background: #30261d;
-  border-color: #5d452a;
+  background: var(--raised);
+  border-color: var(--warn-soft);
 }
 .errors {
   position: absolute;
   top: 64px;
   right: 16px;
-  background: #211d1b;
-  border: 1px solid #60452e;
+  background: var(--panel);
+  border: 1px solid var(--warn-soft);
   max-width: 85%;
   border-radius: 8px;
   z-index: 3;
@@ -549,15 +535,15 @@ strong {
 }
 .unit {
   width: 204px;
-  background: #1c202b;
-  border: 1.5px solid #434956;
+  background: var(--raised);
+  border: 1.5px solid var(--border);
   border-radius: 10px;
   box-shadow: 0 4px 10px #0002;
   position: relative;
   color: var(--text);
 }
 .react-flow__node.selected .unit {
-  border-color: #909aff;
+  border-color: var(--accent);
   box-shadow: 0 0 0 3px #7780fe30;
 }
 .unit.invalid {
@@ -568,14 +554,14 @@ strong {
   gap: 11px;
   align-items: center;
   padding: 14px 13px;
-  border-bottom: 1px solid #343946;
+  border-bottom: 1px solid var(--border);
 }
 .unit b {
   white-space: nowrap;
   max-width: 132px;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #f3f5ff;
+  color: var(--accent);
   font-size: 13.5px;
   letter-spacing: -0.18px;
   font-weight: 600;
@@ -589,10 +575,10 @@ strong {
   display: grid;
   gap: 8px;
   font-size: 12px;
-  color: #b7bfce;
+  color: var(--muted);
 }
 .spec strong {
-  color: #ecedf6;
+  color: var(--accent);
   font-size: 12.5px;
 }
 .gauge {
@@ -610,7 +596,7 @@ strong {
   color: inherit;
 }
 .unit .react-flow__handle {
-  background: #171a22;
+  background: var(--panel);
   border: 2px solid var(--tone);
   height: 11px;
   width: 11px;
@@ -624,8 +610,8 @@ strong {
   position: absolute;
   font: 12px var(--mono);
   pointer-events: all;
-  color: #b9c0d2;
-  background: #101219;
+  color: var(--muted);
+  background: var(--panel);
   cursor: pointer;
   padding: 3px 6px;
   border-radius: 4px;
@@ -633,7 +619,7 @@ strong {
 .latency:hover,
 .latency.chosen {
   color: var(--blue);
-  background: #292f4b;
+  background: var(--accent-soft);
 }
 .right fieldset {
   padding: 16px 18px 22px;
@@ -672,7 +658,7 @@ strong {
   flex-direction: column;
   gap: 7px;
   font-size: 12px;
-  color: #c3c9d6;
+  color: var(--text);
 }
 .entry,
 .pick {
@@ -689,7 +675,7 @@ strong {
   border: none;
   background: none;
   outline: 0;
-  color: #eef0fc;
+  color: var(--accent);
   padding: 9px 10px;
   font-size: 13px;
 }
@@ -703,7 +689,7 @@ strong {
 .entry small {
   padding-right: 10px;
   font: 11px var(--mono);
-  color: #9da6ba;
+  color: var(--muted);
 }
 .entry:focus-within,
 .project:focus {
@@ -719,7 +705,7 @@ strong {
   color: var(--muted);
 }
 .pick select {
-  color: #e2e6f1;
+  color: var(--accent);
   font-size: 12.5px;
 }
 .connection {
@@ -744,8 +730,8 @@ strong {
 }
 .notice {
   padding: 6px 18px;
-  color: #ffcf98;
-  background: #352619;
+  color: var(--warn);
+  background: var(--warn-soft);
   min-height: 34px;
   overflow-wrap: anywhere;
   max-height: 72px;
@@ -775,7 +761,7 @@ strong {
   width: 44px;
   border-radius: 8px;
   height: 3px;
-  background: #484e5e;
+  background: var(--border);
   margin: 2px auto;
 }
 .resize:hover:after {
@@ -784,7 +770,7 @@ strong {
 nav {
   height: 43px;
   flex: none;
-  background: #14161d;
+  background: var(--panel);
   border-bottom: 1px solid var(--line);
   padding: 0 18px;
   overflow: auto;
@@ -797,24 +783,24 @@ nav {
   border-radius: 0;
   height: 100%;
   font-size: 12px;
-  color: #aeb6c8;
+  color: var(--muted);
   padding: 0 12px;
   gap: 7px;
 }
 .tablist button[aria-pressed="true"] {
-  border-bottom: 2px solid #8993ff;
+  border-bottom: 2px solid var(--accent);
   background: transparent;
-  color: #aab2ff;
+  color: var(--accent);
 }
 .tablist small {
   font: 11px var(--mono);
   padding: 2px 5px;
   border-radius: 4px;
-  background: #292f40;
+  background: var(--raised);
 }
 .dock nav code {
   font-size: 11px;
-  color: #c6ccdb;
+  color: var(--text);
   white-space: nowrap;
 }
 progress {
@@ -836,7 +822,7 @@ progress {
   font-size: 13px;
 }
 .link {
-  color: #a7b0ff;
+  color: var(--accent);
   font-size: 12px;
   padding: 3px 5px;
 }
@@ -870,13 +856,13 @@ progress {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #aab2c5;
+  color: var(--muted);
   font-size: 12px;
 }
 .stats strong {
   font-size: 19px;
   font-family: var(--mono);
-  color: #edf1ff;
+  color: var(--accent);
 }
 .stats small {
   font-size: 11px;
@@ -894,7 +880,7 @@ progress {
 .chart small {
   margin-left: 12px;
   font-size: 11px;
-  color: #a2aaff;
+  color: var(--accent);
 }
 .chart em {
   color: var(--teal);
@@ -907,7 +893,7 @@ progress {
 }
 .chart text {
   font: 10px var(--mono);
-  fill: #aeb7cb;
+  fill: var(--muted);
 }
 .evidence {
   margin-top: 6px;
@@ -998,7 +984,7 @@ th:first-child {
 .segment i {
   height: 9px;
   position: relative;
-  background: #222632;
+  background: var(--raised);
 }
 .segment u {
   position: absolute;
@@ -1026,7 +1012,7 @@ th:first-child {
 dialog {
   max-width: 480px;
   width: 90vw;
-  border: 1px solid #41485c;
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--panel);
   color: var(--text);
@@ -1255,7 +1241,7 @@ dialog .split {
   transition: transform 60ms linear;
 }
 .cursor span {
-  color: #0b0d14;
+  color: var(--accent-soft);
   font:
     600 11px/1 Inter Variable,
     system-ui,
@@ -1273,9 +1259,9 @@ dialog .split {
     600 10px/1 Inter Variable,
     system-ui,
     sans-serif;
-  color: #cfd4ff;
-  background: #1b2030;
-  border: 1px solid #363d51;
+  color: var(--accent);
+  background: var(--raised);
+  border: 1px solid var(--border);
   padding: 2px 5px;
   border-radius: 5px;
 }
@@ -1291,22 +1277,22 @@ dialog .split {
   gap: 6px;
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid #363d51;
-  background: #181d2b;
-  color: #cfd4ff;
+  border: 1px solid var(--border);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 12px;
 }
 .chip.ok {
-  border-color: #2f7a66;
-  color: #7ee0c6;
+  border-color: var(--ok);
+  color: var(--ok);
 }
 .chip.warn {
-  border-color: #8a6a24;
-  color: #ffcf7a;
+  border-color: var(--warn);
+  color: var(--warn);
 }
 .chip.bad {
-  border-color: #8a3342;
-  color: #ff9aa9;
+  border-color: var(--bad);
+  color: var(--bad);
 }
 .avatars {
   display: flex;
@@ -1318,17 +1304,17 @@ dialog .split {
   display: grid;
   place-items: center;
   font-size: 11px;
-  color: #0b0d14;
+  color: var(--accent-soft);
   margin-left: -6px;
-  border: 2px solid #11141b;
+  border: 2px solid var(--panel);
 }
 .avatars b:first-child {
   margin-left: 0;
 }
 .shell {
   min-height: 100vh;
-  background: #101218;
-  color: #e6e8f2;
+  background: var(--field);
+  color: var(--accent);
   font-family:
     Inter Variable,
     system-ui,
@@ -1341,8 +1327,8 @@ dialog .split {
   gap: 12px;
   align-items: center;
   padding: 10px 16px;
-  border-bottom: 1px solid #262c3d;
-  background: #11141b;
+  border-bottom: 1px solid var(--raised);
+  background: var(--panel);
 }
 /* Page styles for the sign-in, project list and message screens only. The studio is also rendered inside the shell
    (<main class="graph">) and must keep its own layout, so none of these may match inside it. */
@@ -1356,8 +1342,8 @@ dialog .split {
   align-content: start;
 }
 .shell .card {
-  background: #161a26;
-  border: 1px solid #262c3d;
+  background: var(--panel);
+  border: 1px solid var(--raised);
   border-radius: 10px;
   padding: 16px;
   display: grid;
@@ -1365,9 +1351,9 @@ dialog .split {
 }
 .shell input:not(.graph *),
 .shell select:not(.graph *) {
-  background: #0f121a;
-  border: 1px solid #363d51;
-  color: #e6e8f2;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--accent);
   border-radius: 8px;
   padding: 8px 10px;
 }
@@ -1380,7 +1366,7 @@ dialog .split {
 .shell th:not(.graph *) {
   text-align: left;
   padding: 6px 8px;
-  border-bottom: 1px solid #262c3d;
+  border-bottom: 1px solid var(--raised);
 }
 .shell .row {
   display: flex;
@@ -1389,13 +1375,13 @@ dialog .split {
   flex-wrap: wrap;
 }
 .shell small:not(.graph *) {
-  color: #9aa3c4;
+  color: var(--muted);
 }
 .shell .err {
-  color: #ff9aa9;
+  color: var(--bad);
 }
 .shell .okmsg {
-  color: #7ee0c6;
+  color: var(--ok);
 }
 .dialog {
   position: fixed;
@@ -1406,8 +1392,8 @@ dialog .split {
   z-index: 50;
 }
 .dialog > div {
-  background: #161a26;
-  border: 1px solid #363d51;
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 20px;
   width: min(640px, 94vw);
@@ -1420,13 +1406,13 @@ dialog .split {
   font-size: 12px;
   padding: 2px 8px;
   border-radius: 6px;
-  border: 1px solid #363d51;
+  border: 1px solid var(--border);
 }
 .revision.current {
-  color: #7ee0c6;
-  border-color: #2f7a66;
+  color: var(--ok);
+  border-color: var(--ok);
 }
 .revision.superseded {
-  color: #ffcf7a;
-  border-color: #8a6a24;
+  color: var(--warn);
+  border-color: var(--warn);
 }

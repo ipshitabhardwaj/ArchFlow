@@ -15,7 +15,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #bcc4ff;
+  color: var(--accent);
   text-decoration: none;
 }
 .lab header span {
@@ -36,7 +36,7 @@
   overflow: auto;
 }
 .lab aside {
-  background: #14161e;
+  background: var(--panel);
   border-right: 1px solid var(--line);
   padding: 18px 14px;
 }
@@ -102,7 +102,7 @@
 }
 .lab label {
   display: block;
-  color: #bac2d5;
+  color: var(--text);
   font-size: 12px;
 }
 .lab input,
@@ -141,7 +141,7 @@
 }
 .lab summary {
   cursor: pointer;
-  color: #bec5ff;
+  color: var(--accent);
 }
 .lab pre {
   white-space: pre-wrap;
@@ -157,7 +157,7 @@
   border-bottom: 1px solid var(--line);
 }
 .lab .hist[data-selected="true"] {
-  background: #20243a;
+  background: var(--accent-soft);
 }
 .lab .item {
   flex: 1;
@@ -177,15 +177,15 @@
   border-color: var(--border);
 }
 .lab .primary {
-  background: #606bea;
+  background: var(--accent);
   color: white;
 }
 .lab .primary:hover:enabled {
-  background: #7881ed;
+  background: var(--accent);
 }
 .lab .load {
   cursor: pointer;
-  color: #b0b8ff;
+  color: var(--accent);
 }
 .lab .load input {
   max-width: 225px;
@@ -202,13 +202,13 @@
   width: 100%;
   max-height: 300px;
   background: var(--panel);
-  fill: #bdc5d5;
+  fill: var(--text);
   font: 11px var(--mono);
 }
 .lab .track {
   height: 10px;
   position: relative;
-  background: #2f3444;
+  background: var(--border);
 }
 .lab .track i {
   position: absolute;
@@ -237,7 +237,7 @@
 }
 .lab .chaos > label {
   padding: 6px 0;
-  color: #b9c0ff;
+  color: var(--accent);
 }
 .lab .markers {
   display: flex;
@@ -260,13 +260,13 @@
 .lab .bars button {
   padding: 0;
   border: none;
-  background: #1b202d;
+  background: var(--raised);
   min-width: 2px;
   align-items: end;
   border-radius: 0;
 }
 .lab .bars button[aria-pressed="true"] {
-  outline: 2px solid #9ba4ff;
+  outline: 2px solid var(--accent);
 }
 .lab .bars i {
   display: block;

@@ -56,6 +56,7 @@ import { Canvas } from "./Canvas";
 import { Inspector } from "./Inspector";
 import { Dock, type Tab } from "./Dock";
 import { Tile, Btn, Dialog, Pick } from "./ui";
+import { Brand, NavTabs, ThemeButton } from "./shell";
 import { useRun } from "./useRun";
 import { idle } from "./protocol";
 import { status } from "./metrics";
@@ -307,27 +308,8 @@ export default function Studio() {
   return (
     <main>
       <header className="top row">
-        <div className="brand row">
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path fill="#8f99ff" d="M2 25 14 4h6L8 25z" />
-            <path fill="#6573ff" d="M13 25 21 11l9 14h-7l-2-4-2 4z" />
-          </svg>
-          ArchFlow
-        </div>
-        <button
-          disabled={live}
-          className="link"
-          onClick={() => location.assign("?distributed")}
-        >
-          Distributed
-        </button>
-        <button
-          className="link"
-          disabled={live}
-          onClick={() => location.assign("?lab&source=serial")}
-        >
-          Experiments
-        </button>
+        <Brand />
+        <NavTabs current="serial" disabled={live} lab="serial" />
         <i />
         <Btn tip="Projects and examples" disabled={live} onClick={projectsMenu}>
           <FolderOpen />
@@ -364,6 +346,7 @@ export default function Studio() {
           )}
         </span>
         <div className="row push">
+          <ThemeButton />
           <Btn tip="New project" disabled={live} onClick={() => load(empty())}>
             <Plus />
           </Btn>

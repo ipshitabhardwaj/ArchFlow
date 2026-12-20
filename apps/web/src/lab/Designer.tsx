@@ -461,7 +461,7 @@ export function Timeline({ t }: { t: Trial }) {
                       "%",
                     background:
                       v.pass == null
-                        ? "#818697"
+                        ? "var(--dim)"
                         : v.pass
                           ? "var(--teal)"
                           : "var(--amber)",

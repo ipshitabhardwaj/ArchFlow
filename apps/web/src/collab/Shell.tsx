@@ -32,6 +32,7 @@ import {
   type Workspace,
 } from "./api";
 import { useCollab, type CollabState } from "./useCollab";
+import { Brand, NavTabs, ThemeButton } from "../shell";
 import { clearAll, clearReplica, replicaKey } from "./local";
 
 const LOCAL_KEY = "archflow.graph.v2";
@@ -127,10 +128,10 @@ function Auth({
   return (
     <div className="shell">
       <header>
-        <b>ArchFlow</b>
-        <a className="link" href="?distributed">
-          Local studio (no account)
-        </a>
+        <Brand />
+        <NavTabs current="projects" />
+        <span style={{ flex: 1 }} />
+        <ThemeButton />
       </header>
       <main>
         <form
@@ -275,12 +276,13 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   return (
     <>
       <header>
-        <b>ArchFlow</b>
-        <small>Collaborative projects</small>
+        <Brand />
+        <NavTabs current="projects" />
         <span style={{ flex: 1 }} />
         <small data-testid="whoami">
           {user.display_name} · {user.email}
         </small>
+        <ThemeButton />
         <button onClick={onLogout}>
           <LogOut size={14} /> Sign out
         </button>

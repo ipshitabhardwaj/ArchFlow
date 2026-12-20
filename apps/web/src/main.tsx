@@ -1,6 +1,10 @@
 import { createRoot } from "react-dom/client";
 import { lazy, Suspense } from "react";
 import "./studio.css";
+import "./redesign.css";
+import { applyTheme, initialTheme } from "./theme";
+
+applyTheme(initialTheme(), false);
 const Serial = lazy(() => import("./Studio"));
 const Graph = lazy(() =>
   import("./GraphStudio").then((m) => ({ default: m.GraphStudio })),

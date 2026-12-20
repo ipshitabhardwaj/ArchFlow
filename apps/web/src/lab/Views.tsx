@@ -147,7 +147,11 @@ export function Comparison({ list }: { list: Trial[] }) {
       ) : (
         <>
           <svg className="plot" viewBox="0 0 640 195">
-            <path d="M50 10V165H600" stroke="#717889" fill="none" />
+            <path
+              d="M50 10V165H600"
+              style={{ stroke: "var(--dim)" }}
+              fill="none"
+            />
             <text x="6" y="14">
               {f(maxY)}
             </text>
@@ -168,7 +172,10 @@ export function Comparison({ list }: { list: Trial[] }) {
                   ")"
                 }
               >
-                <circle r="5" fill={p.front ? "#59d4b1" : "#929abe"} />
+                <circle
+                  r="5"
+                  style={{ fill: p.front ? "var(--ok)" : "var(--muted)" }}
+                />
                 <text x="8" y="3">
                   {list.findIndex((t) => t.id === p.id) + 1}
                 </text>
@@ -530,9 +537,13 @@ export function Series({ t }: { t: Trial }) {
             y="10"
             width={(560 * warm) / duration}
             height="150"
-            fill="#353042"
+            style={{ fill: "var(--raised)" }}
           />
-          <path d="M50 10V160H610" stroke="#646a80" fill="none" />
+          <path
+            d="M50 10V160H610"
+            style={{ stroke: "var(--dim)" }}
+            fill="none"
+          />
           <text x="4" y="15">
             {f(max)}
           </text>
@@ -550,7 +561,7 @@ export function Series({ t }: { t: Trial }) {
                 cx={50 + (560 * p.at) / duration}
                 cy={160 - (145 * v) / max}
                 r="3"
-                fill="#59d4b1"
+                style={{ fill: "var(--ok)" }}
               >
                 <title>
                   {f(p.at)} ms · {f(v)}

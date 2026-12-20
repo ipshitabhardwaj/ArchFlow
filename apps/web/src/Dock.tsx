@@ -51,7 +51,11 @@ function Chart({ points, warm }: { points: Sample[]; warm: number }) {
         aria-label="Cumulative requests over virtual time"
       >
         {[10, 44, 78].map((y) => (
-          <path key={y} d={"M46 " + y + "H356"} stroke="#333842" />
+          <path
+            key={y}
+            d={"M46 " + y + "H356"}
+            style={{ stroke: "var(--line)" }}
+          />
         ))}
         <text x="0" y="14">
           {fmt(last.generated)}
@@ -70,7 +74,7 @@ function Chart({ points, warm }: { points: Sample[]; warm: number }) {
             <path
               d={"M" + x(warm) + " 8v70"}
               strokeDasharray="4 4"
-              stroke="#c6cad7"
+              style={{ stroke: "var(--muted)" }}
             />
             <text x={x(warm) > 280 ? x(warm) - 64 : x(warm) + 4} y="20">
               Warm-up
@@ -81,7 +85,7 @@ function Chart({ points, warm }: { points: Sample[]; warm: number }) {
           <polyline
             key={k}
             fill="none"
-            stroke={["#9a9fff", "#53d8ad", "#f28487"][i]}
+            style={{ stroke: ["var(--info)", "var(--ok)", "var(--bad)"][i] }}
             strokeWidth="2"
             strokeDasharray={i === 1 ? "5 3" : undefined}
             points={points
