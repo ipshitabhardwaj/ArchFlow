@@ -179,7 +179,7 @@ describe("component placement", () => {
     });
   });
 
-  test("projection followed by applying it back settles after one write and does not loop", () => {
+  test("projection followed by applying it back writes nothing and does not loop", () => {
     const a = replica();
     const slot = placeNew(fromYjs(a)!.layout);
     addComponent(
@@ -200,8 +200,9 @@ describe("component placement", () => {
       },
       slot,
     );
-    const first = applyToYjs(a, fromYjs(a)!); // materializes the repaired slot once
-    expect(first).toBeGreaterThan(0);
+    // The repair is display-only. (An earlier version wrote the repaired slot back on the first edit; the audit showed
+    // that write could overwrite a collaborator's concurrent drag: see collab-placement-audit.test.ts.)
+    expect(applyToYjs(a, fromYjs(a)!)).toBe(0);
     expect(applyToYjs(a, fromYjs(a)!)).toBe(0);
   });
 });

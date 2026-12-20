@@ -34,29 +34,32 @@ export type EditorDoc = { editorVersion: 2; model: Obj; layout: Pos[] };
 const same = (a: unknown, b: unknown) => canonicalJson(a) === canonicalJson(b);
 const arr = (v: unknown): Obj[] => (Array.isArray(v) ? (v as Obj[]) : []);
 
-/** Distributed documents only (kind 2). Serial documents are not collaborative (docs/collab/scope.md). */
-export function fromYjs(doc: Y.Doc): EditorDoc | null {
-  const m = materialize(doc);
-  if (!m || m.kind !== 2) return null;
+type Mat = NonNullable<ReturnType<typeof materialize>>;
+
+/** The layout every replica shows for a shared document: stored positions, with identical ones displayed apart. */
+function displayLayout(m: Mat): Pos[] {
   const ids = arr(m.model["nodes"]).map((n) => String(n["id"]));
   const placed = new Map(
     arr(m.editor["layout"]).map((l) => [String(l["id"]), l]),
   );
-  return {
-    editorVersion: 2,
-    model: m.model,
-    // Stored positions are shared state; identical ones (a concurrency artifact) are shown at distinct slots.
-    layout: separateCoincident(
-      ids.map((id, i) => {
-        const l = placed.get(id);
-        return {
-          id,
-          x: typeof l?.["x"] === "number" ? l["x"] : i * 276,
-          y: typeof l?.["y"] === "number" ? l["y"] : 0,
-        };
-      }),
-    ),
-  };
+  // Stored positions are shared state; identical ones (a concurrency artifact) are shown at distinct slots.
+  return separateCoincident(
+    ids.map((id, i) => {
+      const l = placed.get(id);
+      return {
+        id,
+        x: typeof l?.["x"] === "number" ? l["x"] : i * 276,
+        y: typeof l?.["y"] === "number" ? l["y"] : 0,
+      };
+    }),
+  );
+}
+
+/** Distributed documents only (kind 2). Serial documents are not collaborative (docs/collab/scope.md). */
+export function fromYjs(doc: Y.Doc): EditorDoc | null {
+  const m = materialize(doc);
+  if (!m || m.kind !== 2) return null;
+  return { editorVersion: 2, model: m.model, layout: displayLayout(m) };
 }
 
 function diffFields(prev: Obj, next: Obj) {
@@ -135,9 +138,17 @@ export function applyToYjs(
     const curPos = new Map(
       arr(cur.editor["layout"]).map((l) => [String(l["id"]), l]),
     );
+    // A position equal to what this replica already displays is not a user edit, even when the display repaired it
+    // (`separateCoincident`). Writing it would turn an unrelated edit into a position write that can overwrite a
+    // collaborator's concurrent drag.
+    const shown = new Map(
+      (cur.kind === 2 ? displayLayout(cur) : []).map((q) => [q.id, q]),
+    );
     for (const p of next.layout) {
       const old = curPos.get(p.id);
       if (!nextIds.has(p.id)) continue;
+      const s = shown.get(p.id);
+      if (s && s.x === p.x && s.y === p.y && old) continue;
       if (!old || old["x"] !== p.x || old["y"] !== p.y) {
         setLayout(doc, p.id, p.x, p.y);
         ops++;
