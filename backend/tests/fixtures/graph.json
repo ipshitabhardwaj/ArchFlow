@@ -1,0 +1,68 @@
+{
+ "version": 2,
+ "semantics": "distributed-v2",
+ "seed": 42,
+ "nodes": [
+  {
+   "kind": "source",
+   "id": "web"
+  },
+  {
+   "kind": "app",
+   "id": "api",
+   "slots": 2,
+   "waiting": 16,
+   "service": {
+    "kind": "fixed",
+    "ms": 8
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": "web",
+   "to": "api",
+   "port": "next",
+   "input": "call",
+   "delay": 0,
+   "weight": 1
+  }
+ ],
+ "workload": {
+  "duration": 5000,
+  "warmup": 0,
+  "keys": 100,
+  "skew": 2,
+  "writes": 0,
+  "segments": [
+   {
+    "at": 0,
+    "kind": "constant",
+    "rate": 400,
+    "end": 800,
+    "count": 100
+   }
+  ]
+ },
+ "retry": {
+  "deadline": 0,
+  "timeout": 0,
+  "retries": 0,
+  "base": 5,
+  "cap": 100,
+  "jitter": 0,
+  "on": [
+   "failure",
+   "timeout",
+   "rejected"
+  ]
+ },
+ "limits": {
+  "events": 2000000,
+  "pending": 50000,
+  "operations": 1000000,
+  "live": 10000,
+  "samples": 500000,
+  "traces": 1000
+ }
+}

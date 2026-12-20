@@ -7,7 +7,7 @@
     "node": ">=22.20 <23"
   },
   "scripts": {
-    "kernel": "tsc -p packages/contracts && tsc -p packages/simulation-engine",
+    "kernel": "tsc -p packages/contracts && tsc -p packages/simulation-engine && tsc -p packages/collab && tsc -p services/collab",
     "build": "pnpm kernel && pnpm --filter @archflow/web build",
     "typecheck": "tsc --noEmit && tsc -p apps/web --noEmit",
     "dev": "pnpm --filter @archflow/web dev",
@@ -21,6 +21,7 @@
     "check": "pnpm build && pnpm typecheck && node scripts/schemas.mjs --check && pnpm test && node scripts/demo.mjs --check && node scripts/analytical.mjs --check && node scripts/tandem.mjs --check && node scripts/replay-audit.mjs --check && prettier --check ."
   },
   "devDependencies": {
+    "@archflow/collab": "workspace:*",
     "@archflow/contracts": "workspace:*",
     "@archflow/simulation-engine": "workspace:*",
     "@types/node": "22.19.11",

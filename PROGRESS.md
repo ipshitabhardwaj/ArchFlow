@@ -75,3 +75,31 @@ Initial inspection with Get-ChildItem -Force, git status and tool version checks
 No open local check failures. Remote GitHub Actions and fresh-machine installation remain unverified. No benchmarks or analytical results exist. Version 1 accepts only single-source serial app and SQL chains, fixed or exponential service and constant or Poisson input. JSON Schema alone cannot authorize execution. Runtime limits and observation handling are specified only.
 
 Stop for review. Next is Phase 1, implementing the independent scheduler and seeded streams, request accounting, queue models, measured analytics and benchmark harness against the published criteria.
+
+## Phase 6 (in progress) • Backend, auth and Yjs collaboration verified on Linux • 2026-12-20
+
+Stages 1 to 5 and 7 are done and tested; stages 6 (web editor integration), 8 (shared archives UI), 9 (collaboration UI, performance measurements) and 10 (Docker Compose, final docs) are **not** done. Phase 7 has not been started.
+
+### Delivered
+
+- ADRs 004 to 007 in `docs/adr/` (backend and data, auth, collaboration, snapshots and migration). Deviation: the collab service is TypeScript because Yjs and `@archflow/contracts` are TypeScript. Only the API touches PostgreSQL.
+- `backend/`: FastAPI, SQLAlchemy 2, Alembic migration 0001, Argon2id credentials, hashed opaque session tokens, rate limits, Owner/Editor/Viewer enforced per request, quotas, audit events, immutable `project_versions` and `experiment_archives` (database triggers), single-use collab tickets, internal API protected by a service secret.
+- `packages/collab`: Yjs document model (field-granular nodes, edges, layout, settings), documented conflict rules, deterministic seeding, protocol and reconnecting client.
+- `services/collab`: WebSocket service with first-frame ticket auth, per-update structural admission on a scratch clone, periodic authorization re-check, rate and connection limits, debounced persistence and compaction.
+
+### Verification (reproduced on Linux, real PostgreSQL via pgserver, real sockets)
+
+1. Backend: 41 pytest tests pass. Three deliberate mutations (removed workspace check, removed role check, ticket reuse) were each caught.
+2. `tests/collab-doc.test.ts`: 20 tests including randomized convergence with duplicated and shuffled delivery.
+3. `tests/integration` (`vitest.integration.config.ts`): 28 tests pass across two clients and a three-client convergence case, viewer write refusal, revocation, downgrade, logout, malformed and oversized frames, flooding, offline merge, reconnection, graceful restart, crash recovery, compaction, simulation isolation and archive supersession.
+4. Full unit suite 208 tests, typecheck, Prettier and `schemas --check` exit 0.
+5. Bug found by the tests and fixed: a viewer's empty sync reply was treated as a write. A second: re-seeding after a crash created a competing history, fixed by seeding from a fixed client id.
+
+### Known limits
+
+- The API validates versions structurally with the generated JSON Schemas. Semantic validation is `@archflow/contracts`, run in the client and in the engine before any run; the server will store a structurally valid but semantically invalid draft (tested, ADR 007).
+- Not verifiable here: Docker, any browser, Windows. The `pnpm check` chain has not been run as one command because of the sandbox call cap. The integration tests need Python 3 with `backend/requirements-dev.txt` (`ARCHFLOW_PYTHON`) and are not part of `pnpm check`.
+
+### Next
+
+Stage 6 web integration, stage 8 and 9 UI, measurements with bounded workloads, Docker Compose and docs, then the final Phase 6 report.
