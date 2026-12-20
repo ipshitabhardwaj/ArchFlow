@@ -1,14 +1,16 @@
 # ArchFlow roadmap
 
-| Phase | Name                                                                             | Status                                                                                                                                                                           |
-| ----- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0-5   | Kernel, studio, distributed execution, experiments, simulated resilience         | done and reviewed                                                                                                                                                                |
-| 6     | Collaboration verification and closure                                           | **CONDITIONAL**: implemented and committed; closure needs the real multiplayer browser suite and Docker persistence verification to pass on the Windows machine (criteria below) |
-| 7     | Evidence-grounded AI architecture reviewer                                       | planned, not started: see `docs/phase-7-plan.md`                                                                                                                                 |
-| 7.5   | Complete product design and UX overhaul                                          | blocked on explicit visual approval of a direction (A-D prototypes under `design/`); not applied to production                                                                   |
-| 8     | Production hardening, performance, security, documentation and release readiness | planned                                                                                                                                                                          |
+| Phase | Name                                                                             | Status                                                                                                                                                                                                       |
+| ----- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0-5   | Kernel, studio, distributed execution, experiments, simulated resilience         | done and reviewed                                                                                                                                                                                            |
+| 6     | Collaboration verification and closure                                           | **CONDITIONAL**: implemented and committed; closure needs the real multiplayer browser suite and Docker persistence verification to pass on the Windows machine (criteria below)                             |
+| 7     | Evidence-grounded AI architecture reviewer                                       | planned, not started: see `docs/phase-7-plan.md`                                                                                                                                                             |
+| 7.5   | Complete product design and UX overhaul (Direction D, brought forward)           | **IN PROGRESS**: direction approved; foundation, shell, distributed studio and serial nodes are in production; remaining surfaces tracked in `docs/ui-migration-plan.md`. Not verified in a real browser yet |
+| 8     | Production hardening, performance, security, documentation and release readiness | planned                                                                                                                                                                                                      |
 
-Order is deliberate. The AI reviewer (7) reasons over real architecture manifests and engine results, so it should land on
+Update: the user approved Direction D and brought 7.5 ahead of 7. The Phase 7 AI reviewer is still pending and unstarted, and Phase 6 stays CONDITIONAL, independent of the redesign.
+
+Original rationale (superseded for ordering): The AI reviewer (7) reasons over real architecture manifests and engine results, so it should land on
 the stable collaborative data model from Phase 6. The design overhaul (7.5) comes after the reviewer so the reviewer's
 surfaces (findings, evidence links, proposed experiments) are designed once with the rest of the product rather than
 retrofitted. Phase 8 then hardens the whole product.

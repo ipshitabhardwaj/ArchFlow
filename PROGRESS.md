@@ -122,3 +122,7 @@ checks after merge and restart, a real change before saving a version). Docker p
 service and web proxy, not against Docker. Direction D prototype reviewed (static checks only). Roadmap: `docs/ROADMAP.md`;
 Phase 7 plan: `docs/phase-7-plan.md` (not started). Phase 6 closes only when the Windows browser suite and persistence
 script pass.
+
+## Phase 7.5 brought forward: production UI redesign (2026-12-20) - IN PROGRESS
+
+Direction D approved. Token system, themes, shell, distributed studio and serial nodes are in `apps/web`; plan and surface status in `docs/ui-migration-plan.md`. 252 unit tests, typechecks and build pass. Not viewed in a real browser. Phase 6 remains CONDITIONAL; Phase 7 is pending.
