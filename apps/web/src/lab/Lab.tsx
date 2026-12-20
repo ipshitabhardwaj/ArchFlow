@@ -24,6 +24,7 @@ import { demo, demos } from "./demos";
 import { resilienceSuite, suites } from "./suites";
 import { download, exportText, nameOf } from "./report";
 import "./lab.css";
+import { Workspace } from "../workspace";
 import { Brand, NavTabs, ThemeButton } from "../shell";
 import { Designer, Timeline } from "./Designer";
 const tabs = [
@@ -182,15 +183,28 @@ export default function Lab() {
   const replace = (i: number, v: Partial<Range>) =>
     X(axes.map((x, j) => (i === j ? { ...x, ...v } : x)));
   return (
-    <main className="lab">
-      <header>
-        <Brand />
-        <NavTabs current="lab" />
-        <span className="push">Local experiments</span>
-        <ThemeButton />
-      </header>
-      <div className="labgrid">
-        <aside>
+    <Workspace
+      id="lab"
+      className="lab"
+      header={
+        <>
+          <Brand />
+          <NavTabs current="lab" />
+          <span className="push">Local experiments</span>
+          <ThemeButton />
+        </>
+      }
+      toolbar={
+        <div className="labtabs" role="group" aria-label="Experiment views">
+          {tabs.map((name, i) => (
+            <button key={name} aria-pressed={tab === i} onClick={() => T(i)}>
+              {name}
+            </button>
+          ))}
+        </div>
+      }
+      explorer={
+        <div className="labside">
           <h3>Project</h3>
           <input
             aria-label="Project name"
@@ -271,379 +285,382 @@ export default function Lab() {
               Delete corrupt {id}
             </button>
           ))}
-        </aside>
-        <article key={tab}>
-          <nav>
-            {tabs.map((name, i) => (
-              <button key={name} aria-pressed={tab === i} onClick={() => T(i)}>
-                {name}
-              </button>
-            ))}
-          </nav>
-          <div className="content">
-            {msg && (
-              <p role="alert" className="warn">
-                {msg}
-              </p>
+        </div>
+      }
+      status={
+        <>
+          <span>
+            <b>{list.length}</b> selected
+          </span>
+          <span>{running.length} queued or running</span>
+          <span className="sp">
+            {project.length} runs in {o.project} · local storage only
+          </span>
+        </>
+      }
+    >
+      <article key={tab}>
+        <div className="content">
+          {msg && (
+            <p role="alert" className="warn">
+              {msg}
+            </p>
+          )}
+          <div className="line">
+            <span role="status">
+              {ready
+                ? list.length +
+                  " selected · " +
+                  list.filter((t) => !live(t)).length +
+                  " stopped · " +
+                  running.length +
+                  " queued or running"
+                : "Loading history"}
+            </span>
+            {running.length > 0 && (
+              <button onClick={() => pool.cancel()}>Cancel all</button>
             )}
-            <div className="line">
-              <span role="status">
-                {ready
-                  ? list.length +
-                    " selected · " +
-                    list.filter((t) => !live(t)).length +
-                    " stopped · " +
-                    running.length +
-                    " queued or running"
-                  : "Loading history"}
-              </span>
-              {running.length > 0 && (
-                <button onClick={() => pool.cancel()}>Cancel all</button>
-              )}
-              {a && (
-                <>
-                  {["json", "csv", "html"].map((ext) => (
-                    <button
-                      key={ext}
-                      onClick={() =>
-                        guard(() => download(exportText(list, ext), ext))
-                      }
-                    >
-                      <FileDown />
-                      {ext.toUpperCase()}
-                    </button>
-                  ))}
-                </>
-              )}
-            </div>
-            {tab === 0 ? (
+            {a && (
               <>
-                <section>
-                  <div className="line">
-                    <h2>New experiment</h2>
-                    <label className="load">
-                      Import configuration
-                      <input
-                        type="file"
-                        accept=".json"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          e.target.value = "";
-                          if (file)
-                            try {
-                              if (file.size > 300000)
-                                throw Error("File too large");
-                              edit(decodeSpec(JSON.parse(await file.text())));
-                            } catch (e) {
-                              M(String(e));
-                            }
-                        }}
-                      />
-                    </label>
-                  </div>
-                  <div className="fields">
-                    <label>
-                      Experiment name
-                      <input
-                        value={o.name}
-                        onChange={(e) => O({ ...o, name: e.target.value })}
-                      />
-                    </label>
-                    <label>
-                      Architecture
-                      <select
-                        value={src}
-                        onChange={(e) => source(e.target.value)}
-                      >
-                        {src === "copy" && (
-                          <option value="copy">Copied snapshot</option>
-                        )}
-                        <option value="serial">Serial draft</option>
-                        <option value="distributed">Distributed draft</option>
-                        <option value="example">Serial example</option>
-                        {cases.map((name, i) => (
-                          <option key={i} value={i}>
-                            {name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Seeds · {seeds.split(",").length} runs
-                      <input
-                        aria-label="Seeds"
-                        value={seeds}
-                        onChange={(e) => S(e.target.value)}
-                      />
-                    </label>
-                    <label>
-                      Observation interval ms
-                      <input
-                        type="number"
-                        value={o.interval}
-                        onChange={(e) => O({ ...o, interval: +e.target.value })}
-                      />
-                    </label>
-                    <label>
-                      Worker limit
-                      <select
-                        value={limit}
-                        onChange={(e) => {
-                          pool.limit = +e.target.value;
-                          L(+e.target.value);
-                        }}
-                      >
-                        {[1, 2, 3].map((n) => (
-                          <option key={n}>{n}</option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
-                  {m.version === 2 && (
-                    <Designer
-                      g={m}
-                      p={o.chaos}
-                      change={(chaos) => O({ ...o, chaos })}
+                {["json", "csv", "html"].map((ext) => (
+                  <button
+                    key={ext}
+                    onClick={() =>
+                      guard(() => download(exportText(list, ext), ext))
+                    }
+                  >
+                    <FileDown />
+                    {ext.toUpperCase()}
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
+          {tab === 0 ? (
+            <>
+              <section>
+                <div className="line">
+                  <h2>New experiment</h2>
+                  <label className="load">
+                    Import configuration
+                    <input
+                      type="file"
+                      accept=".json"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (file)
+                          try {
+                            if (file.size > 300000)
+                              throw Error("File too large");
+                            edit(decodeSpec(JSON.parse(await file.text())));
+                          } catch (e) {
+                            M(String(e));
+                          }
+                      }}
                     />
-                  )}
-                  <details>
-                    <summary>Service objectives · all seeds must pass</summary>
+                  </label>
+                </div>
+                <div className="fields">
+                  <label>
+                    Experiment name
+                    <input
+                      value={o.name}
+                      onChange={(e) => O({ ...o, name: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Architecture
+                    <select
+                      value={src}
+                      onChange={(e) => source(e.target.value)}
+                    >
+                      {src === "copy" && (
+                        <option value="copy">Copied snapshot</option>
+                      )}
+                      <option value="serial">Serial draft</option>
+                      <option value="distributed">Distributed draft</option>
+                      <option value="example">Serial example</option>
+                      {cases.map((name, i) => (
+                        <option key={i} value={i}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Seeds · {seeds.split(",").length} runs
+                    <input
+                      aria-label="Seeds"
+                      value={seeds}
+                      onChange={(e) => S(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Observation interval ms
+                    <input
+                      type="number"
+                      value={o.interval}
+                      onChange={(e) => O({ ...o, interval: +e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Worker limit
+                    <select
+                      value={limit}
+                      onChange={(e) => {
+                        pool.limit = +e.target.value;
+                        L(+e.target.value);
+                      }}
+                    >
+                      {[1, 2, 3].map((n) => (
+                        <option key={n}>{n}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                {m.version === 2 && (
+                  <Designer
+                    g={m}
+                    p={o.chaos}
+                    change={(chaos) => O({ ...o, chaos })}
+                  />
+                )}
+                <details>
+                  <summary>Service objectives · all seeds must pass</summary>
+                  <div className="fields">
+                    {Object.entries(fields).map(([k, title]) => (
+                      <label key={k}>
+                        {title}
+                        <input
+                          type="number"
+                          step="any"
+                          value={o.slo[k as keyof Options["slo"]] ?? ""}
+                          placeholder="Off"
+                          onChange={(e) =>
+                            O({
+                              ...o,
+                              slo: {
+                                ...o.slo,
+                                [k]:
+                                  e.target.value === ""
+                                    ? undefined
+                                    : +e.target.value,
+                              },
+                            })
+                          }
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <p>
+                    Success is required. Use fractions from 0 to 1. Job delay
+                    and timeout require distributed models.
+                  </p>
+                </details>
+                <details>
+                  <summary>Resource cost · user assumptions</summary>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={!!o.cost}
+                      onChange={(e) =>
+                        O({
+                          ...o,
+                          cost: e.target.checked
+                            ? {
+                                instance: 0,
+                                slot: 0,
+                                sql: 0,
+                                key: 0,
+                                worker: 0,
+                              }
+                            : null,
+                        })
+                      }
+                    />{" "}
+                    Include modeled costs
+                  </label>
+                  {o.cost && (
                     <div className="fields">
-                      {Object.entries(fields).map(([k, title]) => (
+                      {Object.entries(o.cost).map(([k, v]) => (
                         <label key={k}>
-                          {title}
+                          {k}
                           <input
                             type="number"
-                            step="any"
-                            value={o.slo[k as keyof Options["slo"]] ?? ""}
-                            placeholder="Off"
+                            value={v}
                             onChange={(e) =>
                               O({
                                 ...o,
-                                slo: {
-                                  ...o.slo,
-                                  [k]:
-                                    e.target.value === ""
-                                      ? undefined
-                                      : +e.target.value,
-                                },
+                                cost: { ...o.cost!, [k]: +e.target.value },
                               })
                             }
                           />
                         </label>
                       ))}
                     </div>
-                    <p>
-                      Success is required. Use fractions from 0 to 1. Job delay
-                      and timeout require distributed models.
-                    </p>
-                  </details>
-                  <details>
-                    <summary>Resource cost · user assumptions</summary>
+                  )}
+                </details>
+                {axes.map((r, i) => (
+                  <div className="line" key={i}>
                     <label>
-                      <input
-                        type="checkbox"
-                        checked={!!o.cost}
-                        onChange={(e) =>
-                          O({
-                            ...o,
-                            cost: e.target.checked
-                              ? {
-                                  instance: 0,
-                                  slot: 0,
-                                  sql: 0,
-                                  key: 0,
-                                  worker: 0,
-                                }
-                              : null,
-                          })
-                        }
-                      />{" "}
-                      Include modeled costs
-                    </label>
-                    {o.cost && (
-                      <div className="fields">
-                        {Object.entries(o.cost).map(([k, v]) => (
-                          <label key={k}>
-                            {k}
-                            <input
-                              type="number"
-                              value={v}
-                              onChange={(e) =>
-                                O({
-                                  ...o,
-                                  cost: { ...o.cost!, [k]: +e.target.value },
-                                })
-                              }
-                            />
-                          </label>
+                      Parameter {i + 1}
+                      <select
+                        value={r.axis}
+                        onChange={(e) => replace(i, { axis: e.target.value })}
+                      >
+                        {targets(m).map((n) => (
+                          <option key={n}>{n}</option>
                         ))}
-                      </div>
-                    )}
-                  </details>
-                  {axes.map((r, i) => (
-                    <div className="line" key={i}>
-                      <label>
-                        Parameter {i + 1}
-                        <select
-                          value={r.axis}
-                          onChange={(e) => replace(i, { axis: e.target.value })}
-                        >
-                          {targets(m).map((n) => (
-                            <option key={n}>{n}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Spacing
-                        <select
-                          value={r.mode}
-                          onChange={(e) => replace(i, { mode: e.target.value })}
-                        >
-                          {["list", "linear", "log"].map((n) => (
-                            <option key={n}>{n}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        {r.mode === "list" ? "Values" : "Start, end, count"}
-                        <input
-                          value={r.text}
-                          onChange={(e) => replace(i, { text: e.target.value })}
-                        />
-                      </label>
-                      <button onClick={() => X(axes.filter((_, j) => j !== i))}>
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                  <div className="line">
-                    <button className="primary" disabled={!ready} onClick={run}>
-                      <Play />
-                      {axes.length ? "Run sweep" : "Run experiment"}
-                    </button>
-                    <button
-                      disabled={axes.length >= 2}
-                      onClick={() =>
-                        X([
-                          ...axes,
-                          {
-                            ...empty,
-                            axis: targets(m).find(
-                              (k) => !axes.some((x) => x.axis === k),
-                            )!,
-                          },
-                        ])
-                      }
-                    >
-                      + Sweep parameter
+                      </select>
+                    </label>
+                    <label>
+                      Spacing
+                      <select
+                        value={r.mode}
+                        onChange={(e) => replace(i, { mode: e.target.value })}
+                      >
+                        {["list", "linear", "log"].map((n) => (
+                          <option key={n}>{n}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      {r.mode === "list" ? "Values" : "Start, end, count"}
+                      <input
+                        value={r.text}
+                        onChange={(e) => replace(i, { text: e.target.value })}
+                      />
+                    </label>
+                    <button onClick={() => X(axes.filter((_, j) => j !== i))}>
+                      Remove
                     </button>
                   </div>
-                </section>
-                <div className="line demos">
-                  <label>
-                    Reproducible suites
-                    <select value={suite} onChange={(e) => J(+e.target.value)}>
-                      {demos.map(([name], i) => (
-                        <option key={name} value={i}>
+                ))}
+                <div className="line">
+                  <button className="primary" disabled={!ready} onClick={run}>
+                    <Play />
+                    {axes.length ? "Run sweep" : "Run experiment"}
+                  </button>
+                  <button
+                    disabled={axes.length >= 2}
+                    onClick={() =>
+                      X([
+                        ...axes,
+                        {
+                          ...empty,
+                          axis: targets(m).find(
+                            (k) => !axes.some((x) => x.axis === k),
+                          )!,
+                        },
+                      ])
+                    }
+                  >
+                    + Sweep parameter
+                  </button>
+                </div>
+              </section>
+              <div className="line demos">
+                <label>
+                  Reproducible suites
+                  <select value={suite} onChange={(e) => J(+e.target.value)}>
+                    {demos.map(([name], i) => (
+                      <option key={name} value={i}>
+                        {name}
+                      </option>
+                    ))}
+                    <optgroup label="Resilience">
+                      {suites.map((name, i) => (
+                        <option key={name} value={100 + i}>
                           {name}
                         </option>
                       ))}
-                      <optgroup label="Resilience">
-                        {suites.map((name, i) => (
-                          <option key={name} value={100 + i}>
-                            {name}
-                          </option>
-                        ))}
-                      </optgroup>
-                    </select>
-                  </label>
-                  <button
-                    disabled={!ready}
-                    onClick={() =>
-                      guard(() =>
-                        submit(
-                          suite >= 100
-                            ? resilienceSuite(suite - 100, o.project)
-                            : demo(suite, o.project),
-                        ),
-                      )
-                    }
-                  >
-                    Run suite
-                  </button>
-                  <p>Preset inputs · seeds 42, 43, 44</p>
-                </div>
-                {a && (
-                  <>
-                    <div className="line">
-                      <button onClick={() => edit(a.spec)}>
-                        <Copy />
-                        Duplicate & edit
-                      </button>
-                      <button onClick={() => guard(() => submit([a.spec], a))}>
-                        Replay
-                      </button>
-                      <button
-                        onClick={() =>
-                          download(JSON.stringify(a.spec, null, 2), "json")
-                        }
-                      >
-                        Save configuration
-                      </button>
-                    </div>
-                    <Detail t={a} key={a.id} test={test} />
-                  </>
-                )}
-              </>
-            ) : tab === 5 ? (
-              <section>
-                <h2>Working with experiments</h2>
-                <p>
-                  Name a project and baseline. Choose a saved studio draft or an
-                  example. Each submission freezes its own model. Save a
-                  configuration to transfer it. Reports preserve evidence. This
-                  browser stores stopped experiments locally. Export before
-                  clearing browser data.
-                </p>
-                <p>
-                  Duplicate a baseline and add a sweep parameter with one value
-                  for a controlled variant. For capacity, sweep rate. Use
-                  comma-separated seeds, 1–30 distinct integers. Up to 24 points
-                  and 96 replications per submission. Coalescing uses 0 or 1.
-                </p>
-                <p>
-                  Select history entries in order. Compare per-run means with
-                  95% t intervals. Percentiles are never pooled. Check rejection
-                  and censoring alongside successful latency. Inspect the first
-                  seed under Observability and Trace explorer. Sampled traces
-                  may be partial.
-                </p>
-                <p>
-                  Horizon stops without draining. Results depend on model
-                  assumptions. Costs use your coefficients per configured
-                  resource. These simulations do not predict production
-                  performance.
-                </p>
-              </section>
-            ) : !a ? (
+                    </optgroup>
+                  </select>
+                </label>
+                <button
+                  disabled={!ready}
+                  onClick={() =>
+                    guard(() =>
+                      submit(
+                        suite >= 100
+                          ? resilienceSuite(suite - 100, o.project)
+                          : demo(suite, o.project),
+                      ),
+                    )
+                  }
+                >
+                  Run suite
+                </button>
+                <p>Preset inputs · seeds 42, 43, 44</p>
+              </div>
+              {a && (
+                <>
+                  <div className="line">
+                    <button onClick={() => edit(a.spec)}>
+                      <Copy />
+                      Duplicate & edit
+                    </button>
+                    <button onClick={() => guard(() => submit([a.spec], a))}>
+                      Replay
+                    </button>
+                    <button
+                      onClick={() =>
+                        download(JSON.stringify(a.spec, null, 2), "json")
+                      }
+                    >
+                      Save configuration
+                    </button>
+                  </div>
+                  <Detail t={a} key={a.id} test={test} />
+                </>
+              )}
+            </>
+          ) : tab === 5 ? (
+            <section>
+              <h2>Working with experiments</h2>
               <p>
-                Select an experiment or run a suite to inspect its evidence.
+                Name a project and baseline. Choose a saved studio draft or an
+                example. Each submission freezes its own model. Save a
+                configuration to transfer it. Reports preserve evidence. This
+                browser stores stopped experiments locally. Export before
+                clearing browser data.
               </p>
-            ) : tab === 1 ? (
-              <Comparison list={list} />
-            ) : tab === 2 ? (
-              <Capacity list={list} />
-            ) : tab === 3 ? (
-              <Series t={a} key={a.id} />
-            ) : tab === 6 ? (
-              <Timeline t={a} key={a.id} />
-            ) : (
-              <Traces t={a} key={a.id} />
-            )}
-          </div>
-        </article>
-      </div>
-    </main>
+              <p>
+                Duplicate a baseline and add a sweep parameter with one value
+                for a controlled variant. For capacity, sweep rate. Use
+                comma-separated seeds, 1–30 distinct integers. Up to 24 points
+                and 96 replications per submission. Coalescing uses 0 or 1.
+              </p>
+              <p>
+                Select history entries in order. Compare per-run means with 95%
+                t intervals. Percentiles are never pooled. Check rejection and
+                censoring alongside successful latency. Inspect the first seed
+                under Observability and Trace explorer. Sampled traces may be
+                partial.
+              </p>
+              <p>
+                Horizon stops without draining. Results depend on model
+                assumptions. Costs use your coefficients per configured
+                resource. These simulations do not predict production
+                performance.
+              </p>
+            </section>
+          ) : !a ? (
+            <p>Select an experiment or run a suite to inspect its evidence.</p>
+          ) : tab === 1 ? (
+            <Comparison list={list} />
+          ) : tab === 2 ? (
+            <Capacity list={list} />
+          ) : tab === 3 ? (
+            <Series t={a} key={a.id} />
+          ) : tab === 6 ? (
+            <Timeline t={a} key={a.id} />
+          ) : (
+            <Traces t={a} key={a.id} />
+          )}
+        </div>
+      </article>
+    </Workspace>
   );
 }

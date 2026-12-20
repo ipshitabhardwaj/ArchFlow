@@ -1,15 +1,9 @@
-.lab header,
-.lab nav,
+.lab .labtabs,
 .lab .line,
 .lab .hist {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-.lab header {
-  padding: 14px 24px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
 }
 .lab a {
   display: inline-flex;
@@ -18,37 +12,16 @@
   color: var(--accent);
   text-decoration: none;
 }
-.lab header span {
-  margin-left: auto;
-  color: var(--teal);
-}
 .lab .brand svg {
   color: var(--blue);
 }
-.labgrid {
-  display: grid;
-  grid-template-columns: 284px minmax(0, 1fr);
-  min-height: 0;
-  flex: 1;
-}
-.lab aside,
 .lab article {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
 }
-.lab aside {
-  background: var(--panel);
-  border-right: 1px solid var(--line);
-  padding: 18px 14px;
-}
-.lab nav {
-  background: var(--panel);
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  overflow: auto;
-  padding: 12px 20px;
-  gap: 6px;
-  border-bottom: 1px solid var(--line);
+.lab .labside {
+  padding: 10px 10px 16px;
 }
 .lab .content {
   max-width: 1280px;
@@ -62,7 +35,7 @@
 }
 .lab .line > span,
 .lab h2,
-.lab aside h3 {
+.lab .labside h3 {
   margin-right: auto;
 }
 .lab .line > span,
@@ -97,7 +70,7 @@
   font-size: 14px;
   margin: 18px 0 10px;
 }
-.lab aside h3 {
+.lab .labside h3 {
   margin: 6px auto 6px 0;
 }
 .lab label {
@@ -216,21 +189,6 @@
   height: 10px;
   background: var(--teal);
 }
-@media (max-width: 840px) {
-  .labgrid {
-    grid-template-columns: 1fr;
-    grid-template-rows: 180px 1fr;
-  }
-  .lab header {
-    flex-wrap: wrap;
-  }
-  .lab .content {
-    padding: 8px;
-  }
-  .lab aside {
-    border-bottom: 1px solid var(--border);
-  }
-}
 .lab .chaos {
   padding: 12px 0;
   border-top: 1px solid var(--line);
@@ -275,4 +233,112 @@
 .lab .chaos .warn {
   max-height: 80px;
   overflow: auto;
+}
+
+/* ---------- research workspace density (supersedes the card layout) ---------- */
+.lab .labtabs {
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+.lab .labtabs button {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: var(--r-s);
+}
+.lab .labtabs button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px 0 var(--accent);
+  border-radius: 0;
+}
+.lab .content {
+  max-width: none;
+  margin: 0;
+  padding: 0 0 32px;
+}
+.lab .content > .line {
+  margin: 0;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--chrome);
+  font: 11.5px var(--mono);
+}
+.lab .content > p.warn {
+  margin: 0;
+  padding: 6px 14px;
+}
+.lab section,
+.lab .demos {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 12px 14px;
+  margin: 0;
+}
+.lab .finding {
+  border-radius: var(--r-s);
+  padding: 8px 12px;
+  margin: 8px 0 0;
+}
+.lab h2 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin: 0;
+}
+.lab h3 {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin: 12px 0 6px;
+}
+.lab .fields,
+.lab .numbers {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px 12px;
+  margin: 10px 0;
+}
+.lab label {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.lab input,
+.lab select {
+  margin-top: 3px;
+  padding: 4px 8px;
+  height: 28px;
+  font-size: 12px;
+}
+.lab input[type="checkbox"] {
+  height: auto;
+}
+.lab .numbers strong {
+  color: var(--text);
+  font: 600 16px var(--mono);
+  margin-top: 2px;
+}
+.lab .labside {
+  font-size: 12px;
+}
+.lab .labside p {
+  font-size: 11px;
+  margin: 4px 0 8px;
+}
+.lab .hist {
+  padding: 4px;
+  gap: 4px;
+}
+.lab .scroll {
+  margin: 8px 0;
+}
+.lab .primary {
+  color: var(--accent-ink);
+}
+.lab table {
+  font-size: 12px;
+}
+.lab th,
+.lab td {
+  padding: 4px 8px;
 }

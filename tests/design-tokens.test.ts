@@ -26,9 +26,17 @@ describe("design tokens", () => {
     expect(dark.size).toBeGreaterThan(20);
   });
   test("every var(--token) the application uses is defined (tokens, or declared next to its use)", () => {
-    const shared = new Set(
-      [...tokens.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]),
-    );
+    const shared = new Set([
+      ...[...tokens.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]),
+      // custom properties set from components (inline style objects)
+      ...files
+        .filter((f) => f.endsWith(".tsx"))
+        .flatMap((f) =>
+          [...readFileSync(f, "utf8").matchAll(/"(--[\w-]+)":/g)].map(
+            (m) => m[1],
+          ),
+        ),
+    ]);
     const bad: string[] = [];
     for (const f of files.filter((f) => /\.(css|tsx)$/.test(f))) {
       const text = readFileSync(f, "utf8");
