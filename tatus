@@ -1,0 +1,5 @@
+[33m899c4a7[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Phase 6 completion: editor integration, shared projects UI, archive trust, infra, verify entry point, docs (browser and Docker unexecuted)
+[33m1560282[m Phase 6 (partial): backend, auth, Yjs collab package and service with integration tests
+[33mc47514d[m Checkpoint Phase 5 chaos-v1 resilience model, lab integration and evidence
+[33mf3347dc[m Checkpoint Phase 4 reproducible experiments, distributed reliability fixes and browser evidence
+[33mbe73992[m Checkpoint Phase 3 distributed-v2 kernel, studio and verification evidence

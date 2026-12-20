@@ -12,5 +12,5 @@ Troubleshooting: `migrate` failing -> check `DATABASE_URL`; `collab` exits at st
 **Verification entry point**: `pnpm verify` (`--list`, `--only <stage>`, `--group fast|slow|services|browser|docker`).
 Exit 0 pass, 1 fail, 3 blocked; blocked stages are reported and never silently skipped. Results: `docs/verification/last-run.json`.
 
-**Browser suite** (not executed here, needs Chrome): on Windows PowerShell
+**Browser suite**: see windows.md for the isolated Python venv and exact Windows CMD commands.
 `pip install -r backend\requirements-dev.txt; pnpm install; pnpm build; $env:ARCHFLOW_PYTHON="python"; pnpm test:browser`.

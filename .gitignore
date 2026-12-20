@@ -16,3 +16,4 @@ test-results/
 
 backend/**/__pycache__/
 backend/.pytest_cache/
+.venv-backend/

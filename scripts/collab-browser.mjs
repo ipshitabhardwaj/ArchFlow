@@ -110,6 +110,13 @@ const nodeIds = (p) =>
     .locator('[data-testid^="infra-"]')
     .evaluateAll((els) => els.map((e) => e.dataset.testid.slice(6)).sort());
 
+// Component ids are owned by the document (the example graph uses "east"/"west" for its application pool), so the
+// suite selects by the rendered component kind (the studio renders class "infra <kind>"), never by an id prefix.
+const idsOfKind = (p, kind) =>
+  p
+    .locator('[data-testid^="infra-"].' + kind)
+    .evaluateAll((els) => els.map((e) => e.dataset.testid.slice(6)).sort());
+
 async function register(who, display) {
   const p = who.page;
   await p.goto(WEB + "/?collab");
@@ -220,12 +227,11 @@ try {
       await input.fill(String(value));
       await input.press("Enter");
     };
-    const apps = (await nodeIds(owner.page)).filter((i) => i.startsWith("app"));
+    const apps = await idsOfKind(owner.page, "app");
     assert.ok(apps.length >= 1, "example graph has an application pool");
     await field(owner, apps[0], "slots", 21);
-    const cache = (await nodeIds(owner.page)).find((i) =>
-      i.startsWith("cache"),
-    );
+    const cache = (await idsOfKind(owner.page, "cache"))[0];
+    assert.ok(cache, "the cache added in step 5 is present");
     await field(editor, cache, "capacity", 777);
     await owner.page.waitForTimeout(800);
     await testid(editor.page, "infra-" + apps[0]).click();
@@ -307,9 +313,8 @@ try {
         .filter({ hasText: "Paused" })
         .first()
         .waitFor();
-      const apps = (await nodeIds(owner.page)).filter((i) =>
-        i.startsWith("app"),
-      );
+      const apps = await idsOfKind(owner.page, "app");
+      assert.ok(apps.length >= 1, "an application component exists");
       await testid(owner.page, "infra-" + apps[0]).click();
       const input = owner.page
         .getByRole("spinbutton", { name: "slots", exact: true })

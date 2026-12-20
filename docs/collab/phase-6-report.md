@@ -1,5 +1,27 @@
 # Phase 6 engineering report
 
+## 0. Windows execution evidence (reported by the user, run on their laptop; not reproduced in this sandbox)
+
+Environment: Windows, Node 22.20.0, Python 3.10.0, pnpm 10.28.2, Docker 29.6.2, Compose 5.3.1.
+
+| Item                                                               | Status                                                                                      |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `docker compose config` validation                                 | passed (user-reported)                                                                      |
+| `docker compose up --build --wait`                                 | succeeded; db, api, collab healthy; migrate exited 0; web at 127.0.0.1:8080 (user-reported) |
+| Frozen pnpm install, production build                              | succeeded (user-reported)                                                                   |
+| Browser suite steps 1-5                                            | passed (user-reported)                                                                      |
+| Browser suite step 6                                               | FAILED: `example graph has an application pool`                                             |
+| Browser steps 6-20                                                 | **pending re-run**                                                                          |
+| Compose restart, persistence, end-to-end through the container web | **pending**                                                                                 |
+
+Step 6 root cause: wrong fixture assumption in the test. The example graph (`scenario(1)`) names its application nodes
+`east` and `west`; the suite looked for ids starting with `app`. Not an application defect. Fixed by selecting components
+by rendered kind (class `infra app` / `infra cache`), keeping every assertion. The same prefix assumption in the
+simulation-isolation step was fixed the same way. Remaining selectors and labels were cross-checked against the source
+(button names, field aria-labels `slots`/`capacity`, test ids, note texts); they have still not been executed.
+The sandbox cannot run Chrome, so the corrected suite has **not** been run since the fix.
+The pip conflict (`sse-starlette`/`starlette`) belongs to the global Python; see windows.md for the isolated venv.
+
 ## 1. Verdict: CONDITIONAL
 
 Everything verifiable in this sandbox passes. Two acceptance items are **not executed**: the Playwright multi-context
