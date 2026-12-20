@@ -70,7 +70,11 @@ export function CollabApp() {
   if (user === undefined)
     return (
       <div className="shell">
-        <main>Restoring session…</main>
+        <main className="splash" aria-busy="true">
+          <Brand />
+          <span className="spin" aria-hidden="true" />
+          <p>Restoring session…</p>
+        </main>
       </div>
     );
   if (!user)
@@ -127,13 +131,34 @@ function Auth({
   };
   return (
     <div className="shell">
-      <header>
+      <header className="top row">
         <Brand />
         <NavTabs current="projects" />
         <span style={{ flex: 1 }} />
         <ThemeButton />
       </header>
-      <main>
+      <main className="authpage">
+        <section className="authintro" aria-label="About ArchFlow">
+          <h1>Design the architecture. Run it before you build it.</h1>
+          <ul>
+            <li>
+              Model services, queues, caches and databases as an executable
+              graph.
+            </li>
+            <li>
+              Deterministic simulation: the same manifest and seed give the same
+              result.
+            </li>
+            <li>
+              Share a project and edit together; every saved version is kept.
+            </li>
+            <li>Archive experiments as immutable, verifiable records.</li>
+          </ul>
+          <small>
+            Simulated results depend on your model; no production performance is
+            implied.
+          </small>
+        </section>
         <form
           className="card"
           onSubmit={(e) => {
@@ -275,7 +300,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
   };
   return (
     <>
-      <header>
+      <header className="top row">
         <Brand />
         <NavTabs current="projects" />
         <span style={{ flex: 1 }} />
@@ -287,53 +312,98 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
           <LogOut size={14} /> Sign out
         </button>
       </header>
-      <main>
+      <main className="homegrid">
         {err && (
-          <p className="err" role="alert">
+          <p className="err wide" role="alert">
             {err}
           </p>
         )}
-        <section className="card">
-          <h3>Workspace</h3>
-          <div className="row">
-            <select
-              aria-label="Workspace"
-              value={sel}
-              onChange={(e) => setSel(e.target.value)}
-            >
-              {ws.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                </option>
-              ))}
-            </select>
-            <input
-              aria-label="New workspace name"
-              placeholder="New workspace"
-              value={wsName}
-              onChange={(e) => setWsName(e.target.value)}
-            />
-            <button
-              disabled={!wsName.trim()}
-              onClick={() =>
-                api
-                  .createWorkspace(wsName.trim())
-                  .then((w) => {
-                    setWsName("");
-                    setSel(w.id);
-                    return load();
-                  })
-                  .catch((e) => setErr(msg(e)))
-              }
-            >
-              Create workspace
-            </button>
-          </div>
-        </section>
-        <section className="card">
+        <div className="homeside">
+          <section className="card">
+            <h3>Workspace</h3>
+            <div className="row">
+              <select
+                aria-label="Workspace"
+                value={sel}
+                onChange={(e) => setSel(e.target.value)}
+              >
+                {ws.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                aria-label="New workspace name"
+                placeholder="New workspace"
+                value={wsName}
+                onChange={(e) => setWsName(e.target.value)}
+              />
+              <button
+                disabled={!wsName.trim()}
+                onClick={() =>
+                  api
+                    .createWorkspace(wsName.trim())
+                    .then((w) => {
+                      setWsName("");
+                      setSel(w.id);
+                      return load();
+                    })
+                    .catch((e) => setErr(msg(e)))
+                }
+              >
+                Create workspace
+              </button>
+            </div>
+          </section>
+          {sel && (
+            <section className="card">
+              <h3>New collaborative project</h3>
+              <div className="row">
+                <input
+                  aria-label="Project name"
+                  placeholder="Project name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={80}
+                />
+                <select
+                  aria-label="Start from"
+                  value={seed}
+                  onChange={(e) =>
+                    setSeed(e.target.value as "example" | "local")
+                  }
+                >
+                  <option value="example">Start from the example graph</option>
+                  {local && (
+                    <option value="local">
+                      Upload a copy of my local project ({local.nodes}{" "}
+                      components)
+                    </option>
+                  )}
+                </select>
+                <button className="primary" onClick={() => void create()}>
+                  Create project
+                </button>
+              </div>
+              <small>
+                {seed === "local"
+                  ? "Your local project is copied; it is not changed or deleted and stays available in the local studio."
+                  : "Only workspace owners can create projects."}
+              </small>
+            </section>
+          )}
+        </div>
+        <section className="card projects">
           <h3>Projects</h3>
           {projects.length === 0 && (
-            <small>No projects you can open in this workspace.</small>
+            <div className="emptystate">
+              <b>No projects yet</b>
+              <small>
+                Create one from the panel on the right. Workspace owners can
+                create projects; others see the projects shared with them.
+              </small>
+            </div>
           )}
           <table>
             <tbody>
@@ -354,41 +424,7 @@ function Home({ user, onLogout }: { user: User; onLogout: () => void }) {
             </tbody>
           </table>
         </section>
-        {sel && (
-          <section className="card">
-            <h3>New collaborative project</h3>
-            <div className="row">
-              <input
-                aria-label="Project name"
-                placeholder="Project name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={80}
-              />
-              <select
-                aria-label="Start from"
-                value={seed}
-                onChange={(e) => setSeed(e.target.value as "example" | "local")}
-              >
-                <option value="example">Start from the example graph</option>
-                {local && (
-                  <option value="local">
-                    Upload a copy of my local project ({local.nodes} components)
-                  </option>
-                )}
-              </select>
-              <button className="primary" onClick={() => void create()}>
-                Create project
-              </button>
-            </div>
-            <small>
-              {seed === "local"
-                ? "Your local project is copied; it is not changed or deleted and stays available in the local studio."
-                : "Only workspace owners can create projects."}
-            </small>
-          </section>
-        )}
-        <small>
+        <small className="wide">
           <a className="link" href="?distributed">
             Open the local-only studio
           </a>{" "}
@@ -423,7 +459,7 @@ function Workbench({
   }, [w, p, epoch]);
   if (err)
     return (
-      <main>
+      <main className="splash">
         <p className="err" role="alert">
           {err === "Project not found" || /not found/i.test(err)
             ? "This project does not exist or you no longer have access."
@@ -432,7 +468,13 @@ function Workbench({
         <a href="#">Back to projects</a>
       </main>
     );
-  if (!proj) return <main>Opening project…</main>;
+  if (!proj)
+    return (
+      <main className="splash" aria-busy="true">
+        <span className="spin" aria-hidden="true" />
+        <p>Opening project…</p>
+      </main>
+    );
   return (
     <Session
       key={epoch}

@@ -1,40 +1,35 @@
 {
-  "startedAt": "2026-12-20T09:40:14.388Z",
+  "startedAt": "2026-12-20T12:31:55.462Z",
   "node": "v22.20.0",
   "steps": [
     {
       "name": "1 two users authenticate (and a third, for the viewer role)",
       "ok": true,
-      "ms": 3620
+      "ms": 2464
     },
     {
       "name": "2 owner creates a collaborative project from the example graph",
       "ok": true,
-      "ms": 1054
+      "ms": 448
     },
     {
       "name": "3 owner grants editor and viewer access through the share dialog",
       "ok": true,
-      "ms": 456
+      "ms": 315
     },
     {
       "name": "4 both users open the same project",
       "ok": true,
-      "ms": 2128
+      "ms": 2221
     },
     {
       "name": "5 both create components concurrently and 7 observe convergence",
-      "ok": true,
-      "ms": 330
-    },
-    {
-      "name": "6 both modify different component configurations",
       "ok": false,
-      "error": "AssertionError [ERR_ASSERTION]: example graph has an application pool"
+      "error": "TimeoutError: page.waitForFunction: Timeout 20000ms exceeded."
     }
   ],
   "errors": [],
   "chrome": "159.0.8154.110",
-  "verdict": "FAILED: AssertionError [ERR_ASSERTION]: example graph has an application pool",
-  "finishedAt": "2026-12-20T09:41:11.562Z"
+  "verdict": "FAILED: TimeoutError: page.waitForFunction: Timeout 20000ms exceeded.",
+  "finishedAt": "2026-12-20T12:32:37.934Z"
 }

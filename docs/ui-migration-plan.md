@@ -11,14 +11,18 @@ Checkpoint before any redesign work: tag `checkpoint/pre-ui-redesign` (commit `1
 
 ## Status by surface
 
-| Surface                                                                                                                                                                | Status                                               |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Tokens, themes (persisted, follows system), focus ring, wordmark, nav tabs                                                                                             | done                                                 |
-| Distributed studio: node glyphs, meters, pips, routing split, port treatments, categorized library with filter, collapsible non-obstructing minimap, status in toolbar | done (static checks only)                            |
-| Serial studio nodes, canvas colours, dock                                                                                                                              | restyled; structural polish pending                  |
-| Experiments, designer, views, chaos, capacity (`lab/*`)                                                                                                                | recoloured through tokens; structural polish pending |
-| Collab shell: login, projects, share, versions, archives                                                                                                               | shared header, brand, theme; page layouts pending    |
-| Loading, empty, error, offline states                                                                                                                                  | inherit tokens; dedicated treatment pending          |
+| Surface | Status |
+| --- | --- |
+| Tokens, themes, focus ring, wordmark, nav | done |
+| Shared workspace shell (`workspace.tsx`): header, toolbar, explorer, stage, inspector, results dock, status bar on explicit grid tracks; resizable (pointer and arrow keys, double-click resets), collapsible, sizes persisted | done for Serial, Distributed and Experiments Lab |
+| Root causes fixed: forced `!important` minimap size in `studio.css`; global `button` padding stretching zoom controls; Lab nav `overflow:auto`; per-studio flex layouts | done |
+| Compact nodes with real-data gauges (pips, meters, split, breaker state) | done |
+| Inspector: aligned label/value rows, group headers, inline validation (already present), separated danger zone | done (CSS-driven; no capability removed) |
+| Results dock: dense summary strip, tab bar | restyled; coordinated throughput/latency charts and a trace explorer redesign are NOT done |
+| Serial studio dock keeps its own resize logic (`dockSelf`) | pending unification |
+| Experiments Lab: explorer, tab toolbar, dense layout | restructured shell; per-tab content (comparison, sweeps, capacity, SLO, cost, resilience) not yet re-laid out |
+| Sign-in (intro + form), projects (side panel + table, empty state), loading, error states | done |
+| Version history, archives, share dialogs, offline/reconnect banner | not yet redesigned |
 
 ## Verification
 
