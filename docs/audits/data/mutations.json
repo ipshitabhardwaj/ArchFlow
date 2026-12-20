@@ -8,9 +8,14 @@
     "baseline": {
       "status": 1,
       "failed": [
-        "interleaved heap operations agree with sorted insertion-order reference"
+        "simultaneous releases across nodes keep insertion sequence, zero-delay routing and ordinal",
+        "interleaved heap operations agree with sorted insertion-order reference",
+        "manual D/D/1 finite queue, competing transitions, right censoring",
+        "arrival scheduled before equal release, zero-delay delivery follows release",
+        "delivery inserted before simultaneous release wins the tie",
+        "two workers reuse slots without overlap beyond capacity"
       ],
-      "passed": 0
+      "passed": 26
     },
     "extra": null
   },
@@ -23,9 +28,13 @@
     "baseline": {
       "status": 1,
       "failed": [
-        "manual D/D/1 finite queue, competing transitions, right censoring"
+        "random serial models conserve roots at each pop and replay across controls",
+        "canonical hash excludes traces, repeated runs and resets match, independent of service streams",
+        "Poisson arrivals over 1000 one-second bins exhibit expected rate and count variance",
+        "manual D/D/1 finite queue, competing transitions, right censoring",
+        "delivery inserted before simultaneous release wins the tie"
       ],
-      "passed": 10
+      "passed": 27
     },
     "extra": null
   },
@@ -38,9 +47,13 @@
     "baseline": {
       "status": 1,
       "failed": [
-        "manual D/D/1 finite queue, competing transitions, right censoring"
+        "random serial models conserve roots at each pop and replay across controls",
+        "canonical hash excludes traces, repeated runs and resets match, independent of service streams",
+        "Poisson arrivals over 1000 one-second bins exhibit expected rate and count variance",
+        "manual D/D/1 finite queue, competing transitions, right censoring",
+        "delivery inserted before simultaneous release wins the tie"
       ],
-      "passed": 10
+      "passed": 27
     },
     "extra": null
   },
@@ -53,9 +66,12 @@
     "baseline": {
       "status": 1,
       "failed": [
-        "manual D/D/1 finite queue, competing transitions, right censoring"
+        "exact nearest ranks with an even sample and empty latency",
+        "manual D/D/1 finite queue, competing transitions, right censoring",
+        "service at horizon retained and arrival at horizon excluded",
+        "warm-up boundary pre-stock and full latency"
       ],
-      "passed": 7
+      "passed": 28
     },
     "extra": null
   },
@@ -70,7 +86,7 @@
       "failed": [
         "manual D/D/1 finite queue, competing transitions, right censoring"
       ],
-      "passed": 19
+      "passed": 31
     },
     "extra": null
   },
@@ -83,9 +99,22 @@
     "baseline": {
       "status": 1,
       "failed": [
-        "atomic maxSamples limit"
+        "simultaneous releases across nodes keep insertion sequence, zero-delay routing and ordinal",
+        "stopping before warm-up leaves no fabricated measurements",
+        "random serial models conserve roots at each pop and replay across controls",
+        "atomic maxSamples limit",
+        "atomic maxEvents limit",
+        "completion that would start a waiter and route downstream reserves both entries",
+        "pause, cooperative cancel, terminal immobility, reset",
+        "low Poisson traffic may be empty, high rate fixed traffic remains incremental",
+        "canonical hash excludes traces, repeated runs and resets match, independent of service streams",
+        "manual D/D/1 finite queue, competing transitions, right censoring",
+        "arrival scheduled before equal release, zero-delay delivery follows release",
+        "app and SQL slots exclude transit and release independently",
+        "two workers reuse slots without overlap beyond capacity",
+        "waiting room drains at a completion and FIFO order survives compaction"
       ],
-      "passed": 0
+      "passed": 18
     },
     "extra": null
   },
@@ -98,9 +127,10 @@
     "baseline": {
       "status": 1,
       "failed": [
-        "manual D/D/1 finite queue, competing transitions, right censoring"
+        "manual D/D/1 finite queue, competing transitions, right censoring",
+        "warm-up boundary pre-stock and full latency"
       ],
-      "passed": 23
+      "passed": 30
     },
     "extra": null
   },
@@ -115,7 +145,7 @@
       "failed": [
         "canonical hash excludes traces, repeated runs and resets match, independent of service streams"
       ],
-      "passed": 30
+      "passed": 31
     },
     "extra": null
   },
@@ -128,9 +158,10 @@
     "baseline": {
       "status": 1,
       "failed": [
+        "stopping before warm-up leaves no fabricated measurements",
         "atomic maxEvents limit"
       ],
-      "passed": 6
+      "passed": 30
     },
     "extra": null
   },
@@ -149,9 +180,10 @@
       "status": 1,
       "failed": [
         "successful latencies absent when every measured exit is a rejection",
+        "admission cohort excludes rejected visits and includes censored waiters",
         "1200 serial scenarios match independent list calendar, visits and offline metrics"
       ],
-      "passed": 6
+      "passed": 13
     }
   }
 ]

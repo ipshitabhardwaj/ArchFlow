@@ -33,7 +33,10 @@ function trial(m, files) {
       "run",
       "--config",
       "scripts/mutation.config.mjs",
-      "--bail=1",
+      // No --bail: with several test files running in parallel, bailing on the first failure raced the JSON
+      // reporter. In about 2 of 10 runs of the `s.active--` mutant vitest exited 1 (the mutant was killed) but the
+      // report held no results (success:true, 0 failed), so the harness assertion below failed on a detected
+      // mutant. Running every file to completion gives a complete, deterministic report (15 of 15 runs).
       "--reporter=json",
       ...files,
     ],
