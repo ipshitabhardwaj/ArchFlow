@@ -787,13 +787,19 @@ function Dialog({
   title,
   onClose,
   children,
+  wide,
 }: {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
+  wide?: boolean;
 }) {
   return (
-    <div className="dialog shell drawer" role="dialog" aria-label={title}>
+    <div
+      className={"dialog shell drawer" + (wide ? " wide" : "")}
+      role="dialog"
+      aria-label={title}
+    >
       <div>
         <div className="drawerhead row">
           <h3>{title}</h3>
@@ -1143,7 +1149,7 @@ function Archives({
             ? "Replay DOES NOT match the stored fingerprint"
             : "Cannot verify: " + v.reason;
   return (
-    <Dialog title="Experiment archives" onClose={onClose}>
+    <Dialog title="Experiment archives" onClose={onClose} wide>
       {err && (
         <p className="err" role="alert">
           {err}

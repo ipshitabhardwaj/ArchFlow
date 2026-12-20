@@ -236,6 +236,77 @@ try {
     },
   );
 
+  // Phase 7.5 layout acceptance. xyflow adds a panel's position as plain classes ("bottom left"), which once collided
+  // with the app's .left/.right/.top layout classes: the zoom control became sidebar-wide and the minimap picked up
+  // padding and a scroll container. Geometry is asserted at several window sizes; every size is also captured.
+  await step(
+    "2b canvas furniture keeps its proportions and the page does not overflow at each viewport size",
+    async () => {
+      const p = owner.page;
+      try {
+        for (const [w, h] of [
+          [1440, 900],
+          [1280, 720],
+          [1024, 768],
+          [800, 600],
+        ]) {
+          await p.setViewportSize({ width: w, height: h });
+          const m = await p.evaluate(() => {
+            const rect = (sel) => {
+              const e = document.querySelector(sel);
+              if (!e) return null;
+              const r = e.getBoundingClientRect();
+              return {
+                l: r.left,
+                t: r.top,
+                w: r.width,
+                h: r.height,
+                r: r.right,
+                b: r.bottom,
+                display: getComputedStyle(e).display,
+              };
+            };
+            return {
+              flow: rect(".react-flow"),
+              controls: rect(".react-flow__controls"),
+              minimap: rect(".react-flow__minimap"),
+              overflowX: document.scrollingElement.scrollWidth - innerWidth,
+            };
+          });
+          const at = `at ${w}x${h}: ${JSON.stringify(m)}`;
+          assert.ok(m.overflowX <= 1, "page scrolls horizontally " + at);
+          assert.ok(
+            m.flow && m.controls,
+            "canvas and zoom control exist " + at,
+          );
+          assert.ok(
+            m.controls.w <= 48 && m.controls.h <= 120,
+            "zoom control is compact " + at,
+          );
+          assert.ok(
+            m.controls.l >= m.flow.l - 1 &&
+              m.controls.b <= m.flow.b + 1 &&
+              m.controls.t >= m.flow.t - 1,
+            "zoom control sits inside the canvas " + at,
+          );
+          if (m.minimap && m.minimap.display !== "none") {
+            assert.ok(
+              m.minimap.w <= 190 && m.minimap.h <= 120,
+              "minimap keeps its size " + at,
+            );
+            assert.ok(
+              m.minimap.r <= m.flow.r + 1 && m.minimap.b <= m.flow.b + 1,
+              "minimap sits inside the canvas " + at,
+            );
+          }
+          await shot(owner, `02b-viewport-${w}x${h}`);
+        }
+      } finally {
+        await p.setViewportSize({ width: 1440, height: 900 });
+      }
+    },
+  );
+
   await step(
     "3 owner grants editor and viewer access through the share dialog",
     async () => {
@@ -467,11 +538,24 @@ try {
           .first();
         await row.waitFor();
         assert.match(await row.innerText(), /client-submitted/);
+        // The drawer must hold its table: no horizontal scroll, before and after the verdict text is added.
+        const drawerFits = async (when) => {
+          const o = await who.page
+            .getByRole("dialog", { name: "Experiment archives" })
+            .locator(".drawerbody")
+            .evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth }));
+          assert.ok(
+            o.sw <= o.cw + 1,
+            `archive drawer scrolls horizontally ${when}: ${JSON.stringify(o)}`,
+          );
+        };
+        await drawerFits("before replay");
         await row.getByTestId("verify").click();
         await row
           .getByTestId("verdict")
           .filter({ hasText: "reproduced" })
           .waitFor();
+        await drawerFits("after replay");
         if (who === owner) await shot(owner, "15-archive-verified");
         await who.page.getByRole("button", { name: "Close" }).click();
       }

@@ -1677,3 +1677,55 @@ summary {
 .lab .ws-stage {
   overflow: hidden;
 }
+
+/* ---------- xyflow panels vs the app's layout classes ---------- */
+/* xyflow adds a panel's position as plain classes ("react-flow__panel bottom left"). They collide with the app's
+   .left (sidebar: width, border, scroll, and a full-height inset on narrow screens), .right (inspector scroll and
+   height) and .top (52px header bar). That made the zoom control a sidebar-wide box and gave the minimap padding and a
+   scroll container. Neutralise exactly what those rules set, then size the furniture explicitly. */
+.react-flow__panel.left,
+.react-flow__panel.right,
+.react-flow__panel.top,
+.react-flow__panel.bottom {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  gap: 0;
+  overflow: visible;
+  flex-shrink: 1;
+}
+.react-flow__panel.bottom {
+  top: auto;
+}
+.react-flow__panel.top {
+  bottom: auto;
+}
+.react-flow__panel.react-flow__controls {
+  width: max-content;
+  box-shadow: var(--shadow);
+}
+.react-flow__panel.react-flow__minimap {
+  display: block;
+  width: 168px;
+  height: 104px;
+  box-shadow: var(--shadow);
+  background: var(--panel);
+  overflow: hidden;
+}
+
+/* ---------- archive drawer: never wider than its panel ---------- */
+.drawerbody {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dialog.drawer.wide > div {
+  width: min(760px, 100vw);
+}
+.drawer table.ledger td,
+.drawer table.ledger th {
+  max-width: none;
+}
+.drawer table.ledger button,
+.drawer table.ledger .revision {
+  white-space: normal;
+}

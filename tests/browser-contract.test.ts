@@ -62,7 +62,7 @@ describe("browser scripts versus production components", () => {
     expect(src).toMatch(/client-submitted · manifest/);
     expect(src).toMatch(/data-testid="verdict"/);
     // and the drawer is a labelled dialog with a Close button
-    expect(src).toMatch(/role="dialog" aria-label=\{title\}/);
+    expect(src).toMatch(/role="dialog"\s+aria-label=\{title\}/);
     expect(src).toMatch(/Close\s*<\/button>/);
   });
   test("the toolbar archive button is the only element with the archive-result id", () => {

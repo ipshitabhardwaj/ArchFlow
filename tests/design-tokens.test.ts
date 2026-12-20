@@ -138,4 +138,42 @@ describe("layout regressions", () => {
     const placement = readFileSync("packages/collab/src/placement.ts", "utf8");
     expect(placement).toMatch(/BOX_W/);
   });
+  test("xyflow panels (which carry bare left/right/top/bottom classes) are shielded from the app's layout classes", () => {
+    const all = css.map(([, t]) => t).join("\n");
+    // The collision exists while any stylesheet styles a bare .left/.right/.top class...
+    const collides = /(^|[\s,}])\.(left|right|top)\s*[{,]/m.test(all);
+    expect(collides).toBe(true);
+    // ...so the guard must reset what those rules set, in the last stylesheet, and size the furniture explicitly.
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    const guard =
+      /\.react-flow__panel\.left,\s*\.react-flow__panel\.right,\s*\.react-flow__panel\.top,\s*\.react-flow__panel\.bottom\s*\{([^}]*)\}/.exec(
+        r,
+      );
+    expect(guard, "panel guard block").not.toBeNull();
+    for (const prop of [
+      "width: auto",
+      "height: auto",
+      "padding: 0",
+      "overflow: visible",
+    ])
+      expect(guard![1]).toContain(prop);
+    expect(r).toMatch(/\.react-flow__panel\.bottom\s*\{\s*top:\s*auto/);
+    expect(r).toMatch(
+      /\.react-flow__panel\.react-flow__controls\s*\{[^}]*width:\s*max-content/,
+    );
+    expect(r).toMatch(
+      /\.react-flow__panel\.react-flow__minimap\s*\{[^}]*width:\s*168px[^}]*height:\s*104px/,
+    );
+  });
+  test("the archive drawer cannot be widened by its table", () => {
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    expect(r).toMatch(
+      /\.drawerbody\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/,
+    );
+    expect(r).toMatch(/\.drawer table\.ledger td,[^{]*\{\s*max-width:\s*none/);
+    const shell = readFileSync(join(dir, "collab/Shell.tsx"), "utf8");
+    expect(shell).toMatch(
+      /title="Experiment archives" onClose=\{onClose\} wide/,
+    );
+  });
 });
