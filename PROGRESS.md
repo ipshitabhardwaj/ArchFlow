@@ -141,3 +141,11 @@ unit, 53 backend, 38 integration (one intermittent failure on a first run, not d
 mutation harnesses (one intermittent failure, passes on rerun). Secret and publication audit: no credentials in the tree or in
 34 commits; commit author email is personal (disclosed). Not production-ready: see limitations in
 `docs/collab/phase-6-report.md` section 22.4. Roadmap for phases 7.5 to 13: `docs/roadmap-next-stages.md`.
+
+## Stabilization and Phase 7.5 fixes (2026-12-20) - Windows acceptance pending
+
+Rate-limit flake: not reproduced, cause of the original failure unproven; a real defect (non-idempotent `kick()`, 72 audit rows
+per flood) was found and fixed with a regression test. Serial mutation harness flake: reproduced (about 20%), caused by
+`--bail=1` racing the JSON reporter, fixed. Minimap, zoom and archive drawer fixes are implemented and unit-tested but not
+seen in a browser; they need the Windows suite (new step 2b and drawer assertions). `backend/.env.example` is placeholder-only.
+New `docs/engineering-guide.md`. Details: `docs/collab/phase-6-report.md` section 23.

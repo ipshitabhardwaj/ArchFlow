@@ -278,7 +278,48 @@ diagnosed:
 - `scripts/mutations.mjs` failed its internal assertion at the sixth mutant on one run (a mutation that stops decrementing
   an active counter; a hang until the 90 s child timeout would produce that assertion) and passed on rerun.
 
-Both are tracked as flake candidates for Phase 10 (repeat-run measurement). Neither involves the Windows evidence above.
+Both were investigated afterwards; see section 23. Neither involves the Windows evidence above.
+
+## 23. Stabilization and Phase 7.5 fixes (2026-12-20)
+
+### 23.1 Rate-limit integration test
+
+Not reproduced: 6 of 6 isolated runs under CPU load, 3 of 3 full runs under 3-CPU load, 2 of 2 further full runs. The failing
+message of the original failure was not captured, so its cause is **not proven**. Investigating it found a real defect:
+`CollabServer.kick()` was not idempotent. `ws.close()` takes a round trip, frames already in flight were still handled, each
+failed the token bucket and kicked again, and each kick wrote an audit row. One 80-frame flood produced 72
+`collab.rate_limited` audit rows (`rejected` 72, `applied` 10). Fix: a `kicked` flag on `Conn`; `kick()` returns early and
+`onMessage()` ignores frames of a kicked connection. New test "a flood is rejected and audited once, not once per frame already
+in flight" fails without the fix ("expected 72 to be 1") and passes with it. The original test and its assertions are
+unchanged. Whether this defect caused the one observed failure is plausible but unproven.
+
+### 23.2 Serial mutation harness
+
+Reproduced: about 2 runs in 10 for mutant 6 (`s.active--` to `s.active+=0`). vitest exited 1 (mutant killed) but the JSON
+report held no failing test, so the harness assertion failed on a detected mutant. Cause: `--bail=1` over parallel test files
+races the JSON reporter. Fix: remove `--bail=1` (comment in `scripts/mutations.mjs`); detection assertions are unchanged.
+Without it, 15 of 15 runs were identical (14 failing tests for that mutant). `docs/audits/data/mutations.json` was
+regenerated; failure lists are now complete rather than truncated at the first failure.
+
+### 23.3 Phase 7.5 layout fixes
+
+Root cause (found by reading the CSS against the Windows screenshots): xyflow gives Controls and MiniMap the classes
+`react-flow__panel bottom left`; the application's own `.left`, `.right` and `.top` layout classes also matched them, which
+made the zoom control sidebar-wide and gave the minimap padding and a scroll container. The archive drawer was widened by the
+table's minimum content width and by `.graph td{max-width:700px}`. Changes: a guard block in `redesign.css`, fixed minimap
+size (168x104), a `wide` Dialog variant for archives (`Shell.tsx`), a single-track drawer grid with wrapping table cells.
+
+Verified in the sandbox (static checks and unit tests only): `tests/design-tokens.test.ts` asserts the guard rules and the
+drawer rules exist, theme tokens match across light and dark, no hard-coded colours, WCAG contrast.
+**Requires Windows browser acceptance** (not executed, no browser in the sandbox): the actual zoom and minimap proportions,
+drawer clipping, the viewport sweep at 1440x900, 1280x720, 1024x768 and 800x600 (new suite step `2b`, plus drawer fit
+assertions in step 15), and a visual light and dark check. Not addressed: the unstyled access-ended page, cursor and presence
+label overlap, and the Lab tabs restructure.
+
+### 23.4 Secrets placeholder
+
+`backend/.env.example` now holds only `change-me` values. Production validation also refuses the `change-me` database
+password; `backend/tests/test_config.py` asserts that the shipped example can never pass production validation.
 
 ### 22.4 Scope of the PASS and limitations that remain
 
