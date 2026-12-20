@@ -362,11 +362,50 @@ try {
     },
   );
 
+  // Steps 5-9 add components only to exercise concurrent creation, offline merge and placement. None is connected, so
+  // the shared graph is (correctly) not runnable: the validator rejects unreachable components, the app shows the
+  // reason in an alert and disables Run and Step. Before simulating, the owner removes exactly those components, through
+  // the UI, and every client must converge on the original runnable architecture.
+  await step(
+    "10b the owner removes the unconnected test components; every client converges on a runnable graph",
+    async () => {
+      const added = (await nodeIds(owner.page)).filter(
+        (id) => !before.includes(id),
+      );
+      assert.ok(added.length >= 3, "the test components are present");
+      for (const id of added) {
+        await testid(owner.page, "infra-" + id).click();
+        await owner.page
+          .getByRole("button", { name: "Delete selected" })
+          .click();
+      }
+      for (const who of [owner, editor, viewer])
+        await until(
+          async () =>
+            JSON.stringify(await nodeIds(who.page)) === JSON.stringify(before),
+          "the original architecture is restored on every client",
+        );
+      const alerts = await editor.page.getByRole("alert").allInnerTexts();
+      assert.ok(
+        !alerts.some((a) => /Unreachable|needs \d/.test(a)),
+        "the graph is valid: " + alerts.join(" | "),
+      );
+    },
+  );
+
   await step(
     "11 editor starts a simulation, 12 another editor changes the architecture, 13 the run stays isolated",
     async () => {
       const e = editor.page;
-      await e.getByRole("button", { name: "Step", exact: true }).click();
+      const stepButton = e.getByRole("button", { name: "Step", exact: true });
+      // Diagnostic instead of a bare timeout: say why Step is disabled (the app states it in its alert).
+      assert.equal(
+        await stepButton.isEnabled(),
+        true,
+        "Step is enabled on a valid graph; alerts: " +
+          (await e.getByRole("alert").allInnerTexts()).join(" | "),
+      );
+      await stepButton.click();
       await e
         .getByRole("status")
         .filter({ hasText: "Paused" })

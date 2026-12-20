@@ -126,3 +126,7 @@ script pass.
 ## Phase 7.5 brought forward: production UI redesign (2026-12-20) - IN PROGRESS
 
 Direction D approved. Token system, themes, shell, distributed studio and serial nodes are in `apps/web`; plan and surface status in `docs/ui-migration-plan.md`. 252 unit tests, typechecks and build pass. Not viewed in a real browser. Phase 6 remains CONDITIONAL; Phase 7 is pending.
+
+## Phase 6 verification update (2026-12-20) - still CONDITIONAL
+
+Persistence verify 19/19 on Windows after a full restart (user-reported; see `docs/collab/phase-6-report.md` section 20). Browser steps 11-13 root cause: the suite simulated a graph with unconnected test components (validator correctly disabled Step); suite fixed with a removal step plus a diagnostic precondition, regression-tested with the real validator. Readiness polling added to the persistence script. Browser suite and the one-command persistence run remain to be passed on Windows.

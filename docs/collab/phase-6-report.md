@@ -139,3 +139,33 @@ design: two components stored at exactly the same coordinates cannot be told apa
 shown apart.
 Browser suite review (not executed): see `docs/ROADMAP.md` for closure criteria. Docker persistence: see
 `docs/collab/persistence-verification.md`. The verdict stays CONDITIONAL.
+
+## 20. Docker persistence verification (Windows, user-run) and browser-suite step 11-13 root cause (2026-12-20)
+
+**Persistence: substantive verification passed (reported by the user from the Windows Docker stack, not executed in the
+authoring sandbox).** All 10 pre-restart checks passed (`seed`), the complete stack was stopped and restarted, and
+`node scripts/compose-persistence.mjs verify` then passed 19/19 checks. Preserved across the restart: existing sessions,
+authentication, project membership and permissions, immutable versions, canonical document content, experiment archives,
+deterministic replay, collaborative documents, and the original PostgreSQL volume.
+
+**Test-orchestration defect (not a persistence defect).** The first automated post-restart attempt failed on readiness:
+`docker compose up --wait` returns when container healthchecks pass, but the proxy can still refuse or answer 502 for a
+moment. There is no evidence of a persistence-logic defect and none was changed. `scripts/compose-persistence.mjs` now polls
+the public endpoints (`/` and `/api/readyz`) with bounded exponential backoff (default 120 s, `--ready-timeout`), logs each
+state change, and on timeout reports every endpoint's last state plus the `docker compose ps/logs` commands. The polling
+(`scripts/readiness.mjs`) is unit-tested with a fake clock (`tests/readiness.test.ts`). The automated one-command
+workflow (`test:persistence`, mode `all`) has **not yet been re-run on Windows** with the new polling.
+
+**Browser suite, steps 11-13: Step stayed disabled. Root cause: a test defect, not an application defect.** Steps 5-9 add
+a cache, a rate limiter, a job queue and a fan-out only to exercise concurrent creation, offline merge and placement.
+None is connected. The graph validator (`parseGraph`) rejects them (`Unreachable cache1`; connected partly:
+`bucket1 needs 1-1 next links`, `cache1 needs 1-1 origin links`), the studio shows that reason in an alert and disables Run
+and Step, which is the intended behaviour. The suite then tried to simulate that invalid graph. Verified with the real
+validator (`tests/graph-runnable.test.ts`: unconnected fails, partially connected fails with the missing-link message,
+fully connected passes, removal restores the original graph byte for byte). Fix in `scripts/collab-browser.mjs`: a new step
+"10b" has the owner remove, through the UI, exactly the components the suite added, asserts that all three clients converge on
+the original architecture and that no validation alert remains, and step 11 now asserts Step is enabled with the alert text as
+the failure message instead of waiting on a disabled button. No assertion was weakened or removed; one precondition and one
+convergence check were added. This step has **not** been executed in a real browser (none is available to the author).
+
+**Phase 6 remains CONDITIONAL** until the complete browser suite and the automated persistence workflow pass on Windows.
