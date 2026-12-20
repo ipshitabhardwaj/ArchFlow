@@ -7,6 +7,7 @@
  *   remote edit -> observers see another origin -> `fromYjs` -> editor state
  */
 import * as Y from "yjs";
+import { separateCoincident } from "./placement.js";
 import {
   addEdge,
   addNode,
@@ -44,14 +45,17 @@ export function fromYjs(doc: Y.Doc): EditorDoc | null {
   return {
     editorVersion: 2,
     model: m.model,
-    layout: ids.map((id, i) => {
-      const l = placed.get(id);
-      return {
-        id,
-        x: typeof l?.["x"] === "number" ? l["x"] : i * 276,
-        y: typeof l?.["y"] === "number" ? l["y"] : 0,
-      };
-    }),
+    // Stored positions are shared state; identical ones (a concurrency artifact) are shown at distinct slots.
+    layout: separateCoincident(
+      ids.map((id, i) => {
+        const l = placed.get(id);
+        return {
+          id,
+          x: typeof l?.["x"] === "number" ? l["x"] : i * 276,
+          y: typeof l?.["y"] === "number" ? l["y"] : 0,
+        };
+      }),
+    ),
   };
 }
 

@@ -57,6 +57,8 @@ import type {
 import type { Control } from "./distributed.worker";
 import { Btn, Pick, Field } from "./ui";
 import type { CollabState, Peer } from "./collab/useCollab";
+// Subpath import: placement has no Yjs dependency, so the local studio does not pull the collaboration runtime in.
+import { placeNew } from "@archflow/collab/placement";
 import { fmt } from "./editor";
 import "./distributed.css";
 const names = {
@@ -803,11 +805,7 @@ export function GraphStudio({
     const id = kind + i,
       copy = structuredClone(doc);
     copy.model.nodes.push(component(kind, id));
-    copy.layout.push({
-      id,
-      x: Math.max(-276, ...doc.layout.map((p) => p.x)) + 276,
-      y: 0,
-    });
+    copy.layout.push({ id, ...placeNew(doc.layout) });
     commit(copy);
     choose(id);
     fit();

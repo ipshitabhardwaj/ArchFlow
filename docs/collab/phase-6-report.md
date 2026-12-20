@@ -36,6 +36,33 @@ out of reach). Fix: those rules now exclude anything inside `main.graph`. Regres
 viewport, page does not scroll). The fix has been verified only by typecheck, build and the unit test; **the browser run with the
 fix has not happened**, so steps 6-20 remain pending.
 
+### Fourth Windows browser run: `bucket1` intercepts clicks on `cache1`
+
+Run at 10:18 UTC, after the layout fix (commit 39f965d 10:07, `apps/web/dist` rebuilt 10:16), so that run contained the layout fix.
+Evidence and conclusion, in the order asked:
+
+1. Rendered boxes: the 05-converged screenshot shows **five** component boxes for six components (web, router, east, west and
+   one more). `cache1` and `bucket1` occupy the same box; the one on top is selected.
+2. Overlap: yes. Both clients compute the new component's position from their own copy of the same document.
+3. Placement logic: `add()` placed every new component at `x = max(layout x) + 276, y = 0` with no collision check, so two
+   concurrent adds on the same state get identical coordinates. Reproduced as a passing "evidence" test in
+   `tests/collab-placement.test.ts`.
+4. React Flow / fitView: not a cause. `fitView` and the viewport transform scale both nodes identically; with identical
+   positions they coincide at any zoom. The earlier layout bug (page CSS leaking into the studio) was separate and is fixed.
+5. Stacking and selection: the selected or later-rendered node is painted on top; that is normal React Flow behaviour and is
+   what made `bucket1` intercept pointer events. Not a defect.
+6. CRDT: the layout entries merge correctly and converge; the CRDT faithfully preserved two identical positions. It did not
+   introduce them.
+7. The test was clicking a legitimately obscured node. It was right to fail; no force-click, sleep or timeout change is used.
+8. Docker: the Compose images were built before both fixes, so **the running Compose web image contains neither fix** and must be
+   rebuilt (commands below). The browser suite does not use Compose: it serves `apps/web/dist` from `pnpm build`.
+   Fix: `placeNew` (collision-aware, first free row of the next column) replaces the inline rule, and `separateCoincident` gives
+   components stored at identical coordinates distinct display slots, ordered by id, as a pure function of the converged layout.
+   Explicit positions (dragging) are never moved, the function is idempotent, and every replica shows the same result.
+   Tests: `tests/collab-placement.test.ts` (7; the concurrent-add and no-loop tests fail if the repair is removed), plus a new
+   browser assertion in step 5 that no two components overlap on screen on any client. Verified here: 235 unit tests, typecheck,
+   build, Prettier, 10 integration tests. **Browser steps 6-20 remain unexecuted.**
+
 ## 1. Verdict: CONDITIONAL
 
 Everything verifiable in this sandbox passes. Two acceptance items are **not executed**: the Playwright multi-context

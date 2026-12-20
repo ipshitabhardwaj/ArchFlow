@@ -235,6 +235,33 @@ try {
       );
       assert.deepEqual(await nodeIds(owner.page), await nodeIds(editor.page));
       assert.deepEqual(await nodeIds(viewer.page), await nodeIds(owner.page));
+      // Concurrently created components must not hide each other (regression: both were placed at the same slot, so
+      // one intercepted pointer events meant for the other). Boxes are compared on every client.
+      for (const who of [owner, editor, viewer]) {
+        const rects = await who.page
+          .locator('[data-testid^="infra-"]')
+          .evaluateAll((els) =>
+            els.map((e) => {
+              const r = e.getBoundingClientRect();
+              return {
+                id: e.dataset.testid,
+                l: r.left,
+                t: r.top,
+                r: r.right,
+                b: r.bottom,
+              };
+            }),
+          );
+        for (const [i, a] of rects.entries())
+          for (const b of rects.slice(i + 1))
+            assert.ok(
+              a.r <= b.l + 1 ||
+                b.r <= a.l + 1 ||
+                a.b <= b.t + 1 ||
+                b.b <= a.t + 1,
+              `components overlap on screen: ${a.id} and ${b.id}`,
+            );
+      }
       await shot(owner, "05-converged");
     },
   );

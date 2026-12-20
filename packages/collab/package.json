@@ -3,7 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "exports": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./placement": "./dist/placement.js"
+  },
   "dependencies": {
     "@archflow/contracts": "workspace:*",
     "@archflow/simulation-engine": "workspace:*",
