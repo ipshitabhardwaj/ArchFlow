@@ -1,0 +1,7 @@
+# Modeling limits
+
+All faults exist only in the simulator. There is no deployed-system intervention, network packet model, orchestration API, live health protocol, persistence guarantee for queued jobs or provider pricing. Edge failures are sampled once at dispatch. Cache TTL, failures, retries and warm-up remain model assumptions. Existing service normally finishes. Only worker outages explicitly support interruption. No automatic gradual ramp is inferred. Use sequential nonoverlapping capacity limits for stepped studies.
+
+A single pooled node can scale. Explicit destinations are needed for independent backend outages. One global health policy probes backend availability only. Draining is aggregate slot control. Service recovery is a last-restore criterion, not a per-incident causal attribution. Intervals and first-seed diagnostics can hide brief transitions. Actions are bounded and earlier events are never reconstructed. A marker prefix may omit later changes. Root success can hide delayed background jobs.
+
+Storage remains local, quota-limited and browser-specific. The page must remain open during execution. Statistical precision is limited by replication count and transient windows. The experiment controls cannot establish forecasts, safety margins, annual uptime or service guarantees. Chrome desktop was exercised. Mobile, assistive technology combinations, Firefox, WebKit, external CI and other operating systems remain unverified.

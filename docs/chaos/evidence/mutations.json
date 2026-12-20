@@ -1,0 +1,66 @@
+[
+  {
+    "mod": "distributed",
+    "from": "time === this.infra.next()",
+    "to": "time === this.infra.next() && this.heap.peek()?.atMs !== time",
+    "failures": [
+      "outage wins arrival, existing service finishes, restart delays admission"
+    ]
+  },
+  {
+    "mod": "infrastructure",
+    "from": "if (!this.mayStart()) break;",
+    "to": "if (false) break;",
+    "failures": [
+      "pending cap during recovery keeps undispatched worker job waiting"
+    ]
+  },
+  {
+    "mod": "infrastructure",
+    "from": "n >= (failing ? h.failures : h.passes)",
+    "to": "n > (failing ? h.failures : h.passes)",
+    "failures": [
+      "health exclusion after two probes, delayed re-entry and no eligible backend"
+    ]
+  },
+  {
+    "mod": "infrastructure",
+    "from": "this.complete = t + (d > 0 ? p.startup : p.drain)",
+    "to": "this.complete = t + 1",
+    "failures": [
+      "scale decision waits for startup and cooldown, drain lowers admissions immediately"
+    ]
+  },
+  {
+    "mod": "infrastructure",
+    "from": "this.cooldown = t + p.cooldown",
+    "to": "this.cooldown = t",
+    "failures": [
+      "scale decision waits for startup and cooldown, drain lowers admissions immediately"
+    ]
+  },
+  {
+    "mod": "infrastructure",
+    "from": "streak >= r.sustain && recovered",
+    "to": "streak >= 1 && recovered",
+    "failures": [
+      "recovery needs two whole bins, not a single favorable exit"
+    ]
+  },
+  {
+    "mod": "distributed",
+    "from": "if (canInterrupt && !s.interrupts.delete(c.op)) return;",
+    "to": "if (canInterrupt) s.interrupts.delete(c.op);",
+    "failures": [
+      "active worker interruption releases once, retries queue until recovery"
+    ]
+  },
+  {
+    "mod": "distributed",
+    "from": "this.inc(\"redelivered\");",
+    "to": "this.inc(\"redelivered\", 2);",
+    "failures": [
+      "active worker interruption releases once, retries queue until recovery"
+    ]
+  }
+]

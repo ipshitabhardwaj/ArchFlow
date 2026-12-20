@@ -16,8 +16,7 @@ export class Router {
       this.ring.sort((a, b) => a.at - b.at);
     }
   }
-  take(key: number, rng: Stream) {
-    const edges = this.links;
+  take(key: number, rng: Stream, edges = this.links) {
     const load = (e: Link) => this.held.get(e.to) ?? 0;
     let e = edges[0]!;
     switch (this.policy) {
@@ -44,6 +43,7 @@ export class Router {
           if (this.ring[m]!.at < h) l = m + 1;
           else r = m;
         }
+        while (!edges.includes(this.ring[l % this.ring.length]!.link)) l++;
         e = this.ring[l % this.ring.length]!.link;
       }
     }
@@ -91,9 +91,10 @@ export class Gauge {
       slots: this.slots,
       queued: this.fifo.size,
       oldestMs: this.fifo.size ? t - this.fifo.values().next().value!.at : null,
-      utilization: this.slots
-        ? ratio(b, b + this.idle + d * (this.slots - this.active))
-        : null,
+      utilization:
+        this.slots || b || this.idle
+          ? ratio(b, b + this.idle + d * (this.slots - this.active))
+          : null,
       meanDepth: ratio(this.area + d * this.fifo.size, elapsed),
     };
   }

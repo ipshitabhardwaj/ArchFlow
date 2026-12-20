@@ -43,6 +43,7 @@ export function comparable(a: Trial, b: Trial) {
     const m = t.spec.manifest;
     return JSON.stringify([
       t.spec.engine,
+      t.spec.chaos?.recovery,
       m.workload,
       m.version === 2
         ? m.nodes.find((n) => n.kind === "source")?.id
@@ -67,6 +68,8 @@ export function compare(a: Trial, b: Trial, k: Key) {
     b.status === "completed" &&
     left.valid === a.spec.seeds.length &&
     right.valid === b.spec.seeds.length &&
+    (k !== "scaledCost" ||
+      a.spec.chaos?.scale?.unitCost === b.spec.chaos?.scale?.unitCost) &&
     (k !== "cost" ||
       JSON.stringify(a.spec.cost) === JSON.stringify(b.spec.cost));
   const pairs = valid

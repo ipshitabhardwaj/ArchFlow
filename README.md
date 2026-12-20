@@ -1,5 +1,11 @@
 # ArchFlow
 
+## Phase 5 resilience studies
+
+After `corepack pnpm check`, run `corepack pnpm dev`. Open **Experiments**, choose **Scaled pool**, enable **Fault injection** and add an outage. Run and inspect **Resilience**. The preset suites include app failover, flash scaling and compound commerce disruptions. All events are virtual and local.
+
+Read the [Phase 5 report](docs/phase-5-report.md), [fault contract](docs/chaos/fault-models.md), [measurement definitions](docs/chaos/metrics.md) and [scope](docs/chaos/limitations.md). Regenerate the headless evidence with `node scripts/chaos.mjs` and the installed-Chrome evidence with `node scripts/chaos-browser.mjs`.
+
 ## Phase 4 experiments
 
 Run `corepack pnpm dev` and choose **Experiments** from either studio. Open the [local workspace](http://127.0.0.1:5173/?lab) and run **Traffic envelope** to inspect the tested capacity interval. Use **Commerce** for the cost frontier and nested traces. Configurations and stopped trials stay in this browser origin. Export before clearing local data.

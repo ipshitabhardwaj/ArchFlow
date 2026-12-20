@@ -1,5 +1,13 @@
 # Progress
 
+## Phase 5 • Simulated resilience • 2026-12-16
+
+Local Phase 4 checkpoint f3347dc. See [report](docs/phase-5-report.md), [contract](docs/chaos/fault-models.md) and [validation](docs/chaos/validation.md). Added opt-in chaos-v1 schedules to packages/contracts, deterministic control and ownership to packages/simulation-engine, and a designer, timeline, seeded suites and export integration under apps/web/src/lab. The review found and corrected pending-budget recovery dispatch and live report aliasing.
+
+The frozen installation and root pnpm check exercise 188 tests, four schema comparisons, 92 analytical checks and 66 historical matches. New evidence includes 1,750 tick-reference cases, eight targeted mutations, 66 executed chaos replications, Chrome checks and 42 checkpoint graph comparisons. Run node scripts/chaos.mjs, node scripts/chaos-browser.mjs and node benchmarks/chaos.mjs after building. The large disruption benchmark processed 1,385,164 events in a median 4.53 s. Timing varies significantly. The prior suites and archived evidence were preserved.
+
+Limitations include one scaling pool, aggregate draining, abstract network delivery, bounded first-seed evidence, censored recovery, short statistical runs and Chrome-only verification. No confirmed outstanding high-severity defect within the tested model. Stop for review before any Phase 6 work.
+
 ## Phase 4 • Experiment workbench • 2026-12-16
 
 Phase 3 local checkpoint be73992. See [review and reproduction](docs/phase-4-report.md) and [distributed audit](docs/audits/distributed-reliability.md). Added apps/web/src/lab, engine observation barriers, distributed-v2.1 accounting fixes, tests/distributed-audit.test.ts, scripts/experiments.mjs and scripts/experiment-browser.mjs. Local histories, seeded sweeps, SLOs, paired comparisons, counterfactuals, Pareto analysis and bounded observations are available from either studio.

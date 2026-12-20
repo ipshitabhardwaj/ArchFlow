@@ -64,7 +64,7 @@ export async function execute(
     { warm, duration } = times(m);
   const sim =
     m.version === 2
-      ? new Distributed(m)
+      ? new Distributed(m, s.chaos)
       : new Simulation(parseManifest(JSON.stringify(m)), retain ? 64 : 0, warm);
   const series: Sample[] = [];
   const n = m.version === 1 ? m.architecture.nodes.length : m.nodes.length;
@@ -131,7 +131,11 @@ export async function execute(
         : []
     : [];
   const reason = r.reason ?? "invalidState";
+  const z = v2 ? r.resilience : undefined;
   return {
+    ...(z
+      ? { resilience: retain ? z : { ...z, bins: [], transitions: [] } }
+      : {}),
     seed,
     reason,
     status:
@@ -169,6 +173,21 @@ export async function execute(
       depth: peak("mean"),
       wait: peak("wait"),
       cost: cost(s),
+      availability: z?.availability ?? null,
+      violation: z?.violationMs ?? null,
+      degraded: z?.degradedMs ?? null,
+      recovery: z?.recoveryMs ?? null,
+      disruption: z?.disruptedThroughput ?? null,
+      loss: z?.disruptedMs ? z.lost : null,
+      queuePeak: z?.maxQueue ?? null,
+      jobPeak: z && jobs ? z.maxJobs : null,
+      diverted: z?.diverted ?? null,
+      exposed: z?.exposed ?? null,
+      scaledCost: z?.modeledCost ?? null,
+      changes: z?.decisions ?? null,
+      saturation: z?.saturatedMs ?? null,
+      redelivery: v2 && jobs ? r.window.redelivered : null,
+      calls: v2 ? ratio(r.window.operations, r.window.roots) : null,
     },
   };
 }

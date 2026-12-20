@@ -1,5 +1,15 @@
 # Working in ArchFlow
 
+## Designing a resilience study
+
+1. Open **Experiments** from Distributed studio. Confirm the architecture and seed list. Use **Scaled pool** for an example with two explicit app backends.
+2. Enable **Fault injection** and choose **Add fault**. Set an ID, target, incident type, start and duration in virtual ms. Outages also accept restart delay. For a worker select finish or interrupt. For cache outage select cold or fallback. For connections use the source:port:destination label. Add additional faults on distinct resources or nonoverlapping intervals. Fix validation messages before starting.
+3. On a balanced graph, enable **Health checks**. Configure interval and consecutive failure and pass counts. For an app or worker enable **Autoscaling**, select one pool, enter the instance range, step, waiting queue thresholds, cooldown and lifecycle delays. A pool instance contributes the node's configured slots. Cost is your assumption per instance-second.
+4. Configure service bin width, consecutive bins, minimum exit success and successful throughput. These govern timeline recovery. The existing whole-run objectives are evaluated separately. Run the experiment.
+5. Select **Resilience**. Inspect the first seed by clicking transition markers or throughput bars. Previous and Next move one measured interval. Compare right-edge busy slots, waiting work, routing totals, breaker states and pending or draining instances. An unavailable component can still be routed before detection.
+6. Select **Duplicate & edit** to vary a policy. Choose both runs in baseline-first order and open Comparison. Review valid replication counts, paired intervals, lost traffic and unfinished jobs. Use JSON for the complete retained evidence or HTML and CSV for reports. Save configuration and Replay preserve the schedule.
+7. For ready-made comparisons choose a resilience option under **Reproducible suites** and press **Run suite**. Inspect the selected baseline first. Check [interpretation limits](../chaos/limitations.md) before drawing conclusions.
+
 ## Experiments and comparison
 
 1. Finish editing and check the draft saved. Choose **Experiments** in either studio. This reads the last saved model. A missing or invalid draft raises an alert. Check Architecture before launching. Select a built-in example if needed.

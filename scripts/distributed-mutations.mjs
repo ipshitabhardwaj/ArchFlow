@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { requireCompletedRun } from "./mutant-diagnostics.mjs";
 const data = [];
 for (const [anchor, replacement] of [
   ["s.tokens < n.cost", "s.tokens <= n.cost"],
@@ -36,8 +37,7 @@ for (const [anchor, replacement] of [
       },
     },
   );
-  assert.ok(child.stderr?.includes("mutation-applied"), child.stderr);
-  const output = JSON.parse(child.stdout);
+  const output = requireCompletedRun(child, anchor);
   const failures = output.testResults.flatMap((t) =>
     t.assertionResults.filter((a) => a.status === "failed").map((a) => a.title),
   );

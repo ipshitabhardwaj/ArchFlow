@@ -28,8 +28,10 @@ import { Pool } from "./queue";
 import { historyLoad, pack, persist } from "./storage";
 import { Comparison, Capacity, Series, Traces, Detail } from "./Views";
 import { demo, demos } from "./demos";
+import { resilienceSuite, suites } from "./suites";
 import { download, exportText, nameOf } from "./report";
 import "./lab.css";
+import { Designer, Timeline } from "./Designer";
 const tabs = [
   "Experiments",
   "Comparison",
@@ -37,6 +39,7 @@ const tabs = [
   "Observability",
   "Trace explorer",
   "Help",
+  "Resilience",
 ];
 const empty: Range = { axis: "", mode: "list", text: "50,125,175,250" };
 const live = (t: Trial) => ["queued", "running"].includes(t.status);
@@ -93,6 +96,8 @@ export default function Lab() {
   function source(key: string) {
     guard(() => {
       const next = studio(key);
+      if (next.version === 1 && o.chaos)
+        throw Error("Disable fault injection before switching to serial");
       V(next);
       H(key);
       X([]);
@@ -406,6 +411,13 @@ export default function Lab() {
                       </select>
                     </label>
                   </div>
+                  {m.version === 2 && (
+                    <Designer
+                      g={m}
+                      p={o.chaos}
+                      change={(chaos) => O({ ...o, chaos })}
+                    />
+                  )}
                   <details>
                     <summary>Service objectives · all seeds must pass</summary>
                     <div className="fields">
@@ -549,11 +561,26 @@ export default function Lab() {
                           {name}
                         </option>
                       ))}
+                      <optgroup label="Resilience">
+                        {suites.map((name, i) => (
+                          <option key={name} value={100 + i}>
+                            {name}
+                          </option>
+                        ))}
+                      </optgroup>
                     </select>
                   </label>
                   <button
                     disabled={!ready}
-                    onClick={() => guard(() => submit(demo(suite, o.project)))}
+                    onClick={() =>
+                      guard(() =>
+                        submit(
+                          suite >= 100
+                            ? resilienceSuite(suite - 100, o.project)
+                            : demo(suite, o.project),
+                        ),
+                      )
+                    }
                   >
                     Run suite
                   </button>
@@ -621,6 +648,8 @@ export default function Lab() {
               <Capacity list={list} />
             ) : tab === 3 ? (
               <Series t={a} key={a.id} />
+            ) : tab === 6 ? (
+              <Timeline t={a} key={a.id} />
             ) : (
               <Traces t={a} key={a.id} />
             )}

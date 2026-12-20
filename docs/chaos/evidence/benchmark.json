@@ -1,0 +1,1871 @@
+{
+  "node": "v22.20.0",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "os": "Windows 11 Home Single Language",
+  "ram": 16868974592,
+  "parity": 42,
+  "results": [
+    {
+      "name": "no fault",
+      "s": {
+        "manifest": {
+          "version": 2,
+          "semantics": "distributed-v2",
+          "seed": 42,
+          "nodes": [
+            {
+              "kind": "source",
+              "id": "web"
+            },
+            {
+              "kind": "balance",
+              "id": "router",
+              "policy": "roundRobin"
+            },
+            {
+              "kind": "app",
+              "id": "east",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              }
+            },
+            {
+              "kind": "app",
+              "id": "west",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              }
+            },
+            {
+              "kind": "fan",
+              "id": "orders",
+              "join": "all"
+            },
+            {
+              "kind": "cache",
+              "id": "items",
+              "capacity": 50,
+              "ttl": 2000,
+              "hit": 1,
+              "miss": 2,
+              "coalesce": true
+            },
+            {
+              "kind": "sql",
+              "id": "store",
+              "slots": 6,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 12
+              },
+              "write": {
+                "kind": "fixed",
+                "ms": 20
+              }
+            },
+            {
+              "kind": "queue",
+              "id": "mail",
+              "capacity": 200,
+              "retries": 2
+            },
+            {
+              "kind": "worker",
+              "id": "send",
+              "slots": 5,
+              "service": {
+                "kind": "fixed",
+                "ms": 25
+              },
+              "failure": 0.05
+            }
+          ],
+          "edges": [
+            {
+              "from": "web",
+              "to": "router",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "router",
+              "to": "east",
+              "port": "backend",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "router",
+              "to": "west",
+              "port": "backend",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "east",
+              "to": "orders",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "west",
+              "to": "orders",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "orders",
+              "to": "items",
+              "port": "branch",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "items",
+              "to": "store",
+              "port": "origin",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "orders",
+              "to": "mail",
+              "port": "branch",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "mail",
+              "to": "send",
+              "port": "job",
+              "input": "consume",
+              "delay": 0,
+              "weight": 1
+            }
+          ],
+          "workload": {
+            "duration": 8000,
+            "warmup": 500,
+            "keys": 100,
+            "skew": 2,
+            "writes": 0.2,
+            "segments": [
+              {
+                "at": 0,
+                "kind": "poisson",
+                "rate": 160,
+                "end": 800,
+                "count": 100
+              }
+            ]
+          },
+          "retry": {
+            "deadline": 0,
+            "timeout": 120,
+            "retries": 1,
+            "base": 5,
+            "cap": 100,
+            "jitter": 0,
+            "on": [
+              "failure",
+              "timeout",
+              "rejected"
+            ]
+          },
+          "limits": {
+            "events": 2000000,
+            "pending": 50000,
+            "operations": 1000000,
+            "live": 10000,
+            "samples": 500000,
+            "traces": 1000
+          }
+        }
+      },
+      "runs": [
+        {
+          "ms": 33.091199999999844,
+          "events": 13951,
+          "eventsPerSecond": 421592.4475389247,
+          "roots": 1281,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 7.575331772053084,
+          "peakPending": 47,
+          "reason": "horizon",
+          "samples": 1,
+          "rss": 87977984,
+          "heap": 27705040
+        },
+        {
+          "ms": 30.627200000000357,
+          "events": 13951,
+          "eventsPerSecond": 455510.1347821491,
+          "roots": 1281,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 7.575331772053084,
+          "peakPending": 47,
+          "reason": "horizon",
+          "samples": 1,
+          "rss": 86372352,
+          "heap": 23710224
+        },
+        {
+          "ms": 25.207499999999982,
+          "events": 13951,
+          "eventsPerSecond": 553446.3949221466,
+          "roots": 1281,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 7.575331772053084,
+          "peakPending": 47,
+          "reason": "horizon",
+          "samples": 1,
+          "rss": 86474752,
+          "heap": 19522112
+        }
+      ]
+    },
+    {
+      "name": "one fault",
+      "s": {
+        "chaos": {
+          "version": 1,
+          "faults": [
+            {
+              "id": "f0",
+              "target": "store",
+              "start": 2000,
+              "duration": 2000,
+              "restart": 0,
+              "kind": "slow",
+              "value": 5,
+              "work": "finish"
+            }
+          ],
+          "health": null,
+          "scale": null,
+          "recovery": {
+            "bin": 250,
+            "sustain": 3,
+            "success": 0.9,
+            "throughput": 60
+          }
+        },
+        "name": "SQL slowdown · two connections",
+        "project": "Resilience",
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "interval": 250,
+        "slo": {
+          "p95": 150,
+          "success": 0.95,
+          "timeouts": 0.05
+        },
+        "cost": null,
+        "version": 1,
+        "manifest": {
+          "version": 2,
+          "semantics": "distributed-v2",
+          "seed": 42,
+          "nodes": [
+            {
+              "kind": "source",
+              "id": "web"
+            },
+            {
+              "kind": "sql",
+              "id": "store",
+              "slots": 2,
+              "waiting": 120,
+              "service": {
+                "kind": "fixed",
+                "ms": 12
+              },
+              "write": {
+                "kind": "fixed",
+                "ms": 20
+              }
+            }
+          ],
+          "edges": [
+            {
+              "from": "web",
+              "to": "store",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            }
+          ],
+          "workload": {
+            "duration": 8000,
+            "warmup": 500,
+            "keys": 100,
+            "skew": 2,
+            "writes": 0,
+            "segments": [
+              {
+                "at": 0,
+                "kind": "poisson",
+                "rate": 120,
+                "end": 800,
+                "count": 100
+              }
+            ]
+          },
+          "retry": {
+            "deadline": 0,
+            "timeout": 100,
+            "retries": 0,
+            "base": 5,
+            "cap": 100,
+            "jitter": 0,
+            "on": [
+              "failure",
+              "timeout",
+              "rejected"
+            ]
+          },
+          "limits": {
+            "events": 2000000,
+            "pending": 50000,
+            "operations": 1000000,
+            "live": 10000,
+            "samples": 500000,
+            "traces": 1000
+          }
+        },
+        "engine": "chaos-v1",
+        "axes": []
+      },
+      "runs": [
+        {
+          "ms": 31.259199999999964,
+          "events": 3765,
+          "eventsPerSecond": 120444.54112709232,
+          "roots": 960,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 2,
+          "peakPending": 30,
+          "reason": "horizon",
+          "samples": 1,
+          "rss": 92577792,
+          "heap": 28966200
+        },
+        {
+          "ms": 20.67179999999962,
+          "events": 3765,
+          "eventsPerSecond": 182132.18007140496,
+          "roots": 960,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 2,
+          "peakPending": 30,
+          "reason": "horizon",
+          "samples": 1,
+          "rss": 89239552,
+          "heap": 32986056
+        },
+        {
+          "ms": 17.370300000000043,
+          "events": 3765,
+          "eventsPerSecond": 216749.27894164124,
+          "roots": 960,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 2,
+          "peakPending": 30,
+          "reason": "horizon",
+          "samples": 1,
+          "rss": 93261824,
+          "heap": 20779584
+        }
+      ]
+    },
+    {
+      "name": "compound",
+      "s": {
+        "chaos": {
+          "version": 1,
+          "faults": [
+            {
+              "id": "f0",
+              "target": "east",
+              "start": 2000,
+              "duration": 2000,
+              "restart": 0,
+              "kind": "outage",
+              "value": 1,
+              "work": "finish"
+            },
+            {
+              "id": "f1",
+              "target": "store",
+              "start": 2000,
+              "duration": 1600,
+              "restart": 0,
+              "kind": "capacity",
+              "value": 1,
+              "work": "finish"
+            },
+            {
+              "id": "f2",
+              "target": "items",
+              "start": 2300,
+              "duration": 1000,
+              "restart": 0,
+              "kind": "outage",
+              "value": 1,
+              "work": "fallback"
+            },
+            {
+              "id": "f5",
+              "target": "web:next:router",
+              "start": 2300,
+              "duration": 2500,
+              "restart": 0,
+              "kind": "delay",
+              "value": 30,
+              "work": "dispatch"
+            },
+            {
+              "id": "f3",
+              "target": "orders:branch:items",
+              "start": 2800,
+              "duration": 1500,
+              "restart": 0,
+              "kind": "loss",
+              "value": 0.15,
+              "work": "dispatch"
+            },
+            {
+              "id": "f4",
+              "target": "send",
+              "start": 3200,
+              "duration": 1200,
+              "restart": 300,
+              "kind": "outage",
+              "value": 1,
+              "work": "interrupt"
+            }
+          ],
+          "health": {
+            "interval": 100,
+            "failures": 2,
+            "passes": 2
+          },
+          "scale": {
+            "target": "send",
+            "min": 1,
+            "max": 5,
+            "step": 1,
+            "interval": 100,
+            "cooldown": 500,
+            "startup": 300,
+            "drain": 200,
+            "up": 3,
+            "down": 0,
+            "unitCost": 1
+          },
+          "recovery": {
+            "bin": 250,
+            "sustain": 3,
+            "success": 0.9,
+            "throughput": 80
+          }
+        },
+        "name": "Commerce resilience · redundant + scaled",
+        "project": "Resilience",
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "interval": 250,
+        "slo": {
+          "p95": 150,
+          "success": 0.95,
+          "timeouts": 0.05
+        },
+        "cost": null,
+        "version": 1,
+        "manifest": {
+          "version": 2,
+          "semantics": "distributed-v2",
+          "seed": 42,
+          "nodes": [
+            {
+              "kind": "source",
+              "id": "web"
+            },
+            {
+              "kind": "balance",
+              "id": "router",
+              "policy": "roundRobin"
+            },
+            {
+              "kind": "app",
+              "id": "east",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              }
+            },
+            {
+              "kind": "app",
+              "id": "west",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              }
+            },
+            {
+              "kind": "fan",
+              "id": "orders",
+              "join": "all"
+            },
+            {
+              "kind": "cache",
+              "id": "items",
+              "capacity": 50,
+              "ttl": 2000,
+              "hit": 1,
+              "miss": 2,
+              "coalesce": true
+            },
+            {
+              "kind": "sql",
+              "id": "store",
+              "slots": 6,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 12
+              },
+              "write": {
+                "kind": "fixed",
+                "ms": 20
+              }
+            },
+            {
+              "kind": "queue",
+              "id": "mail",
+              "capacity": 200,
+              "retries": 2
+            },
+            {
+              "kind": "worker",
+              "id": "send",
+              "slots": 5,
+              "service": {
+                "kind": "fixed",
+                "ms": 25
+              },
+              "failure": 0.05
+            }
+          ],
+          "edges": [
+            {
+              "from": "web",
+              "to": "router",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "router",
+              "to": "east",
+              "port": "backend",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "router",
+              "to": "west",
+              "port": "backend",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "east",
+              "to": "orders",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "west",
+              "to": "orders",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "orders",
+              "to": "items",
+              "port": "branch",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "items",
+              "to": "store",
+              "port": "origin",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "orders",
+              "to": "mail",
+              "port": "branch",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "mail",
+              "to": "send",
+              "port": "job",
+              "input": "consume",
+              "delay": 0,
+              "weight": 1
+            }
+          ],
+          "workload": {
+            "duration": 8000,
+            "warmup": 500,
+            "keys": 100,
+            "skew": 2,
+            "writes": 0.2,
+            "segments": [
+              {
+                "at": 0,
+                "kind": "poisson",
+                "rate": 160,
+                "end": 800,
+                "count": 100
+              }
+            ]
+          },
+          "retry": {
+            "deadline": 0,
+            "timeout": 120,
+            "retries": 1,
+            "base": 5,
+            "cap": 100,
+            "jitter": 0,
+            "on": [
+              "failure",
+              "timeout",
+              "rejected"
+            ]
+          },
+          "limits": {
+            "events": 2000000,
+            "pending": 50000,
+            "operations": 1000000,
+            "live": 10000,
+            "samples": 500000,
+            "traces": 1000
+          }
+        },
+        "engine": "chaos-v1",
+        "axes": []
+      },
+      "runs": [
+        {
+          "ms": 71.30040000000008,
+          "events": 16804,
+          "eventsPerSecond": 235678.90222214715,
+          "roots": 1281,
+          "attemptsPerRoot": 1.2615144418423108,
+          "operationsPerRoot": 9.106947697111632,
+          "peakPending": 84,
+          "reason": "horizon",
+          "samples": 2,
+          "rss": 88829952,
+          "heap": 26143992
+        },
+        {
+          "ms": 67.66089999999986,
+          "events": 16804,
+          "eventsPerSecond": 248356.1406957347,
+          "roots": 1281,
+          "attemptsPerRoot": 1.2615144418423108,
+          "operationsPerRoot": 9.106947697111632,
+          "peakPending": 84,
+          "reason": "horizon",
+          "samples": 2,
+          "rss": 89083904,
+          "heap": 27705632
+        },
+        {
+          "ms": 56.50520000000006,
+          "events": 16804,
+          "eventsPerSecond": 297388.5589290894,
+          "roots": 1281,
+          "attemptsPerRoot": 1.2615144418423108,
+          "operationsPerRoot": 9.106947697111632,
+          "peakPending": 84,
+          "reason": "horizon",
+          "samples": 2,
+          "rss": 89124864,
+          "heap": 29196392
+        }
+      ]
+    },
+    {
+      "name": "retry",
+      "s": {
+        "chaos": {
+          "version": 1,
+          "faults": [
+            {
+              "id": "f0",
+              "target": "partner",
+              "start": 2000,
+              "duration": 2000,
+              "restart": 0,
+              "kind": "slow",
+              "value": 8,
+              "work": "finish"
+            }
+          ],
+          "health": null,
+          "scale": null,
+          "recovery": {
+            "bin": 250,
+            "sustain": 3,
+            "success": 0.9,
+            "throughput": 35
+          }
+        },
+        "name": "Retry storm · three retries",
+        "project": "Resilience",
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "interval": 250,
+        "slo": {
+          "p95": 150,
+          "success": 0.95,
+          "timeouts": 0.05
+        },
+        "cost": null,
+        "version": 1,
+        "manifest": {
+          "version": 2,
+          "semantics": "distributed-v2",
+          "seed": 42,
+          "nodes": [
+            {
+              "kind": "source",
+              "id": "web"
+            },
+            {
+              "kind": "external",
+              "id": "partner",
+              "slots": 2,
+              "waiting": 100,
+              "service": {
+                "kind": "fixed",
+                "ms": 20
+              },
+              "failure": 0
+            }
+          ],
+          "edges": [
+            {
+              "from": "web",
+              "to": "partner",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            }
+          ],
+          "workload": {
+            "duration": 8000,
+            "warmup": 500,
+            "keys": 100,
+            "skew": 2,
+            "writes": 0,
+            "segments": [
+              {
+                "at": 0,
+                "kind": "poisson",
+                "rate": 70,
+                "end": 800,
+                "count": 100
+              }
+            ]
+          },
+          "retry": {
+            "deadline": 0,
+            "timeout": 80,
+            "retries": 3,
+            "base": 5,
+            "cap": 100,
+            "jitter": 0.5,
+            "on": [
+              "failure",
+              "timeout",
+              "rejected"
+            ]
+          },
+          "limits": {
+            "events": 2000000,
+            "pending": 50000,
+            "operations": 1000000,
+            "live": 10000,
+            "samples": 500000,
+            "traces": 1000
+          }
+        },
+        "engine": "chaos-v1",
+        "axes": []
+      },
+      "runs": [
+        {
+          "ms": 19.558599999999842,
+          "events": 5664,
+          "eventsPerSecond": 289591.2795394377,
+          "roots": 540,
+          "attemptsPerRoot": 3.1666666666666665,
+          "operationsPerRoot": 6.333333333333333,
+          "peakPending": 66,
+          "reason": "horizon",
+          "samples": 1,
+          "rss": 89341952,
+          "heap": 23855336
+        },
+        {
+          "ms": 15.129500000000007,
+          "events": 5664,
+          "eventsPerSecond": 374367.9566409992,
+          "roots": 540,
+          "attemptsPerRoot": 3.1666666666666665,
+          "operationsPerRoot": 6.333333333333333,
+          "peakPending": 66,
+          "reason": "horizon",
+          "samples": 1,
+          "rss": 89841664,
+          "heap": 29099936
+        },
+        {
+          "ms": 13.648699999999735,
+          "events": 5664,
+          "eventsPerSecond": 414984.5772857569,
+          "roots": 540,
+          "attemptsPerRoot": 3.1666666666666665,
+          "operationsPerRoot": 6.333333333333333,
+          "peakPending": 66,
+          "reason": "horizon",
+          "samples": 1,
+          "rss": 89841664,
+          "heap": 34325224
+        }
+      ]
+    },
+    {
+      "name": "flash",
+      "s": {
+        "chaos": {
+          "version": 1,
+          "faults": [],
+          "health": null,
+          "scale": {
+            "target": "api",
+            "min": 1,
+            "max": 5,
+            "step": 1,
+            "interval": 100,
+            "cooldown": 500,
+            "startup": 300,
+            "drain": 200,
+            "up": 3,
+            "down": 0,
+            "unitCost": 1
+          },
+          "recovery": {
+            "bin": 250,
+            "sustain": 3,
+            "success": 0.9,
+            "throughput": 70
+          }
+        },
+        "name": "Flash scaling · elastic",
+        "project": "Resilience",
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "interval": 250,
+        "slo": {
+          "p95": 150,
+          "success": 0.95,
+          "timeouts": 0.05
+        },
+        "cost": null,
+        "version": 1,
+        "manifest": {
+          "version": 2,
+          "semantics": "distributed-v2",
+          "seed": 42,
+          "nodes": [
+            {
+              "kind": "source",
+              "id": "web"
+            },
+            {
+              "kind": "app",
+              "id": "api",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              }
+            }
+          ],
+          "edges": [
+            {
+              "from": "web",
+              "to": "api",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            }
+          ],
+          "workload": {
+            "duration": 8000,
+            "warmup": 500,
+            "keys": 100,
+            "skew": 2,
+            "writes": 0,
+            "segments": [
+              {
+                "at": 0,
+                "kind": "poisson",
+                "rate": 140,
+                "end": 800,
+                "count": 100
+              },
+              {
+                "at": 2000,
+                "kind": "poisson",
+                "rate": 800,
+                "end": 800,
+                "count": 100
+              },
+              {
+                "at": 5000,
+                "kind": "poisson",
+                "rate": 140,
+                "end": 800,
+                "count": 100
+              }
+            ]
+          },
+          "retry": {
+            "deadline": 0,
+            "timeout": 0,
+            "retries": 0,
+            "base": 5,
+            "cap": 100,
+            "jitter": 0,
+            "on": [
+              "failure",
+              "timeout",
+              "rejected"
+            ]
+          },
+          "limits": {
+            "events": 2000000,
+            "pending": 50000,
+            "operations": 1000000,
+            "live": 10000,
+            "samples": 500000,
+            "traces": 1000
+          }
+        },
+        "engine": "chaos-v1",
+        "axes": []
+      },
+      "runs": [
+        {
+          "ms": 23.780099999999948,
+          "events": 8796,
+          "eventsPerSecond": 369889.10896085465,
+          "roots": 3043,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 2,
+          "peakPending": 11,
+          "reason": "horizon",
+          "samples": 1,
+          "rss": 88616960,
+          "heap": 22919248
+        },
+        {
+          "ms": 21.666000000000167,
+          "events": 8796,
+          "eventsPerSecond": 405981.72251453577,
+          "roots": 3043,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 2,
+          "peakPending": 11,
+          "reason": "horizon",
+          "samples": 1,
+          "rss": 88616960,
+          "heap": 32942848
+        },
+        {
+          "ms": 22.257000000000062,
+          "events": 8796,
+          "eventsPerSecond": 395201.50963741634,
+          "roots": 3043,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 2,
+          "peakPending": 11,
+          "reason": "horizon",
+          "samples": 1,
+          "rss": 88637440,
+          "heap": 26853304
+        }
+      ]
+    },
+    {
+      "name": "large",
+      "s": {
+        "manifest": {
+          "version": 2,
+          "semantics": "distributed-v2",
+          "seed": 42,
+          "nodes": [
+            {
+              "kind": "source",
+              "id": "web"
+            },
+            {
+              "kind": "balance",
+              "id": "router",
+              "policy": "roundRobin"
+            },
+            {
+              "kind": "app",
+              "id": "east",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              }
+            },
+            {
+              "kind": "app",
+              "id": "west",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              }
+            },
+            {
+              "kind": "fan",
+              "id": "orders",
+              "join": "all"
+            },
+            {
+              "kind": "cache",
+              "id": "items",
+              "capacity": 50,
+              "hit": 1,
+              "miss": 2,
+              "ttl": 2000,
+              "coalesce": true
+            },
+            {
+              "kind": "sql",
+              "id": "store",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 12
+              },
+              "write": {
+                "kind": "fixed",
+                "ms": 20
+              }
+            },
+            {
+              "kind": "queue",
+              "id": "mail",
+              "capacity": 40,
+              "retries": 2
+            },
+            {
+              "kind": "worker",
+              "id": "send",
+              "slots": 2,
+              "service": {
+                "kind": "fixed",
+                "ms": 25
+              },
+              "failure": 0.2
+            }
+          ],
+          "edges": [
+            {
+              "from": "web",
+              "to": "router",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "router",
+              "to": "east",
+              "port": "backend",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "router",
+              "to": "west",
+              "port": "backend",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "east",
+              "to": "orders",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "west",
+              "to": "orders",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "orders",
+              "to": "items",
+              "port": "branch",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "items",
+              "to": "store",
+              "port": "origin",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "orders",
+              "to": "mail",
+              "port": "branch",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "mail",
+              "to": "send",
+              "port": "job",
+              "input": "consume",
+              "delay": 0,
+              "weight": 1
+            }
+          ],
+          "workload": {
+            "duration": 360000,
+            "warmup": 0,
+            "keys": 100,
+            "skew": 2,
+            "writes": 0.2,
+            "segments": [
+              {
+                "at": 0,
+                "kind": "constant",
+                "rate": 400,
+                "end": 800,
+                "count": 100
+              }
+            ]
+          },
+          "retry": {
+            "deadline": 0,
+            "timeout": 0,
+            "retries": 0,
+            "base": 5,
+            "cap": 100,
+            "jitter": 0,
+            "on": [
+              "failure",
+              "timeout",
+              "rejected"
+            ]
+          },
+          "limits": {
+            "events": 5000000,
+            "pending": 50000,
+            "operations": 3000000,
+            "live": 10000,
+            "samples": 500000,
+            "traces": 1000
+          }
+        },
+        "chaos": {
+          "version": 1,
+          "faults": [
+            {
+              "id": "f0",
+              "target": "east",
+              "start": 2000,
+              "duration": 2000,
+              "restart": 0,
+              "kind": "outage",
+              "value": 1,
+              "work": "finish"
+            },
+            {
+              "id": "f1",
+              "target": "store",
+              "start": 2000,
+              "duration": 1600,
+              "restart": 0,
+              "kind": "capacity",
+              "value": 1,
+              "work": "finish"
+            },
+            {
+              "id": "f2",
+              "target": "items",
+              "start": 2300,
+              "duration": 1000,
+              "restart": 0,
+              "kind": "outage",
+              "value": 1,
+              "work": "fallback"
+            },
+            {
+              "id": "f5",
+              "target": "web:next:router",
+              "start": 2300,
+              "duration": 2500,
+              "restart": 0,
+              "kind": "delay",
+              "value": 30,
+              "work": "dispatch"
+            },
+            {
+              "id": "f3",
+              "target": "orders:branch:items",
+              "start": 2800,
+              "duration": 1500,
+              "restart": 0,
+              "kind": "loss",
+              "value": 0.15,
+              "work": "dispatch"
+            },
+            {
+              "id": "f4",
+              "target": "send",
+              "start": 3200,
+              "duration": 1200,
+              "restart": 300,
+              "kind": "outage",
+              "value": 1,
+              "work": "interrupt"
+            }
+          ],
+          "health": {
+            "interval": 100,
+            "failures": 2,
+            "passes": 2
+          },
+          "scale": {
+            "target": "send",
+            "min": 1,
+            "max": 5,
+            "step": 1,
+            "interval": 100,
+            "cooldown": 500,
+            "startup": 300,
+            "drain": 200,
+            "up": 3,
+            "down": 0,
+            "unitCost": 1
+          },
+          "recovery": {
+            "bin": 4000,
+            "sustain": 3,
+            "success": 0.9,
+            "throughput": 80
+          }
+        }
+      },
+      "runs": [
+        {
+          "ms": 4433.986499999999,
+          "events": 1385164,
+          "eventsPerSecond": 312396.98181309307,
+          "roots": 144000,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 7.444645833333333,
+          "peakPending": 30,
+          "reason": "horizon",
+          "samples": 85,
+          "rss": 98648064,
+          "heap": 42692592
+        },
+        {
+          "ms": 4556.010099999998,
+          "events": 1385164,
+          "eventsPerSecond": 304030.0547182722,
+          "roots": 144000,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 7.444645833333333,
+          "peakPending": 30,
+          "reason": "horizon",
+          "samples": 85,
+          "rss": 102248448,
+          "heap": 46588752
+        },
+        {
+          "ms": 4525.865300000001,
+          "events": 1385164,
+          "eventsPerSecond": 306055.0653153552,
+          "roots": 144000,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 7.444645833333333,
+          "peakPending": 30,
+          "reason": "horizon",
+          "samples": 85,
+          "rss": 105852928,
+          "heap": 50209504
+        }
+      ]
+    },
+    {
+      "name": "prior large",
+      "s": {
+        "manifest": {
+          "version": 2,
+          "semantics": "distributed-v2",
+          "seed": 42,
+          "nodes": [
+            {
+              "kind": "source",
+              "id": "web"
+            },
+            {
+              "kind": "balance",
+              "id": "router",
+              "policy": "roundRobin"
+            },
+            {
+              "kind": "app",
+              "id": "east",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              }
+            },
+            {
+              "kind": "app",
+              "id": "west",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              }
+            },
+            {
+              "kind": "fan",
+              "id": "orders",
+              "join": "all"
+            },
+            {
+              "kind": "cache",
+              "id": "items",
+              "capacity": 50,
+              "hit": 1,
+              "miss": 2,
+              "ttl": 2000,
+              "coalesce": true
+            },
+            {
+              "kind": "sql",
+              "id": "store",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 12
+              },
+              "write": {
+                "kind": "fixed",
+                "ms": 20
+              }
+            },
+            {
+              "kind": "queue",
+              "id": "mail",
+              "capacity": 40,
+              "retries": 2
+            },
+            {
+              "kind": "worker",
+              "id": "send",
+              "slots": 2,
+              "service": {
+                "kind": "fixed",
+                "ms": 25
+              },
+              "failure": 0.2
+            }
+          ],
+          "edges": [
+            {
+              "from": "web",
+              "to": "router",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "router",
+              "to": "east",
+              "port": "backend",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "router",
+              "to": "west",
+              "port": "backend",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "east",
+              "to": "orders",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "west",
+              "to": "orders",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "orders",
+              "to": "items",
+              "port": "branch",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "items",
+              "to": "store",
+              "port": "origin",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "orders",
+              "to": "mail",
+              "port": "branch",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "mail",
+              "to": "send",
+              "port": "job",
+              "input": "consume",
+              "delay": 0,
+              "weight": 1
+            }
+          ],
+          "workload": {
+            "duration": 360000,
+            "warmup": 0,
+            "keys": 100,
+            "skew": 2,
+            "writes": 0.2,
+            "segments": [
+              {
+                "at": 0,
+                "kind": "constant",
+                "rate": 400,
+                "end": 800,
+                "count": 100
+              }
+            ]
+          },
+          "retry": {
+            "deadline": 0,
+            "timeout": 0,
+            "retries": 0,
+            "base": 5,
+            "cap": 100,
+            "jitter": 0,
+            "on": [
+              "failure",
+              "timeout",
+              "rejected"
+            ]
+          },
+          "limits": {
+            "events": 5000000,
+            "pending": 50000,
+            "operations": 3000000,
+            "live": 10000,
+            "samples": 500000,
+            "traces": 1000
+          }
+        }
+      },
+      "runs": [
+        {
+          "ms": 2577.2870000000003,
+          "events": 1265694,
+          "eventsPerSecond": 491095.4814112669,
+          "roots": 144000,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 6.659493055555555,
+          "peakPending": 19,
+          "reason": "horizon",
+          "samples": 78,
+          "rss": 104550400,
+          "heap": 52587640
+        },
+        {
+          "ms": 2323.268,
+          "events": 1265694,
+          "eventsPerSecond": 544790.3556541905,
+          "roots": 144000,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 6.659493055555555,
+          "peakPending": 19,
+          "reason": "horizon",
+          "samples": 78,
+          "rss": 105717760,
+          "heap": 53619848
+        },
+        {
+          "ms": 4210.860100000002,
+          "events": 1265694,
+          "eventsPerSecond": 300578.4970153721,
+          "roots": 144000,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 6.659493055555555,
+          "peakPending": 19,
+          "reason": "horizon",
+          "samples": 78,
+          "rss": 106733568,
+          "heap": 54847112
+        }
+      ]
+    },
+    {
+      "name": "current large",
+      "s": {
+        "manifest": {
+          "version": 2,
+          "semantics": "distributed-v2",
+          "seed": 42,
+          "nodes": [
+            {
+              "kind": "source",
+              "id": "web"
+            },
+            {
+              "kind": "balance",
+              "id": "router",
+              "policy": "roundRobin"
+            },
+            {
+              "kind": "app",
+              "id": "east",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              }
+            },
+            {
+              "kind": "app",
+              "id": "west",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              }
+            },
+            {
+              "kind": "fan",
+              "id": "orders",
+              "join": "all"
+            },
+            {
+              "kind": "cache",
+              "id": "items",
+              "capacity": 50,
+              "hit": 1,
+              "miss": 2,
+              "ttl": 2000,
+              "coalesce": true
+            },
+            {
+              "kind": "sql",
+              "id": "store",
+              "slots": 2,
+              "waiting": 16,
+              "service": {
+                "kind": "fixed",
+                "ms": 12
+              },
+              "write": {
+                "kind": "fixed",
+                "ms": 20
+              }
+            },
+            {
+              "kind": "queue",
+              "id": "mail",
+              "capacity": 40,
+              "retries": 2
+            },
+            {
+              "kind": "worker",
+              "id": "send",
+              "slots": 2,
+              "service": {
+                "kind": "fixed",
+                "ms": 25
+              },
+              "failure": 0.2
+            }
+          ],
+          "edges": [
+            {
+              "from": "web",
+              "to": "router",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "router",
+              "to": "east",
+              "port": "backend",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "router",
+              "to": "west",
+              "port": "backend",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "east",
+              "to": "orders",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "west",
+              "to": "orders",
+              "port": "next",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "orders",
+              "to": "items",
+              "port": "branch",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "items",
+              "to": "store",
+              "port": "origin",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "orders",
+              "to": "mail",
+              "port": "branch",
+              "input": "call",
+              "delay": 0,
+              "weight": 1
+            },
+            {
+              "from": "mail",
+              "to": "send",
+              "port": "job",
+              "input": "consume",
+              "delay": 0,
+              "weight": 1
+            }
+          ],
+          "workload": {
+            "duration": 360000,
+            "warmup": 0,
+            "keys": 100,
+            "skew": 2,
+            "writes": 0.2,
+            "segments": [
+              {
+                "at": 0,
+                "kind": "constant",
+                "rate": 400,
+                "end": 800,
+                "count": 100
+              }
+            ]
+          },
+          "retry": {
+            "deadline": 0,
+            "timeout": 0,
+            "retries": 0,
+            "base": 5,
+            "cap": 100,
+            "jitter": 0,
+            "on": [
+              "failure",
+              "timeout",
+              "rejected"
+            ]
+          },
+          "limits": {
+            "events": 5000000,
+            "pending": 50000,
+            "operations": 3000000,
+            "live": 10000,
+            "samples": 500000,
+            "traces": 1000
+          }
+        }
+      },
+      "runs": [
+        {
+          "ms": 4100.506000000001,
+          "events": 1265694,
+          "eventsPerSecond": 308667.7595399201,
+          "roots": 144000,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 6.659493055555555,
+          "peakPending": 19,
+          "reason": "horizon",
+          "samples": 78,
+          "rss": 108699648,
+          "heap": 56399072
+        },
+        {
+          "ms": 4052.8666999999987,
+          "events": 1265694,
+          "eventsPerSecond": 312295.9854564179,
+          "roots": 144000,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 6.659493055555555,
+          "peakPending": 19,
+          "reason": "horizon",
+          "samples": 78,
+          "rss": 109744128,
+          "heap": 57491256
+        },
+        {
+          "ms": 4587.446900000003,
+          "events": 1265694,
+          "eventsPerSecond": 275903.7930226504,
+          "roots": 144000,
+          "attemptsPerRoot": 1,
+          "operationsPerRoot": 6.659493055555555,
+          "peakPending": 19,
+          "reason": "horizon",
+          "samples": 78,
+          "rss": 110718976,
+          "heap": 58537792
+        }
+      ]
+    }
+  ]
+}

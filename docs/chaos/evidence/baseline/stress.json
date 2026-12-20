@@ -1,0 +1,1160 @@
+{
+  "identity": {
+    "engineVersion": "0.1.1",
+    "buildId": "809f2baee079563407d02ec3f07c7c1daf7c59dc4be9a8ba1dc405f902ffab38",
+    "runtime": "v22.20.0",
+    "platform": "win32-x64"
+  },
+  "workloads": [
+    {
+      "name": "small",
+      "manifest": {
+        "version": 1,
+        "semantics": "serial-v1",
+        "architecture": {
+          "version": 1,
+          "nodes": [
+            {
+              "kind": "client",
+              "id": "shop"
+            },
+            {
+              "id": "station",
+              "kind": "app",
+              "workers": 100,
+              "service": {
+                "kind": "fixed",
+                "ms": 0.5
+              },
+              "queueCapacity": 100000
+            }
+          ],
+          "edges": [
+            {
+              "kind": "request",
+              "from": "shop",
+              "to": "station",
+              "delayMs": 0
+            }
+          ]
+        },
+        "workload": {
+          "version": 1,
+          "source": "shop",
+          "arrivals": "constant",
+          "ratePerSecond": 100000,
+          "durationMs": 100,
+          "warmupMs": 0
+        },
+        "seed": 42,
+        "limits": {
+          "maxEvents": 4000000,
+          "maxInFlight": 100000
+        }
+      },
+      "runs": [
+        {
+          "index": 0,
+          "setup": 5.190699999999879,
+          "total": 157.92719999999986,
+          "hash": "ef331805eea30b4c378691e9c4d491612d2693409bea4ff5728b7c443565e327",
+          "events": 29950,
+          "peakPending": 52,
+          "sampledActive": 50,
+          "samples": 9950,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 59846656,
+            "heapUsed": 13631904,
+            "external": 2233646,
+            "arrayBuffers": 104411
+          },
+          "execution": 144.36099999999988,
+          "aggregation": 2.8034999999999854,
+          "serialization": 0.7591999999999643,
+          "sha256": 0.12999999999988177,
+          "traceCopy": 3.8875000000000455,
+          "retained": {
+            "rss": 59846656,
+            "heapUsed": 10140104,
+            "external": 2233646,
+            "arrayBuffers": 104411
+          },
+          "afterReset": {
+            "rss": 59994112,
+            "heapUsed": 9583968,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 1,
+          "setup": 0.14249999999992724,
+          "total": 108.32120000000009,
+          "hash": "ef331805eea30b4c378691e9c4d491612d2693409bea4ff5728b7c443565e327",
+          "events": 29950,
+          "peakPending": 52,
+          "sampledActive": 50,
+          "samples": 9950,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 59998208,
+            "heapUsed": 12626656,
+            "external": 2233646,
+            "arrayBuffers": 104411
+          },
+          "execution": 105.00639999999999,
+          "aggregation": 0.6090999999998985,
+          "serialization": 0.3100000000001728,
+          "sha256": 0.09479999999985012,
+          "traceCopy": 1.802900000000136,
+          "retained": {
+            "rss": 59981824,
+            "heapUsed": 12310096,
+            "external": 2233646,
+            "arrayBuffers": 104411
+          },
+          "afterReset": {
+            "rss": 60067840,
+            "heapUsed": 9603800,
+            "external": 2233646,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 2,
+          "setup": 0.3867000000000189,
+          "total": 51.82389999999987,
+          "hash": "ef331805eea30b4c378691e9c4d491612d2693409bea4ff5728b7c443565e327",
+          "events": 29950,
+          "peakPending": 52,
+          "sampledActive": 50,
+          "samples": 9950,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 66351104,
+            "heapUsed": 16014168,
+            "external": 2233646,
+            "arrayBuffers": 104411
+          },
+          "execution": 47.99719999999979,
+          "aggregation": 0.7287000000001171,
+          "serialization": 0.4196999999999207,
+          "sha256": 0.08719999999993888,
+          "traceCopy": 2.04099999999994,
+          "retained": {
+            "rss": 66330624,
+            "heapUsed": 16024080,
+            "external": 2233646,
+            "arrayBuffers": 104411
+          },
+          "afterReset": {
+            "rss": 66383872,
+            "heapUsed": 9615448,
+            "external": 2233646,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 3,
+          "setup": 0.08639999999991232,
+          "total": 42.86869999999999,
+          "hash": "ef331805eea30b4c378691e9c4d491612d2693409bea4ff5728b7c443565e327",
+          "events": 29950,
+          "peakPending": 52,
+          "sampledActive": 50,
+          "samples": 9950,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 68980736,
+            "heapUsed": 15411408,
+            "external": 2233646,
+            "arrayBuffers": 104411
+          },
+          "execution": 38.291999999999916,
+          "aggregation": 0.7019999999999982,
+          "serialization": 0.332700000000159,
+          "sha256": 0.10839999999984684,
+          "traceCopy": 3.153400000000147,
+          "retained": {
+            "rss": 68579328,
+            "heapUsed": 15421072,
+            "external": 2233646,
+            "arrayBuffers": 104411
+          },
+          "afterReset": {
+            "rss": 68665344,
+            "heapUsed": 9622024,
+            "external": 2233646,
+            "arrayBuffers": 24811
+          }
+        }
+      ]
+    },
+    {
+      "name": "medium",
+      "manifest": {
+        "version": 1,
+        "semantics": "serial-v1",
+        "architecture": {
+          "version": 1,
+          "nodes": [
+            {
+              "kind": "client",
+              "id": "shop"
+            },
+            {
+              "id": "station",
+              "kind": "app",
+              "workers": 100,
+              "service": {
+                "kind": "fixed",
+                "ms": 0.5
+              },
+              "queueCapacity": 100000
+            }
+          ],
+          "edges": [
+            {
+              "kind": "request",
+              "from": "shop",
+              "to": "station",
+              "delayMs": 0
+            }
+          ]
+        },
+        "workload": {
+          "version": 1,
+          "source": "shop",
+          "arrivals": "constant",
+          "ratePerSecond": 100000,
+          "durationMs": 1000,
+          "warmupMs": 0
+        },
+        "seed": 42,
+        "limits": {
+          "maxEvents": 4000000,
+          "maxInFlight": 100000
+        }
+      },
+      "runs": [
+        {
+          "index": 0,
+          "setup": 1.7539999999999054,
+          "total": 426.5015999999998,
+          "hash": "7d1a49cd4b280d741b0e2637da8d2dbef34ef1e1f42c9bbfb7ebb147110b6fad",
+          "events": 299950,
+          "peakPending": 52,
+          "sampledActive": 50,
+          "samples": 99950,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 71974912,
+            "heapUsed": 20330208,
+            "external": 2953646,
+            "arrayBuffers": 824411
+          },
+          "execution": 417.3426000000004,
+          "aggregation": 3.85329999999999,
+          "serialization": 0.2747999999999138,
+          "sha256": 0.07159999999998945,
+          "traceCopy": 2.3151000000000295,
+          "retained": {
+            "rss": 71974912,
+            "heapUsed": 20339904,
+            "external": 2953646,
+            "arrayBuffers": 824411
+          },
+          "afterReset": {
+            "rss": 68775936,
+            "heapUsed": 9683368,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 1,
+          "setup": 0.06150000000002365,
+          "total": 451.37980000000016,
+          "hash": "7d1a49cd4b280d741b0e2637da8d2dbef34ef1e1f42c9bbfb7ebb147110b6fad",
+          "events": 299950,
+          "peakPending": 52,
+          "sampledActive": 50,
+          "samples": 99950,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 72171520,
+            "heapUsed": 20065888,
+            "external": 2953646,
+            "arrayBuffers": 824411
+          },
+          "execution": 442.0747999999992,
+          "aggregation": 6.422099999999773,
+          "serialization": 0.3634999999999309,
+          "sha256": 0.11110000000007858,
+          "traceCopy": 1.7038000000002285,
+          "retained": {
+            "rss": 72171520,
+            "heapUsed": 12640536,
+            "external": 2953646,
+            "arrayBuffers": 824411
+          },
+          "afterReset": {
+            "rss": 68816896,
+            "heapUsed": 9688264,
+            "external": 2953646,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 2,
+          "setup": 0.0522000000000844,
+          "total": 369.4856,
+          "hash": "7d1a49cd4b280d741b0e2637da8d2dbef34ef1e1f42c9bbfb7ebb147110b6fad",
+          "events": 299950,
+          "peakPending": 52,
+          "sampledActive": 50,
+          "samples": 99950,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 87904256,
+            "heapUsed": 28639096,
+            "external": 2953646,
+            "arrayBuffers": 24811
+          },
+          "execution": 360.90089999999964,
+          "aggregation": 4.958399999999983,
+          "serialization": 0.31719999999995707,
+          "sha256": 0.09529999999995198,
+          "traceCopy": 2.6077000000000226,
+          "retained": {
+            "rss": 87523328,
+            "heapUsed": 12526096,
+            "external": 2953646,
+            "arrayBuffers": 24811
+          },
+          "afterReset": {
+            "rss": 85209088,
+            "heapUsed": 9689704,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 3,
+          "setup": 0.05639999999993961,
+          "total": 319.4321,
+          "hash": "7d1a49cd4b280d741b0e2637da8d2dbef34ef1e1f42c9bbfb7ebb147110b6fad",
+          "events": 299950,
+          "peakPending": 52,
+          "sampledActive": 50,
+          "samples": 99950,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 88739840,
+            "heapUsed": 19531464,
+            "external": 2953646,
+            "arrayBuffers": 824411
+          },
+          "execution": 312.07040000000006,
+          "aggregation": 4.141200000000026,
+          "serialization": 0.3809000000001106,
+          "sha256": 0.23979999999983193,
+          "traceCopy": 1.9333999999998923,
+          "retained": {
+            "rss": 88739840,
+            "heapUsed": 19538816,
+            "external": 2953646,
+            "arrayBuffers": 824411
+          },
+          "afterReset": {
+            "rss": 86355968,
+            "heapUsed": 9699056,
+            "external": 2953646,
+            "arrayBuffers": 824411
+          }
+        }
+      ]
+    },
+    {
+      "name": "pending",
+      "manifest": {
+        "version": 1,
+        "semantics": "serial-v1",
+        "architecture": {
+          "version": 1,
+          "nodes": [
+            {
+              "kind": "client",
+              "id": "shop"
+            },
+            {
+              "id": "station",
+              "kind": "app",
+              "workers": 100,
+              "service": {
+                "kind": "fixed",
+                "ms": 0.5
+              },
+              "queueCapacity": 100000
+            }
+          ],
+          "edges": [
+            {
+              "kind": "request",
+              "from": "shop",
+              "to": "station",
+              "delayMs": 900
+            }
+          ]
+        },
+        "workload": {
+          "version": 1,
+          "source": "shop",
+          "arrivals": "constant",
+          "ratePerSecond": 100000,
+          "durationMs": 1100,
+          "warmupMs": 0
+        },
+        "seed": 42,
+        "limits": {
+          "maxEvents": 4000000,
+          "maxInFlight": 100000
+        }
+      },
+      "runs": [
+        {
+          "index": 0,
+          "setup": 0.9373000000000502,
+          "total": 635.4465,
+          "hash": "30108b6c861f41aaa5a8e0252f36b8829e0d67d822e3f652747c8e8070f5008a",
+          "events": 149950,
+          "peakPending": 90052,
+          "sampledActive": 90050,
+          "samples": 19950,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 112156672,
+            "heapUsed": 49473848,
+            "external": 2313646,
+            "arrayBuffers": 184411
+          },
+          "execution": 627.8893000000003,
+          "aggregation": 0.9244999999996253,
+          "serialization": 0.46940000000040527,
+          "sha256": 0.16959999999971842,
+          "traceCopy": 3.811000000000149,
+          "retained": {
+            "rss": 112156672,
+            "heapUsed": 38719216,
+            "external": 2313646,
+            "arrayBuffers": 184411
+          },
+          "afterReset": {
+            "rss": 102785024,
+            "heapUsed": 9740416,
+            "external": 2313646,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 1,
+          "setup": 0.044800000000122964,
+          "total": 426.7365,
+          "hash": "30108b6c861f41aaa5a8e0252f36b8829e0d67d822e3f652747c8e8070f5008a",
+          "events": 149950,
+          "peakPending": 90052,
+          "sampledActive": 90050,
+          "samples": 19950,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 113553408,
+            "heapUsed": 49109024,
+            "external": 2313646,
+            "arrayBuffers": 184411
+          },
+          "execution": 416.5634,
+          "aggregation": 4.410800000000563,
+          "serialization": 0.3260999999993146,
+          "sha256": 0.10820000000057917,
+          "traceCopy": 3.847899999999754,
+          "retained": {
+            "rss": 113553408,
+            "heapUsed": 49116408,
+            "external": 2313646,
+            "arrayBuffers": 184411
+          },
+          "afterReset": {
+            "rss": 104079360,
+            "heapUsed": 9743448,
+            "external": 2313646,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 2,
+          "setup": 0.040500000000065484,
+          "total": 477.3908000000001,
+          "hash": "30108b6c861f41aaa5a8e0252f36b8829e0d67d822e3f652747c8e8070f5008a",
+          "events": 149950,
+          "peakPending": 90052,
+          "sampledActive": 90050,
+          "samples": 19950,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 113004544,
+            "heapUsed": 49920872,
+            "external": 2313646,
+            "arrayBuffers": 184411
+          },
+          "execution": 466.59160000000156,
+          "aggregation": 3.209899999999834,
+          "serialization": 0.2911999999996624,
+          "sha256": 0.10630000000037398,
+          "traceCopy": 5.191299999999501,
+          "retained": {
+            "rss": 112926720,
+            "heapUsed": 49928224,
+            "external": 2313646,
+            "arrayBuffers": 184411
+          },
+          "afterReset": {
+            "rss": 104353792,
+            "heapUsed": 9747600,
+            "external": 2313646,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 3,
+          "setup": 0.06930000000011205,
+          "total": 366.3002999999999,
+          "hash": "30108b6c861f41aaa5a8e0252f36b8829e0d67d822e3f652747c8e8070f5008a",
+          "events": 149950,
+          "peakPending": 90052,
+          "sampledActive": 90050,
+          "samples": 19950,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 113221632,
+            "heapUsed": 48495648,
+            "external": 2313646,
+            "arrayBuffers": 184411
+          },
+          "execution": 362.6220999999996,
+          "aggregation": 1.136199999999917,
+          "serialization": 0.32400000000052387,
+          "sha256": 0.0988999999999578,
+          "traceCopy": 1.744499999999789,
+          "retained": {
+            "rss": 113221632,
+            "heapUsed": 48503000,
+            "external": 2313646,
+            "arrayBuffers": 184411
+          },
+          "afterReset": {
+            "rss": 103841792,
+            "heapUsed": 9747176,
+            "external": 2313646,
+            "arrayBuffers": 24811
+          }
+        }
+      ]
+    },
+    {
+      "name": "queue",
+      "manifest": {
+        "version": 1,
+        "semantics": "serial-v1",
+        "architecture": {
+          "version": 1,
+          "nodes": [
+            {
+              "kind": "client",
+              "id": "shop"
+            },
+            {
+              "id": "station",
+              "kind": "app",
+              "workers": 1,
+              "service": {
+                "kind": "fixed",
+                "ms": 1000
+              },
+              "queueCapacity": 100000
+            }
+          ],
+          "edges": [
+            {
+              "kind": "request",
+              "from": "shop",
+              "to": "station",
+              "delayMs": 0
+            }
+          ]
+        },
+        "workload": {
+          "version": 1,
+          "source": "shop",
+          "arrivals": "constant",
+          "ratePerSecond": 100000,
+          "durationMs": 950,
+          "warmupMs": 0
+        },
+        "seed": 42,
+        "limits": {
+          "maxEvents": 4000000,
+          "maxInFlight": 100000
+        }
+      },
+      "runs": [
+        {
+          "index": 0,
+          "setup": 1.490099999999984,
+          "total": 326.5734999999995,
+          "hash": "f47d7849d6df38992b7f1f55664d14ad4919df172472cc7761cd4c0d35aa2255",
+          "events": 190000,
+          "peakPending": 3,
+          "sampledActive": 95000,
+          "samples": 0,
+          "traces": 256,
+          "queue": 94999,
+          "max": {
+            "rss": 113704960,
+            "heapUsed": 32567624,
+            "external": 2154502,
+            "arrayBuffers": 25267
+          },
+          "execution": 319.52140000000054,
+          "aggregation": 0.3014000000002852,
+          "serialization": 0.34580000000005384,
+          "sha256": 0.11149999999997817,
+          "traceCopy": 3.3643999999994776,
+          "retained": {
+            "rss": 113704960,
+            "heapUsed": 28108888,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          },
+          "afterReset": {
+            "rss": 104706048,
+            "heapUsed": 9744104,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 1,
+          "setup": 0.045700000000579166,
+          "total": 352.3837000000003,
+          "hash": "f47d7849d6df38992b7f1f55664d14ad4919df172472cc7761cd4c0d35aa2255",
+          "events": 190000,
+          "peakPending": 3,
+          "sampledActive": 95000,
+          "samples": 0,
+          "traces": 256,
+          "queue": 94999,
+          "max": {
+            "rss": 113623040,
+            "heapUsed": 39612184,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          },
+          "execution": 345.76830000000064,
+          "aggregation": 0.17380000000048312,
+          "serialization": 0.3329999999996289,
+          "sha256": 0.11400000000048749,
+          "traceCopy": 5.539899999999761,
+          "retained": {
+            "rss": 113623040,
+            "heapUsed": 39619536,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          },
+          "afterReset": {
+            "rss": 104566784,
+            "heapUsed": 9746152,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 2,
+          "setup": 0.051899999999477586,
+          "total": 430.3663999999999,
+          "hash": "f47d7849d6df38992b7f1f55664d14ad4919df172472cc7761cd4c0d35aa2255",
+          "events": 190000,
+          "peakPending": 3,
+          "sampledActive": 95000,
+          "samples": 0,
+          "traces": 256,
+          "queue": 94999,
+          "max": {
+            "rss": 113987584,
+            "heapUsed": 39780048,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          },
+          "execution": 422.1129999999994,
+          "aggregation": 0.15719999999964784,
+          "serialization": 0.351900000000569,
+          "sha256": 0.08919999999943684,
+          "traceCopy": 7.133300000000418,
+          "retained": {
+            "rss": 113299456,
+            "heapUsed": 39787400,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          },
+          "afterReset": {
+            "rss": 104222720,
+            "heapUsed": 9748872,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 3,
+          "setup": 0.05259999999998399,
+          "total": 706.9483,
+          "hash": "f47d7849d6df38992b7f1f55664d14ad4919df172472cc7761cd4c0d35aa2255",
+          "events": 190000,
+          "peakPending": 3,
+          "sampledActive": 95000,
+          "samples": 0,
+          "traces": 256,
+          "queue": 94999,
+          "max": {
+            "rss": 113770496,
+            "heapUsed": 39024064,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          },
+          "execution": 704.0600000000004,
+          "aggregation": 0.19129999999950087,
+          "serialization": 0.3203000000003158,
+          "sha256": 0.10759999999936554,
+          "traceCopy": 1.6018000000003667,
+          "retained": {
+            "rss": 113770496,
+            "heapUsed": 39031416,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          },
+          "afterReset": {
+            "rss": 104767488,
+            "heapUsed": 9748528,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          }
+        }
+      ]
+    },
+    {
+      "name": "serial",
+      "manifest": {
+        "version": 1,
+        "semantics": "serial-v1",
+        "architecture": {
+          "version": 1,
+          "nodes": [
+            {
+              "kind": "client",
+              "id": "shop"
+            },
+            {
+              "kind": "app",
+              "id": "api",
+              "queueCapacity": 32,
+              "service": {
+                "kind": "fixed",
+                "ms": 8
+              },
+              "workers": 4
+            },
+            {
+              "kind": "sql",
+              "id": "orders",
+              "queueCapacity": 20,
+              "service": {
+                "kind": "exponential",
+                "meanMs": 12
+              },
+              "connections": 2
+            }
+          ],
+          "edges": [
+            {
+              "kind": "request",
+              "from": "shop",
+              "to": "api",
+              "delayMs": 2
+            },
+            {
+              "kind": "request",
+              "from": "api",
+              "to": "orders",
+              "delayMs": 1
+            }
+          ]
+        },
+        "workload": {
+          "version": 1,
+          "source": "shop",
+          "arrivals": "poisson",
+          "ratePerSecond": 120,
+          "durationMs": 600000,
+          "warmupMs": 10000
+        },
+        "seed": 42,
+        "limits": {
+          "maxEvents": 4000000,
+          "maxInFlight": 100000
+        }
+      },
+      "runs": [
+        {
+          "index": 0,
+          "setup": 11.392899999999827,
+          "total": 1720.5917000000009,
+          "hash": "635fead16a90f3a9c07f3ef2f48d6f38914b7220d53e275f402bae0422e749e1",
+          "events": 359262,
+          "peakPending": 11,
+          "sampledActive": 18,
+          "samples": 70619,
+          "traces": 256,
+          "queue": 20,
+          "max": {
+            "rss": 106889216,
+            "heapUsed": 27153992,
+            "external": 2718998,
+            "arrayBuffers": 589763
+          },
+          "execution": 1651.8004,
+          "aggregation": 47.042999999999665,
+          "serialization": 0.4297000000005937,
+          "sha256": 0.12219999999979336,
+          "traceCopy": 9.024500000001353,
+          "retained": {
+            "rss": 106889216,
+            "heapUsed": 17901136,
+            "external": 2718998,
+            "arrayBuffers": 589763
+          },
+          "afterReset": {
+            "rss": 105312256,
+            "heapUsed": 9798024,
+            "external": 2718998,
+            "arrayBuffers": 589763
+          }
+        },
+        {
+          "index": 1,
+          "setup": 0.05910000000039872,
+          "total": 855.0517,
+          "hash": "635fead16a90f3a9c07f3ef2f48d6f38914b7220d53e275f402bae0422e749e1",
+          "events": 359262,
+          "peakPending": 11,
+          "sampledActive": 18,
+          "samples": 70619,
+          "traces": 256,
+          "queue": 20,
+          "max": {
+            "rss": 106991616,
+            "heapUsed": 26847312,
+            "external": 2718998,
+            "arrayBuffers": 589763
+          },
+          "execution": 827.4790999999968,
+          "aggregation": 19.71640000000116,
+          "serialization": 0.5367999999998574,
+          "sha256": 0.12409999999908905,
+          "traceCopy": 6.429200000000492,
+          "retained": {
+            "rss": 106991616,
+            "heapUsed": 14400312,
+            "external": 2718998,
+            "arrayBuffers": 589763
+          },
+          "afterReset": {
+            "rss": 104116224,
+            "heapUsed": 9801992,
+            "external": 2718998,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 2,
+          "setup": 0.057199999999284046,
+          "total": 717.2443999999996,
+          "hash": "635fead16a90f3a9c07f3ef2f48d6f38914b7220d53e275f402bae0422e749e1",
+          "events": 359262,
+          "peakPending": 11,
+          "sampledActive": 18,
+          "samples": 70619,
+          "traces": 256,
+          "queue": 20,
+          "max": {
+            "rss": 106921984,
+            "heapUsed": 26507272,
+            "external": 2718998,
+            "arrayBuffers": 589763
+          },
+          "execution": 672.687100000001,
+          "aggregation": 32.89980000000105,
+          "serialization": 0.4532999999992171,
+          "sha256": 0.1401000000005297,
+          "traceCopy": 7.645099999999729,
+          "retained": {
+            "rss": 106921984,
+            "heapUsed": 14091344,
+            "external": 2718998,
+            "arrayBuffers": 589763
+          },
+          "afterReset": {
+            "rss": 104333312,
+            "heapUsed": 9803960,
+            "external": 2718998,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 3,
+          "setup": 0.0698999999985972,
+          "total": 798.5391,
+          "hash": "635fead16a90f3a9c07f3ef2f48d6f38914b7220d53e275f402bae0422e749e1",
+          "events": 359262,
+          "peakPending": 11,
+          "sampledActive": 18,
+          "samples": 70619,
+          "traces": 256,
+          "queue": 20,
+          "max": {
+            "rss": 107036672,
+            "heapUsed": 26648600,
+            "external": 2718998,
+            "arrayBuffers": 589763
+          },
+          "execution": 754.2120999999934,
+          "aggregation": 34.89760000000024,
+          "serialization": 0.4393999999992957,
+          "sha256": 0.12340000000040163,
+          "traceCopy": 8.066100000000006,
+          "retained": {
+            "rss": 107036672,
+            "heapUsed": 13589464,
+            "external": 2718998,
+            "arrayBuffers": 589763
+          },
+          "afterReset": {
+            "rss": 105410560,
+            "heapUsed": 9804248,
+            "external": 2718998,
+            "arrayBuffers": 589763
+          }
+        }
+      ]
+    },
+    {
+      "name": "nearLimit",
+      "manifest": {
+        "version": 1,
+        "semantics": "serial-v1",
+        "architecture": {
+          "version": 1,
+          "nodes": [
+            {
+              "kind": "client",
+              "id": "shop"
+            },
+            {
+              "id": "station",
+              "kind": "app",
+              "workers": 100,
+              "service": {
+                "kind": "fixed",
+                "ms": 0.5
+              },
+              "queueCapacity": 100000
+            }
+          ],
+          "edges": [
+            {
+              "kind": "request",
+              "from": "shop",
+              "to": "station",
+              "delayMs": 0
+            }
+          ]
+        },
+        "workload": {
+          "version": 1,
+          "source": "shop",
+          "arrivals": "constant",
+          "ratePerSecond": 100000,
+          "durationMs": 9999,
+          "warmupMs": 0
+        },
+        "seed": 42,
+        "limits": {
+          "maxEvents": 4000000,
+          "maxInFlight": 100000
+        }
+      },
+      "runs": [
+        {
+          "index": 0,
+          "setup": 5.532999999999447,
+          "total": 6264.727800000001,
+          "hash": "d137b63ef1fb61786d080cb121aeaa3e8659d3c75232d0014e8b0c8236b816f5",
+          "events": 2999650,
+          "peakPending": 52,
+          "sampledActive": 50,
+          "samples": 999850,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 125198336,
+            "heapUsed": 46954080,
+            "external": 10152846,
+            "arrayBuffers": 8023611
+          },
+          "execution": 6192.9979,
+          "aggregation": 58.18580000000293,
+          "serialization": 0.42599999999947613,
+          "sha256": 0.1860999999989872,
+          "traceCopy": 1.6817000000010012,
+          "retained": {
+            "rss": 122970112,
+            "heapUsed": 40327000,
+            "external": 10152846,
+            "arrayBuffers": 8023611
+          },
+          "afterReset": {
+            "rss": 104218624,
+            "heapUsed": 9813528,
+            "external": 10152846,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 1,
+          "setup": 0.06550000000061118,
+          "total": 5789.595799999999,
+          "hash": "d137b63ef1fb61786d080cb121aeaa3e8659d3c75232d0014e8b0c8236b816f5",
+          "events": 2999650,
+          "peakPending": 52,
+          "sampledActive": 50,
+          "samples": 999850,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 143417344,
+            "heapUsed": 56889168,
+            "external": 10152846,
+            "arrayBuffers": 8023611
+          },
+          "execution": 5711.247900000013,
+          "aggregation": 67.8788999999997,
+          "serialization": 0.6072999999996682,
+          "sha256": 0.09939999999915017,
+          "traceCopy": 1.3764000000010128,
+          "retained": {
+            "rss": 143417344,
+            "heapUsed": 49694576,
+            "external": 10152846,
+            "arrayBuffers": 8023611
+          },
+          "afterReset": {
+            "rss": 104517632,
+            "heapUsed": 9817256,
+            "external": 2154046,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 2,
+          "setup": 0.04550000000017462,
+          "total": 5269.7372,
+          "hash": "d137b63ef1fb61786d080cb121aeaa3e8659d3c75232d0014e8b0c8236b816f5",
+          "events": 2999650,
+          "peakPending": 52,
+          "sampledActive": 50,
+          "samples": 999850,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 125022208,
+            "heapUsed": 46811912,
+            "external": 10152846,
+            "arrayBuffers": 8023611
+          },
+          "execution": 5134.710999999985,
+          "aggregation": 113.71089999999822,
+          "serialization": 0.29790000000139116,
+          "sha256": 0.09109999999782303,
+          "traceCopy": 4.673600000001898,
+          "retained": {
+            "rss": 122621952,
+            "heapUsed": 41914808,
+            "external": 10152846,
+            "arrayBuffers": 8023611
+          },
+          "afterReset": {
+            "rss": 104230912,
+            "heapUsed": 9819768,
+            "external": 10152846,
+            "arrayBuffers": 24811
+          }
+        },
+        {
+          "index": 3,
+          "setup": 0.05700000000069849,
+          "total": 4842.5202999999965,
+          "hash": "d137b63ef1fb61786d080cb121aeaa3e8659d3c75232d0014e8b0c8236b816f5",
+          "events": 2999650,
+          "peakPending": 52,
+          "sampledActive": 50,
+          "samples": 999850,
+          "traces": 256,
+          "queue": 0,
+          "max": {
+            "rss": 143339520,
+            "heapUsed": 57302712,
+            "external": 10152846,
+            "arrayBuffers": 8023611
+          },
+          "execution": 4793.6662000000215,
+          "aggregation": 37.26020000000426,
+          "serialization": 0.3294999999998254,
+          "sha256": 0.08980000000155997,
+          "traceCopy": 1.7346999999936088,
+          "retained": {
+            "rss": 143339520,
+            "heapUsed": 48783472,
+            "external": 10152846,
+            "arrayBuffers": 8023611
+          },
+          "afterReset": {
+            "rss": 104337408,
+            "heapUsed": 8889496,
+            "external": 2151466,
+            "arrayBuffers": 24811
+          }
+        }
+      ]
+    }
+  ]
+}

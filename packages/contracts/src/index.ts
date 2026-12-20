@@ -1,4 +1,5 @@
 export * from "./distributed.js";
+export * from "./chaos.js";
 export * from "./scenarios.js";
 import {
   architectureSchema,

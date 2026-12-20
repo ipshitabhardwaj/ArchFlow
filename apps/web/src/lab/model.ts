@@ -1,10 +1,13 @@
 import {
   parseGraph,
+  parseChaos,
+  chaosSchema,
   parseManifest,
   type Graph,
   type Manifest,
 } from "@archflow/contracts";
 import { z } from "zod";
+import type { Resilience } from "@archflow/simulation-engine";
 export type Model = Manifest | Graph;
 export const engines = { 1: "0.1.1", 2: "distributed-v2.1" };
 export function frozen<T>(obj: T): T {
@@ -54,6 +57,7 @@ export const limits = {
   bytes: 64 * 1024 * 1024,
 };
 export const setup = z.strictObject({
+  chaos: chaosSchema.optional(),
   name: z.string().trim().min(1).max(90),
   project: z.string().trim().min(1).max(60),
   seeds: z.array(z.int().min(0).max(4294967295)).min(1).max(limits.seeds),
@@ -86,6 +90,10 @@ export function snapshot(
   if (new Set(o.seeds).size !== o.seeds.length)
     throw Error("Seeds must be distinct");
   const m = model(input);
+  if (o.chaos) {
+    if (m.version !== 2) throw Error("Chaos requires a distributed graph");
+    o.chaos = parseChaos(m, o.chaos);
+  }
   if (m.version === 1 && (o.slo.job != null || o.slo.timeouts != null))
     throw Error("Serial runs do not model jobs or timeouts");
   const tags = z
@@ -96,7 +104,7 @@ export function snapshot(
     ...o,
     version: 1 as const,
     manifest: m,
-    engine: engines[m.version],
+    engine: o.chaos ? "chaos-v1" : engines[m.version],
     axes: tags,
   });
 }
@@ -191,10 +199,26 @@ export const labels = {
   depth: "Max mean queue",
   wait: "Max wait mean ms",
   cost: "Modeled cost",
+  availability: "Time meeting service criteria",
+  violation: "Breach ms",
+  degraded: "Degraded service ms",
+  recovery: "Sustained recovery delay ms",
+  disruption: "Success /s during disruption",
+  loss: "Unsuccessful exits during disruption",
+  queuePeak: "Peak total waiting",
+  jobPeak: "Peak outstanding jobs",
+  diverted: "Healthy routes with exclusions",
+  exposed: "Routes to unavailable backends",
+  scaledCost: "Scaled pool cost",
+  changes: "Scaling decisions",
+  saturation: "Scaled pool saturated ms",
+  redelivery: "Redeliveries",
+  calls: "Physical operations / root",
 };
 export type Key = keyof typeof labels;
 export type Values = Record<Key, number | null>;
 export type Rep = {
+  resilience?: Resilience;
   seed: number;
   status: Status;
   reason: string;
@@ -229,6 +253,7 @@ export function trial(spec: Spec): Trial {
 }
 export function optionsOf(s: Spec): Options {
   return setup.parse({
+    ...(s.chaos ? { chaos: s.chaos } : {}),
     name: s.name,
     project: s.project,
     seeds: s.seeds,

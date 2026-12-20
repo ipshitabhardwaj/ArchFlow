@@ -1,0 +1,142 @@
+{
+  "measurements": [
+    [
+      {
+        "version": "current",
+        "ms": 2632.3450999999995,
+        "events": 1265694
+      },
+      {
+        "version": "prior",
+        "ms": 2265.292199999999,
+        "events": 1265694
+      }
+    ],
+    [
+      {
+        "version": "prior",
+        "ms": 2108.864300000001,
+        "events": 1265694
+      },
+      {
+        "version": "current",
+        "ms": 2158.625399999999,
+        "events": 1265694
+      }
+    ],
+    [
+      {
+        "version": "current",
+        "ms": 2213.074599999998,
+        "events": 1265694
+      },
+      {
+        "version": "prior",
+        "ms": 2468.2356999999975,
+        "events": 1265694
+      }
+    ],
+    [
+      {
+        "version": "prior",
+        "ms": 2414.3950000000004,
+        "events": 1265694
+      },
+      {
+        "version": "current",
+        "ms": 2360.8043999999973,
+        "events": 1265694
+      }
+    ],
+    [
+      {
+        "version": "current",
+        "ms": 2322.342099999998,
+        "events": 1265694
+      },
+      {
+        "version": "prior",
+        "ms": 2203.394199999999,
+        "events": 1265694
+      }
+    ],
+    [
+      {
+        "version": "prior",
+        "ms": 2238.928899999999,
+        "events": 1265694
+      },
+      {
+        "version": "current",
+        "ms": 4504.845499999999,
+        "events": 1265694
+      }
+    ]
+  ],
+  "hot": [
+    [
+      "(anonymous)",
+      1297
+    ],
+    [
+      "call",
+      1273
+    ],
+    [
+      "batch",
+      988
+    ],
+    [
+      "travel",
+      750
+    ],
+    [
+      "after",
+      714
+    ],
+    [
+      "inc",
+      705
+    ],
+    [
+      "mark",
+      653
+    ],
+    [
+      "random",
+      563
+    ],
+    [
+      "done",
+      493
+    ],
+    [
+      "release",
+      401
+    ],
+    [
+      "run",
+      265
+    ],
+    [
+      "(garbage collector)",
+      257
+    ],
+    [
+      "generate",
+      216
+    ],
+    [
+      "serve",
+      193
+    ],
+    [
+      "start",
+      161
+    ],
+    [
+      "stock",
+      151
+    ]
+  ]
+}

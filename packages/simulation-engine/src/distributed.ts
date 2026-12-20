@@ -8,6 +8,8 @@ import { Scheduler, advanceTime } from "./scheduler.js";
 import { Stream, streamSeed } from "./random.js";
 import { Latencies, ratio } from "./metrics.js";
 import { Router, Gauge } from "./models.js";
+import { edgeId } from "@archflow/contracts";
+import { Infrastructure } from "./infrastructure.js";
 type Failure = Graph["retry"]["on"][number];
 type Outcome = Failure | "success";
 type Finish = (x: Outcome) => void;
@@ -84,6 +86,7 @@ function nodeState(n: GraphNode, links: Link[], warm: number) {
     n,
     links,
     gauge,
+    interrupts: new Map<number, () => void>(),
     router:
       "policy" in n
         ? new Router(
@@ -114,7 +117,9 @@ export class Distributed {
   private stop: string | null = null;
   private notes: Note[] = [];
   private omitted = 0;
-  constructor(input: unknown) {
+  private infra?: Infrastructure;
+  private peak = 0;
+  constructor(input: unknown, plan?: unknown) {
     const g = (this.g = parseGraph(input));
     this.source = g.nodes.find((n) => n.kind === "source")!.id;
     this.heap = new Scheduler(g.limits.pending);
@@ -144,6 +149,12 @@ export class Distributed {
         this.streams.set(name, new Stream(seed));
       }
     }
+    if (plan !== undefined)
+      this.infra = new Infrastructure(g, plan, this.nodes, seeds, () => {
+        if (this.pending >= g.limits.pending) this.stop ??= "pending";
+        return !this.stop;
+      });
+    this.peak = this.pending;
     this.arrivals(0, 0);
   }
   private random(role: string, id = this.source) {
@@ -176,15 +187,22 @@ export class Distributed {
       event,
     });
   }
+  private get pending() {
+    return (
+      this.heap.size +
+      Number((this.infra?.next() ?? Infinity) < this.g.workload.duration)
+    );
+  }
   private after(delay: number, action: () => void) {
     const at = advanceTime(this.now, delay);
-    if (this.heap.size >= this.g.limits.pending) {
+    if (this.pending >= this.g.limits.pending) {
       this.stop ??= "pending";
       return;
     }
     const id = ++this.scheduled;
     this.actions.set(id, action);
     this.heap.schedule("delivery", at, id, "dispatch");
+    if (this.infra) this.peak = Math.max(this.peak, this.pending);
   }
   private arrivals(i: number, k: number) {
     const w = this.g.workload,
@@ -315,7 +333,19 @@ export class Distributed {
   }
   private travel(c: Context, e: Link, done: Finish) {
     this.log(c, e.from, e.port + " → " + e.to);
-    this.after(e.delay, () => this.call(c, e.to, done));
+    const fault = this.infra?.fault(edgeId(e));
+    if (
+      fault?.kind === "disconnect" ||
+      (fault?.kind === "loss" && this.infra!.draw(fault))
+    ) {
+      this.after(e.delay, () => {
+        this.log(c, e.from, "delivery failed");
+        done("failure");
+      });
+    } else
+      this.after(e.delay + (fault?.kind === "delay" ? fault.value : 0), () =>
+        this.call(c, e.to, done),
+      );
   }
   private serve(
     s: Model,
@@ -332,33 +362,51 @@ export class Distributed {
       at = this.now;
     a.integrate(at);
     const start = () => {
+      const fault = this.infra?.fault(id);
+      const began = this.now;
       a.integrate(this.now);
       a.active++;
       this.mark(s, "starts");
       this.mark(s, "waitMs", this.now - at);
       this.log(c, id, "start");
       const d =
-        service.kind === "fixed"
+        (fault?.kind === "slow" ? fault.value : 1) *
+        (service.kind === "fixed"
           ? service.ms
-          : this.random("duration", id).exponential(service.meanMs);
-      this.after(d, () => {
+          : this.random("duration", id).exponential(service.meanMs));
+      const canInterrupt = this.infra && s.n.kind === "worker";
+      const release = (interrupted = false) => {
+        if (canInterrupt && !s.interrupts.delete(c.op)) return;
         a.integrate(this.now);
         a.active--;
+        this.infra?.sync(s, this.now);
+        if (interrupted) {
+          this.mark(s, "interrupted");
+          this.mark(s, "interruptedMs", this.now - began);
+          this.log(c, id, "interrupted");
+          done("failure");
+          return;
+        }
         this.mark(s, "served");
         this.mark(s, "serviceMs", d);
         this.log(c, id, "release");
         if (c.expired()) this.inc("wastedMs", d);
         const item = a.fifo.entries().next().value;
-        if (item) {
+        if (item && a.active < (this.infra?.capacity(s) ?? a.slots)) {
           a.fifo.delete(item[0]);
           item[1].start();
         }
-        const failed = this.random("failure", id).uniform() < failure;
+        const failed =
+          fault?.kind === "errors"
+            ? this.infra!.draw(fault)
+            : this.random("failure", id).uniform() < failure;
         if (!failed) this.mark(s, c.write ? "writes" : "reads");
         done(failed ? "failure" : "success");
-      });
+      };
+      if (canInterrupt) s.interrupts.set(c.op, () => release(true));
+      this.after(d, release);
     };
-    if (a.active < a.slots) {
+    if (a.active < (this.infra?.capacity(s) ?? a.slots)) {
       this.mark(s, "admitted");
       start();
     } else if (a.fifo.size < waiting) {
@@ -406,9 +454,20 @@ export class Distributed {
     }
     if (n.kind === "balance" || n.kind === "replicas") {
       const chosen = n.kind === "replicas" && c.write ? null : s.router!;
+      const available =
+        this.infra && n.kind === "balance"
+          ? links.filter((e) => this.infra!.eligible(e.to))
+          : chosen?.links;
+      if (chosen && !available?.length) {
+        this.mark(s, "noBackend");
+        done("failure");
+        return;
+      }
       const edge = chosen
-        ? chosen.take(c.key, this.random("route", id))
+        ? chosen.take(c.key, this.random("route", id), available)
         : links.find((e) => e.port === "write")!;
+      if (n.kind === "balance")
+        this.infra?.routed(edge.to, available!.length < links.length);
       if (this.measured)
         s.routes.set(edge.to, (s.routes.get(edge.to) ?? 0) + 1);
       this.travel(c, edge, (x) => {
@@ -418,6 +477,11 @@ export class Distributed {
       return;
     }
     if (n.kind === "app" || n.kind === "external" || n.kind === "sql") {
+      if (this.infra?.unavailable(id)) {
+        this.mark(s, "offline");
+        done("failure");
+        return;
+      }
       this.serve(
         s,
         c,
@@ -430,6 +494,15 @@ export class Distributed {
     }
 
     if (n.kind === "cache") {
+      const epoch = s.epoch;
+      if (this.infra?.unavailable(id)) {
+        if (this.infra.fault(id)?.work === "fallback") {
+          this.mark(s, "origins");
+          this.mark(s, "bypass");
+          this.travel(c, links[0]!, done);
+        } else done("failure");
+        return;
+      }
       const { key } = c;
       const clear = (k: number) => {
         s.lru.delete(k);
@@ -470,11 +543,12 @@ export class Distributed {
         this.log(c, id, "coalesced");
         return;
       }
-      if (n.coalesce) s.fills.set(key, []);
+      const group: Finish[] = [];
+      if (n.coalesce) s.fills.set(key, group);
       this.mark(s, "origins");
       this.after(n.miss, () =>
         this.travel(c, links[0]!, (x) => {
-          if (x === "success") {
+          if (x === "success" && s.epoch === epoch) {
             clear(key);
             purge();
             if (s.lru.size >= n.capacity) {
@@ -485,8 +559,7 @@ export class Distributed {
             s.expiry.set(key, advanceTime(this.now, n.ttl));
             this.log(c, id, "fill");
           }
-          const group = s.fills.get(key);
-          s.fills.delete(key);
+          if (s.fills.get(key) === group) s.fills.delete(key);
           done(x);
           for (const callback of group ?? []) callback(x);
         }),
@@ -498,7 +571,8 @@ export class Distributed {
         w = worker.n;
       if (w.kind !== "worker") throw Error("Worker required");
       const full =
-        worker.gauge.active >= w.slots && worker.gauge.fifo.size >= n.capacity;
+        worker.gauge.active >= (this.infra?.capacity(worker) ?? w.slots) &&
+        worker.gauge.fifo.size >= n.capacity;
       // Refusal needs no delivery. Reserve before acknowledging a publication.
       if (!full && !this.canDispatch()) return;
       this.inc("published");
@@ -575,6 +649,7 @@ export class Distributed {
         s.passed = 0;
         s.streak = 0;
         this.log(c, id, state);
+        this.infra?.log(this.now, id, "breaker " + state);
         this.mark(s, state + "Transitions");
         if (state === "open") {
           s.opened = this.now;
@@ -616,7 +691,7 @@ export class Distributed {
       return;
     }
     if (n.kind === "fan") {
-      if (this.heap.size + links.length > this.g.limits.pending) {
+      if (this.pending + links.length > this.g.limits.pending) {
         this.stop ??= "pending";
         return;
       }
@@ -648,7 +723,7 @@ export class Distributed {
       !Number.isFinite(at) ||
       at < this.now ||
       at > this.g.workload.duration ||
-      at > (this.heap.peek()?.atMs ?? Infinity)
+      at > this.nextTime()
     )
       throw Error("Outside current state interval");
     const { counts: c, stock } = this.inspect();
@@ -673,17 +748,21 @@ export class Distributed {
     };
   }
   nextTime() {
-    return this.heap.peek()?.atMs ?? Infinity;
+    return Math.min(
+      this.heap.peek()?.atMs ?? Infinity,
+      this.infra?.next() ?? Infinity,
+    );
   }
   batch(size = 1024, until = Infinity) {
     if (!Number.isInteger(size) || size < 1 || size > 100000)
       throw Error("Invalid batch");
     for (let k = 0; k < size && !this.stop; k++) {
-      const e = this.heap.peek();
-      if (until < this.g.workload.duration && (!e || e.atMs >= until)) break;
-      if (!e || e.atMs >= this.g.workload.duration) {
+      const time = this.nextTime();
+      if (until < this.g.workload.duration && time >= until) break;
+      if (time >= this.g.workload.duration) {
         if (!this.measured) this.initial = stock(this.all);
         this.now = this.g.workload.duration;
+        this.infra?.advance(this.now, this.all);
         this.stop = "horizon";
         break;
       }
@@ -691,14 +770,21 @@ export class Distributed {
         this.stop = "events";
         break;
       }
-      if (!this.measured && e.atMs >= this.g.workload.warmup)
+      if (!this.measured && time >= this.g.workload.warmup)
         this.initial = stock(this.all);
-      this.now = e.atMs;
+      this.now = time;
+      this.infra?.advance(time, this.all);
       this.processed++;
-      this.heap.pop();
+      if (this.infra && time === this.infra.next()) {
+        this.infra.control(time);
+        this.infra.record(this.all);
+        continue;
+      }
+      const e = this.heap.pop()!;
       const fn = this.actions.get(e.requestId)!;
       this.actions.delete(e.requestId);
       fn();
+      this.infra?.record(this.all);
     }
     return this.inspect();
   }
@@ -706,8 +792,8 @@ export class Distributed {
     return {
       now: this.now,
       processed: this.processed,
-      pending: this.heap.size,
-      peak: this.heap.peak,
+      pending: this.pending,
+      peak: this.infra ? this.peak : this.heap.peak,
       reason: this.stop,
       counts: { ...this.all },
       stock: stock(this.all),
@@ -754,7 +840,10 @@ export class Distributed {
     });
     return {
       ...this.inspect(),
-      version: "distributed-v2.1",
+      version: this.infra ? "chaos-v1" : "distributed-v2.1",
+      ...(this.infra
+        ? { resilience: this.infra.report(this.now, this.stop === "horizon") }
+        : {}),
       manifest: JSON.parse(JSON.stringify(this.g)) as Graph,
       initial: { ...this.initial },
       elapsed,

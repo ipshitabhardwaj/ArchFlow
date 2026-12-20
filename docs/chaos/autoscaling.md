@@ -1,0 +1,9 @@
+# Queue-driven scaling
+
+One app or worker component may be a homogeneous pool. Each instance contributes the configured node slots. The pool starts at min, has at most 128 instances and at most 4096 configured slots. An instance outage targets an explicit graph backend or the entire targeted pooled node. Scaled copies share its queue and have no distinct random streams.
+
+At each positive evaluation multiple, measure waiting items excluding busy slots. At or above up add at most step instances bounded by max. At or below down subtract at most step bounded by min. Require down below up. No new decision while unavailable, while a change is pending, or before cooldown from the prior decision. A queue oscillating across thresholds can still cause repeated actions.
+
+Starting capacity becomes eligible only on startup completion. Scale-down removes admission capacity immediately. The reduced pool inherits the FIFO. Grandfathered busy operations retain their scheduled releases even beyond drain. A draining instance stops incurring cost at the removed transition after the drain delay. This is an aggregate capacity and accounting model with no assignment of individual jobs to pods. A pending scale-up can complete during outage while effective admission capacity remains zero.
+
+The timeline includes decision amount, pending count, draining count, committed instance count, busy slots and target slots. Frequency equals decisions divided by elapsed simulation seconds. Saturated ms integrates positive effective capacity with active at or above the target. Instance-ms integrates committed plus starting and draining counts. Scaled pool cost equals instance-ms × user unitCost / 1000. This separate metric covers only that pool. Phase 4 static cost remains a configured resource inventory. Avoid summing overlapping costs.

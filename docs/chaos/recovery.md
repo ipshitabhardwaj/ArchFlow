@@ -1,0 +1,7 @@
+# Infrastructure versus service recovery
+
+An outage becomes unavailable at start, recovering at start + duration during any restart delay, and physically restored after restart. Other incident kinds end after duration. A recovery pumps eligible FIFO work, leaving residual waits, pending retries, cache misses and breaker cooldowns observable. Health eligibility can lag physical recovery. Restoring a component never directly edits throughput.
+
+Global restoration is the actual last restore across the complete schedule. An experiment ending before this transition has no observed global restoration. Service recovery uses recorded post-restoration bins and requires sustain consecutive full bins meeting both minimum terminal success fraction and minimum successful exits per virtual second. The confirmation timestamp is the right edge of the final qualifying bin. Delay subtracts physical restoration. A partial bin immediately after restoration cannot qualify. A later loss of a sustained streak counts as a relapse. This criterion may impose a confirmation delay even with uninterrupted service.
+
+With no incident, missing qualifying bins or censored restoration, no recovery time is invented. For a flash workload without an explicit fault, use the throughput, queue and capacity trajectory. The recovery statistic is undefined. Whole-run success latency and rejection objectives remain independent of sustained interval criteria. Logical recovery of an asynchronous pipeline does not establish that its jobs have caught up.

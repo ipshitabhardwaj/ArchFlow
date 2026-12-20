@@ -1,0 +1,44 @@
+[
+  {
+    "anchor": "s.tokens < n.cost",
+    "replacement": "s.tokens <= n.cost",
+    "failures": [
+      "virtual bucket refills exactly at one token"
+    ]
+  },
+  {
+    "anchor": "t > this.now) break",
+    "replacement": "t >= this.now) break",
+    "failures": [
+      "cold cache fills once, hits update LRU, zero processing and boundary expiration"
+    ]
+  },
+  {
+    "anchor": "retry < policy.retries",
+    "replacement": "retry <= policy.retries",
+    "failures": [
+      "timeouts continue consuming service, retry stops on logical success"
+    ]
+  },
+  {
+    "anchor": "!left || (n.join === \"first\" && x === \"success\"",
+    "replacement": "!left || (n.join === \"all\" && x === \"success\"",
+    "failures": [
+      "racing fan success ignores late failures while all waits for failure"
+    ]
+  },
+  {
+    "anchor": "worker.gauge.fifo.size >= n.capacity",
+    "replacement": "worker.gauge.fifo.size > n.capacity",
+    "failures": [
+      "parallel maximum, per child conservation and exact FIFO"
+    ]
+  },
+  {
+    "anchor": "if (waiting && n.coalesce)",
+    "replacement": "if (false && waiting && n.coalesce)",
+    "failures": [
+      "cold cache fills once, hits update LRU, zero processing and boundary expiration"
+    ]
+  }
+]

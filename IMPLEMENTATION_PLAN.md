@@ -1,5 +1,9 @@
 # Implementation gates
 
+## Phase 5 review boundary
+
+The [resilience milestone](docs/phase-5-report.md) requires the local Phase 4 checkpoint and unchanged legacy behavior, strict opt-in schedules, explicit resource ownership through disruption, deterministic routing and scaling, sustained recovery criteria, browser and Node equivalence and reproducible performance measurements. Verify with exact fixtures, at least 1,500 independent differential trials, mutation checks, scoped coverage and all earlier gates. The major risks are duplicate release, stale admissions, ambiguous ties, unobserved recovery and biased comparisons. Stop at Phase 5. Previous roadmap references to other features do not expand this scope.
+
 ## Phase 4 review boundary
 
 The [experiment report](docs/phase-4-report.md) covers eight stages. Preserve the Phase 3 checkpoint and reproduce earlier gates, then probe distributed partial termination. Validate snapshot immutability, archival migration and bounded Worker ownership before comparing seeds. Check statistics and sweep grids against independent fixtures. Run counterfactuals and eight real suites before reviewing observability and reports. Require the production Chrome workflows, numerical parity, measured resources and the full repository check. Key risks include selection bias, censored work, stale messages, partial grids and browser quotas. Stop for review here. Earlier roadmap references to comparison now fall within this milestone. Fault scheduling remains deferred.

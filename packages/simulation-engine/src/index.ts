@@ -1,4 +1,5 @@
 export * from "./distributed.js";
+export type { Resilience } from "./infrastructure.js";
 import {
   parseManifest,
   type Snapshot,

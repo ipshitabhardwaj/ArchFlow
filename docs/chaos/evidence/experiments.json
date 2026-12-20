@@ -1,0 +1,42 @@
+{
+  "chrome": "159.0.8154.59",
+  "node": "v22.20.0",
+  "errors": [],
+  "timings": {
+    "single": 406.53639999999996,
+    "threeSeeds": 346.28639999999996,
+    "sweep": 955.3408999999992,
+    "commerce0": 967.0213999999996,
+    "commerce1": 1568.000899999999,
+    "chart": 89.67709999999897,
+    "capacitySuite": 1090.6717000000026,
+    "large": 6307.113500000003,
+    "cancel": 215.1215000000011
+  },
+  "samples": [
+    {
+      "heap": 15564227,
+      "usage": null,
+      "active": 0
+    },
+    {
+      "heap": 24432893,
+      "usage": null,
+      "active": 0
+    }
+  ],
+  "largeEvents": 1265694,
+  "monitor": {
+    "active": 0,
+    "max": 2,
+    "started": 23,
+    "ticks": 894,
+    "maxGap": 72.60000002384186,
+    "p95Gap": 28.599999994039536
+  },
+  "storage": {
+    "count": 25,
+    "bytes": 1556777,
+    "version": 2
+  }
+}

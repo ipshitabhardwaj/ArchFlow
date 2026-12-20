@@ -41,6 +41,7 @@ export function capacity(list: Trial[]) {
     const key = JSON.stringify([
       variant(m, [{ axis: "rate", value: 1 }]),
       s.engine,
+      s.chaos,
       s.seeds,
       s.slo,
     ]);
@@ -90,6 +91,8 @@ export function pareto(list: Trial[], min: Key, max: Key) {
     list.some(
       (t) =>
         !comparable(a, t) ||
+        ([min, max].includes("scaledCost") &&
+          a.spec.chaos?.scale?.unitCost !== t.spec.chaos?.scale?.unitCost) ||
         ([min, max].includes("cost") &&
           JSON.stringify(t.spec.cost) !== JSON.stringify(a.spec.cost)),
     )

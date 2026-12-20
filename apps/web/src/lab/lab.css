@@ -231,3 +231,48 @@
     border-bottom: 1px solid var(--border);
   }
 }
+.lab .chaos {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.lab .chaos > label {
+  padding: 6px 0;
+  color: #b9c0ff;
+}
+.lab .markers {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-height: 136px;
+  overflow: auto;
+}
+.lab .markers button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font: 12px var(--mono);
+}
+.lab .bars {
+  display: flex;
+  gap: 2px;
+  height: 122px;
+  border-bottom: 1px solid var(--border);
+}
+.lab .bars button {
+  padding: 0;
+  border: none;
+  background: #1b202d;
+  min-width: 2px;
+  align-items: end;
+  border-radius: 0;
+}
+.lab .bars button[aria-pressed="true"] {
+  outline: 2px solid #9ba4ff;
+}
+.lab .bars i {
+  display: block;
+  width: 100%;
+}
+.lab .chaos .warn {
+  max-height: 80px;
+  overflow: auto;
+}

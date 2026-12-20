@@ -31,6 +31,20 @@ export function Comparison({ list }: { list: Trial[] }) {
   return (
     <>
       <h2>Comparison</h2>
+      {list.some((t) => t.spec.chaos) && (
+        <p className="warn">
+          Resilience metrics use the configured bin criteria. Missing recovery
+          is censored. Inspect valid counts.{" "}
+          {list.some(
+            (t) =>
+              JSON.stringify(t.spec.chaos?.faults) !==
+              JSON.stringify(a.spec.chaos?.faults),
+          )
+            ? "Fault schedules differ. Effects are confounded."
+            : "Same scheduled faults."}{" "}
+          Paired seeds align external arrivals only.
+        </p>
+      )}
       <p>
         First selected run is the baseline. Values are replication means.
         Differences use full, comparable samples. CI uses paired differences for

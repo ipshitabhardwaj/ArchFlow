@@ -1,0 +1,142 @@
+{
+  "measurements": [
+    [
+      {
+        "version": "current",
+        "ms": 480.40190000000007,
+        "events": 246159
+      },
+      {
+        "version": "prior",
+        "ms": 668.8579,
+        "events": 246159
+      }
+    ],
+    [
+      {
+        "version": "prior",
+        "ms": 459.81950000000006,
+        "events": 246159
+      },
+      {
+        "version": "current",
+        "ms": 481.49559999999974,
+        "events": 246159
+      }
+    ],
+    [
+      {
+        "version": "current",
+        "ms": 450.7949999999996,
+        "events": 246159
+      },
+      {
+        "version": "prior",
+        "ms": 447.1768999999995,
+        "events": 246159
+      }
+    ],
+    [
+      {
+        "version": "prior",
+        "ms": 516.5739000000003,
+        "events": 246159
+      },
+      {
+        "version": "current",
+        "ms": 462.5654000000004,
+        "events": 246159
+      }
+    ],
+    [
+      {
+        "version": "current",
+        "ms": 440.71730000000025,
+        "events": 246159
+      },
+      {
+        "version": "prior",
+        "ms": 464.6326999999992,
+        "events": 246159
+      }
+    ],
+    [
+      {
+        "version": "prior",
+        "ms": 474.84279999999944,
+        "events": 246159
+      },
+      {
+        "version": "current",
+        "ms": 549.2289999999994,
+        "events": 246159
+      }
+    ]
+  ],
+  "hot": [
+    [
+      "(anonymous)",
+      172
+    ],
+    [
+      "call",
+      156
+    ],
+    [
+      "batch",
+      144
+    ],
+    [
+      "mark",
+      82
+    ],
+    [
+      "after",
+      82
+    ],
+    [
+      "random",
+      82
+    ],
+    [
+      "travel",
+      81
+    ],
+    [
+      "inc",
+      75
+    ],
+    [
+      "done",
+      67
+    ],
+    [
+      "release",
+      38
+    ],
+    [
+      "(garbage collector)",
+      38
+    ],
+    [
+      "run",
+      36
+    ],
+    [
+      "arrivals",
+      26
+    ],
+    [
+      "start",
+      24
+    ],
+    [
+      "serve",
+      18
+    ],
+    [
+      "stock",
+      14
+    ]
+  ]
+}

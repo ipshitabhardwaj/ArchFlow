@@ -33,6 +33,8 @@ export async function unpack(record: Stored) {
     t.reps.some(
       (r, i) =>
         r.seed !== t.spec.seeds[i] ||
+        (r.resilience?.bins.length ?? 0) > 200 ||
+        (r.resilience?.transitions.length ?? 0) > 512 ||
         r.series.length > limits.samples ||
         r.trace.length > limits.events,
     )
