@@ -459,7 +459,12 @@ try {
     async () => {
       for (const who of [owner, editor]) {
         await testid(who.page, "open-archives").click();
-        const row = who.page.locator('[data-testid^="archive-"]').first();
+        // Archive rows only: the toolbar button "Archive result" also starts with "archive-" (data-testid
+        // "archive-result"), so a bare prefix selector matches it first. Scope to the drawer and to table rows.
+        const row = who.page
+          .getByRole("dialog", { name: "Experiment archives" })
+          .locator('tr[data-testid^="archive-"]')
+          .first();
         await row.waitFor();
         assert.match(await row.innerText(), /client-submitted/);
         await row.getByTestId("verify").click();
