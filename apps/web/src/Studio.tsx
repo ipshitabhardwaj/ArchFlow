@@ -312,7 +312,8 @@ export default function Studio() {
         id="serial"
         explorerOpen={left}
         inspectorOpen={right}
-        dockSelf
+        dockHeight={height}
+        onDockHeight={resize}
         header={
           <>
             <Brand />

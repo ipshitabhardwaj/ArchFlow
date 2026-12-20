@@ -1,3 +1,12 @@
+import {
+  EmptyState,
+  LatencyBars,
+  Outcomes,
+  Panelhead,
+  Provenance,
+  Strip,
+  UtilBars,
+} from "./observe";
 import { useState } from "react";
 import {
   Activity,
@@ -232,33 +241,9 @@ export function Dock({
     run.manifest?.workload.durationMs ?? doc.model.workload.durationMs;
   const hot = r ? saturation(r) : [];
   const name = (id: string) => (run.names?.[id] ?? id) + " · " + id;
-  const metric = (k: string, v: string, unit = "") => (
-    <div key={k}>
-      <span>{k}</span>
-      <strong>
-        {v}
-        {v !== "—" && <small>{unit}</small>}
-      </strong>
-    </div>
-  );
   const open = height > 0;
   return (
-    <section className="dock" style={{ height: open ? height : 44 }}>
-      <div
-        className="resize"
-        role="separator"
-        aria-label="Resize observability"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowUp") resize(height + 30);
-          if (e.key === "ArrowDown") resize(height - 30);
-        }}
-        onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId))
-            resize(window.innerHeight - e.clientY);
-        }}
-      />
+    <section className="dock">
       <nav className="row">
         <div className="row tablist">
           {tabs.map((t, j) => {
@@ -313,30 +298,103 @@ export function Dock({
               </p>
             </fieldset>
           ) : !i ? (
-            <div className="empty">
-              <Activity />{" "}
+            <EmptyState
+              icon={<Activity />}
+              title={run.error ? "The run stopped" : "No measurements yet"}
+            >
               {run.error ??
                 "Run or step through a simulation to inspect measured data."}
-            </div>
+            </EmptyState>
           ) : tab === "Overview" ? (
             <>
-              <div className="overview">
-                <div className="stats">
-                  {metric("Throughput", fmt(w?.throughput), "req/s")}
-                  {metric("Offered", fmt(w?.offeredPerSecond), "req/s")}
-                  {metric("P95 latency", fmt(lat?.p95Ms), "ms")}
-                  {metric("Drop rate", percent(w?.dropRate))}
-                  {metric("In flight", fmt(g?.inFlight))}
-                  {metric("Generated", fmt(g?.generated))}
-                  {metric("Completed", fmt(g?.completed))}
-                  {metric("Dropped", fmt(g?.dropped))}
-                  {metric("Failed", fmt(g?.failed))}
-                  {metric("In transit", fmt(i.transit))}
+              <Strip
+                items={[
+                  { k: "Throughput", v: fmt(w?.throughput), unit: "req/s" },
+                  { k: "Offered", v: fmt(w?.offeredPerSecond), unit: "req/s" },
+                  { k: "P95 latency", v: fmt(lat?.p95Ms), unit: "ms" },
+                  {
+                    k: "Drop rate",
+                    v: percent(w?.dropRate),
+                    ...(w?.dropRate ? { tone: "bad" as const } : {}),
+                  },
+                  { k: "In flight", v: fmt(g?.inFlight) },
+                  { k: "Generated", v: fmt(g?.generated) },
+                  { k: "In transit", v: fmt(i.transit) },
+                ]}
+              />
+              <Provenance
+                parts={[
+                  r && w?.elapsedMs
+                    ? "Rates and latency: " +
+                      fmt(w.elapsedMs) +
+                      " ms observation window after warm-up"
+                    : "Counts cover the full run so far; rates and exact percentiles arrive on pause or finish",
+                  "virtual time " +
+                    seconds(i.nowMs) +
+                    " of " +
+                    seconds(duration),
+                  run.manifest?.semantics,
+                ]}
+              />
+              <div className="obs-grid">
+                <div>
+                  <Panelhead
+                    title="Cumulative requests"
+                    note="full run, per sample"
+                  />
+                  <Chart
+                    points={run.samples}
+                    warm={run.manifest!.workload.warmupMs}
+                  />
                 </div>
-                <Chart
-                  points={run.samples}
-                  warm={run.manifest!.workload.warmupMs}
-                />
+                <div>
+                  <Panelhead
+                    title="Success latency"
+                    note="observation window"
+                  />
+                  {lat ? (
+                    <LatencyBars
+                      rows={[
+                        { k: "mean", v: lat.meanMs },
+                        { k: "P50", v: lat.p50Ms },
+                        { k: "P95", v: lat.p95Ms },
+                        { k: "P99", v: lat.p99Ms },
+                        { k: "max", v: lat.maxMs },
+                      ]}
+                    />
+                  ) : (
+                    <small>Available after pause or finish.</small>
+                  )}
+                </div>
+                <div>
+                  <Panelhead title="Request outcomes" note="full run" />
+                  <Outcomes
+                    total={g?.generated ?? 0}
+                    parts={[
+                      { k: "completed", v: g?.completed ?? 0, tone: "ok" },
+                      { k: "dropped", v: g?.dropped ?? 0, tone: "bad" },
+                      { k: "failed", v: g?.failed ?? 0, tone: "warn" },
+                      { k: "in flight", v: g?.inFlight ?? 0, tone: "info" },
+                    ]}
+                  />
+                </div>
+                {r && (
+                  <div>
+                    <Panelhead
+                      title="Utilization"
+                      note="time-weighted · dashed line = 90 %"
+                    />
+                    <UtilBars
+                      focus={focus}
+                      rows={r.components.map((c) => ({
+                        id: c.id,
+                        label: run.names?.[c.id] ?? c.id,
+                        value: c.utilization,
+                        note: c.id,
+                      }))}
+                    />
+                  </div>
+                )}
               </div>
               {r && w && lat ? (
                 <>
@@ -380,6 +438,32 @@ export function Dock({
             </>
           ) : tab === "Components" ? (
             <>
+              {r && (
+                <div className="obs-grid">
+                  <div>
+                    <Panelhead
+                      title="Mean queue depth"
+                      note="observation window · requests"
+                    />
+                    <LatencyBars
+                      unit=""
+                      rows={r.components.map((c) => ({
+                        k: run.names?.[c.id] ?? c.id,
+                        v: c.meanDepth,
+                      }))}
+                    />
+                  </div>
+                  <div>
+                    <Panelhead title="Mean wait" note="observation window" />
+                    <LatencyBars
+                      rows={r.components.map((c) => ({
+                        k: run.names?.[c.id] ?? c.id,
+                        v: c.meanWaitMs,
+                      }))}
+                    />
+                  </div>
+                </div>
+              )}
               <table>
                 <thead>
                   <tr>

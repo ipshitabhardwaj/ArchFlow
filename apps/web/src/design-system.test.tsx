@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { CATEGORIES, Glyph, Meter, Pips, Split, type InfraKind } from "./infra";
 import { Brand } from "./shell";
+import { LatencyBars, Outcomes, Timeline, UtilBars } from "./observe";
 
 describe("infrastructure components", () => {
   const kinds = CATEGORIES.flatMap((c) => c.kinds);
@@ -42,5 +43,60 @@ describe("infrastructure components", () => {
     expect(h).toContain("arch");
     expect(h).toContain("flow");
     expect(h).not.toContain("<img");
+  });
+});
+
+describe("observability components", () => {
+  test("a missing measurement renders as a dash and an empty bar, never zero", () => {
+    const h = renderToStaticMarkup(
+      <LatencyBars
+        rows={[
+          { k: "P95", v: null },
+          { k: "P50", v: 4 },
+        ]}
+      />,
+    );
+    expect(h).toContain("—");
+    expect(h).toContain('style="width:0"');
+    expect(h).toContain("width:100%");
+  });
+  test("utilization is clamped to the 0-100 scale and flags saturation", () => {
+    const h = renderToStaticMarkup(
+      <UtilBars
+        rows={[
+          { id: "a", label: "a", value: 1.4 },
+          { id: "b", label: "b", value: 0.5 },
+        ]}
+      />,
+    );
+    expect(h).toContain('aria-valuenow="100"');
+    expect(h).toContain("util hot");
+    expect(h).toContain('aria-valuenow="50"');
+  });
+  test("outcomes never claim more than the total and report the unresolved remainder", () => {
+    const h = renderToStaticMarkup(
+      <Outcomes
+        total={10}
+        parts={[
+          { k: "ok", v: 6, tone: "ok" },
+          { k: "bad", v: 1, tone: "bad" },
+        ]}
+      />,
+    );
+    expect(h).toContain("unresolved");
+    expect(h).toContain("width:60%");
+  });
+  test("the timeline places each recorded event at its recorded time only", () => {
+    const h = renderToStaticMarkup(
+      <Timeline
+        marks={[
+          { row: "web", at: 10, label: "enter" },
+          { row: "db", at: 30, label: "done" },
+        ]}
+      />,
+    );
+    expect(h).toContain("left:0%");
+    expect(h).toContain("left:100%");
+    expect(renderToStaticMarkup(<Timeline marks={[]} />)).toBe("");
   });
 });

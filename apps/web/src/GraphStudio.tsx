@@ -49,6 +49,16 @@ import type { Control } from "./distributed.worker";
 import { Btn, Pick, Field } from "./ui";
 import { Brand, NavTabs, ThemeButton } from "./shell";
 import { Workspace } from "./workspace";
+import {
+  EmptyState,
+  LatencyBars,
+  Outcomes,
+  Panelhead,
+  Provenance,
+  Strip,
+  Timeline,
+  UtilBars,
+} from "./observe";
 import { useColors } from "./theme";
 import { CATEGORIES, Glyph, Meter, Pips, Split } from "./infra";
 import type { CollabState, Peer } from "./collab/useCollab";
@@ -438,81 +448,162 @@ function Panel({
       <div className="panel">
         {tab === "Overview" ? (
           <>
-            <div className="stats">
-              {Object.entries({
-                "Offered /s": r.offered,
-                "Success /s": r.throughput,
-                "Attempts started /s": r.physical,
-                "Loss %": r.loss === null ? null : r.loss * 100,
-                "In flight": r.stock.roots,
-                "P95 ms": r.latency.p95Ms,
-                Retries: v.retries,
-                "Timed out": v.timedOut,
-                "Jobs acked": v.acked,
-                "Outstanding jobs": r.stock.jobs,
-              }).map(([k, x]) => (
-                <div key={k}>
-                  <span>{k}</span>
-                  <strong>{fmt(x)}</strong>
-                </div>
-              ))}
+            <Strip
+              items={[
+                { k: "Offered", v: fmt(r.offered), unit: "/s" },
+                { k: "Success", v: fmt(r.throughput), unit: "/s" },
+                { k: "Attempts started", v: fmt(r.physical), unit: "/s" },
+                {
+                  k: "Loss",
+                  v: fmt(r.loss === null ? null : r.loss * 100),
+                  unit: "%",
+                  ...(r.loss ? { tone: "bad" as const } : {}),
+                },
+                { k: "P95", v: fmt(r.latency.p95Ms), unit: "ms" },
+                { k: "In flight", v: fmt(r.stock.roots) },
+                { k: "Outstanding jobs", v: fmt(r.stock.jobs) },
+                { k: "Amplification", v: fmt(r.amplification), unit: "×" },
+              ]}
+            />
+            <Provenance
+              parts={[
+                "Rates and latency: " +
+                  fmt(r.elapsed) +
+                  " ms observation window",
+                "virtual time " + fmt(r.now) + " ms",
+                fmt(r.processed) + " events",
+                r.version,
+                r.reason === "horizon"
+                  ? "complete"
+                  : "partial · " + (r.reason ?? "paused"),
+                "seed " + r.manifest.seed,
+              ]}
+            />
+            <div className="obs-grid">
+              <div>
+                <Panelhead
+                  title="Success latency"
+                  note="ms · observation window"
+                />
+                <LatencyBars
+                  rows={[
+                    { k: "mean", v: r.latency.meanMs },
+                    { k: "P50", v: r.latency.p50Ms },
+                    { k: "P95", v: r.latency.p95Ms },
+                    { k: "P99", v: r.latency.p99Ms },
+                    { k: "max", v: r.latency.maxMs },
+                  ]}
+                />
+              </div>
+              <div>
+                <Panelhead title="Root outcomes" note="observation window" />
+                <Outcomes
+                  total={v.roots}
+                  parts={[
+                    { k: "success", v: v.success, tone: "ok" },
+                    { k: "rejected", v: v.rejected, tone: "bad" },
+                    { k: "failed", v: v.failed, tone: "warn" },
+                    { k: "timed out", v: v.timedOut, tone: "info" },
+                  ]}
+                />
+              </div>
+              <div>
+                <Panelhead
+                  title="Utilization"
+                  note="time-weighted · dashed line = 90 %"
+                />
+                <UtilBars
+                  focus={select}
+                  rows={r.components
+                    .filter((m) => m.slots)
+                    .map((m) => ({
+                      id: m.id,
+                      label: m.id,
+                      value: m.utilization,
+                    }))}
+                />
+              </div>
             </div>
             <p>
-              Measured {fmt(r.elapsed)} ms · {fmt(v.success)} successful ·{" "}
-              {fmt(v.rejected)} rejected · {fmt(v.failed)} failed ·{" "}
-              {fmt(v.attempts)} attempts · {fmt(r.amplification)}× · mean job{" "}
-              {fmt(r.meanJobMs)} ms · dead letters {v.dead} · in-flight and
-              outstanding counts are current.
+              {fmt(v.success)} successful · {fmt(v.rejected)} rejected ·{" "}
+              {fmt(v.failed)} failed · {fmt(v.attempts)} attempts · mean job{" "}
+              {fmt(r.meanJobMs)} ms · retries {fmt(v.retries)} · jobs acked{" "}
+              {fmt(v.acked)} · dead letters {v.dead}. In-flight and outstanding
+              counts are current.
             </p>
           </>
         ) : tab === "Stations" ? (
-          <table>
-            <thead>
-              <tr>
-                {[
-                  "Node",
-                  "Busy",
-                  "Queue",
-                  "Util. %",
-                  "Wait ms",
-                  "Window events and routing",
-                ].map((x) => (
-                  <th key={x}>{x}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {r.components.map((m) => (
-                <tr key={m.id}>
-                  <td>
-                    <button onClick={() => select(m.id)}>{m.id}</button>
-                  </td>
-                  <td>{m.slots ? m.active + "/" + m.slots : "—"}</td>
-                  <td>{m.slots ? m.queued : "—"}</td>
-                  <td>
-                    {fmt(m.utilization === null ? null : m.utilization * 100)}
-                  </td>
-                  <td>{fmt(m.meanWait)}</td>
-                  <td style={{ whiteSpace: "normal" }}>
-                    {Object.entries({
-                      ...m.counts,
-                      ...Object.fromEntries(
-                        Object.entries(m.routes).map(([k, x]) => ["→ " + k, x]),
-                      ),
-                    })
-                      .map(([k, x]) => k + " " + fmt(x))
-                      .join(" · ")}
-                    {m.kind === "cache" &&
-                      " · hit ratio " +
-                        fmt(m.hitRatio, 4) +
-                        " · live keys " +
-                        m.liveKeys}
-                    {m.kind === "breaker" && " · open ms " + fmt(m.openMs)}
-                  </td>
+          <>
+            <div className="obs-grid">
+              <div>
+                <Panelhead title="Mean wait" note="ms · observation window" />
+                <LatencyBars
+                  rows={r.components
+                    .filter((m) => m.slots)
+                    .map((m) => ({ k: m.id, v: m.meanWait }))}
+                />
+              </div>
+              <div>
+                <Panelhead title="Queue now" note="requests · instantaneous" />
+                <LatencyBars
+                  unit=""
+                  rows={r.components
+                    .filter((m) => m.slots)
+                    .map((m) => ({ k: m.id, v: m.queued }))}
+                />
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  {[
+                    "Node",
+                    "Busy",
+                    "Queue",
+                    "Util. %",
+                    "Wait ms",
+                    "Window events and routing",
+                  ].map((x) => (
+                    <th key={x}>{x}</th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {r.components.map((m) => (
+                  <tr key={m.id}>
+                    <td>
+                      <button onClick={() => select(m.id)}>{m.id}</button>
+                    </td>
+                    <td>{m.slots ? m.active + "/" + m.slots : "—"}</td>
+                    <td>{m.slots ? m.queued : "—"}</td>
+                    <td>
+                      {fmt(m.utilization === null ? null : m.utilization * 100)}
+                    </td>
+                    <td>{fmt(m.meanWait)}</td>
+                    <td style={{ whiteSpace: "normal" }}>
+                      {Object.entries({
+                        ...m.counts,
+                        ...Object.fromEntries(
+                          Object.entries(m.routes).map(([k, x]) => [
+                            "→ " + k,
+                            x,
+                          ]),
+                        ),
+                      })
+                        .map(([k, x]) => k + " " + fmt(x))
+                        .join(" · ")}
+                      {m.kind === "cache" &&
+                        " · hit ratio " +
+                          fmt(m.hitRatio, 4) +
+                          " · live keys " +
+                          m.liveKeys}
+                      {m.kind === "breaker" && " · open ms " + fmt(m.openMs)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         ) : tab === "Trace" ? (
           <>
             <div className="row">
@@ -529,6 +620,21 @@ function Panel({
                 showing up to 250 matching rows · virtual ms
               </small>
             </div>
+            {(() => {
+              const id = root || String(r.trace[0]?.root ?? "");
+              const marks = r.trace
+                .filter((e) => String(e.root) === id)
+                .map((e) => ({ row: e.node, at: e.at, label: e.event }));
+              return marks.length ? (
+                <>
+                  <Panelhead
+                    title={"Request #" + id + " event timeline"}
+                    note="virtual ms · one marker per recorded event"
+                  />
+                  <Timeline marks={marks} pick={select} />
+                </>
+              ) : null;
+            })()}
             {events.slice(0, 250).map((e, i) => (
               <button
                 className="pathRow"
@@ -1368,6 +1474,13 @@ export function GraphStudio({
               if (!stale) choose(id);
             }}
           />
+        ) : info ? (
+          <EmptyState
+            title={phase === "Running" ? "Run in progress" : "No result yet"}
+          >
+            Measured rates, latency and per-component results arrive when the
+            run is paused or finishes. Nothing is estimated before then.
+          </EmptyState>
         ) : null
       }
       status={

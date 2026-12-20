@@ -121,7 +121,8 @@ export function Workspace({
   inspector,
   dock,
   status,
-  dockSelf = false,
+  dockHeight,
+  onDockHeight,
   explorerOpen = true,
   inspectorOpen = true,
   children,
@@ -135,7 +136,9 @@ export function Workspace({
   inspector?: ReactNode;
   dock?: ReactNode;
   status?: ReactNode;
-  dockSelf?: boolean;
+  /** Controlled results-dock height in px (0 = collapsed). Omit for the persisted, built-in dock chrome. */
+  dockHeight?: number;
+  onDockHeight?: (n: number) => void;
   explorerOpen?: boolean;
   inspectorOpen?: boolean;
   children: ReactNode;
@@ -208,10 +211,27 @@ export function Workspace({
           </>
         )}
       </div>
-      {dock != null && dockSelf && (
-        <section className="ws-dock self">{dock}</section>
+      {dock != null && dockHeight !== undefined && (
+        <section className="ws-dock" aria-label="Observability">
+          {dockHeight > 0 && (
+            <Splitter
+              axis="y"
+              invert
+              value={dockHeight}
+              range={LIMITS.d}
+              label="Resize observability panel"
+              onChange={(d) => onDockHeight?.(d)}
+            />
+          )}
+          <div
+            className="ws-dockbody"
+            style={dockHeight > 0 ? { height: dockHeight + 44 } : undefined}
+          >
+            {dock}
+          </div>
+        </section>
       )}
-      {dock != null && !dockSelf && (
+      {dock != null && dockHeight === undefined && (
         <section
           className={"ws-dock" + (s.dockOpen ? "" : " closed")}
           aria-label="Observability"
