@@ -255,7 +255,7 @@ describe("placement audit", () => {
 
   test("slot geometry covers the rendered component size, and crowds of additions stay apart", () => {
     const css = readFileSync(
-      new URL("../apps/web/src/distributed.css", import.meta.url),
+      new URL("../apps/web/src/redesign.css", import.meta.url),
       "utf8",
     );
     const w = Number(/\.infra\s*\{[^}]*?width:\s*(\d+)px/s.exec(css)?.[1]);

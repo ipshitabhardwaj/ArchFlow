@@ -15,10 +15,10 @@
 import type { Pos } from "./bind.js";
 
 export const STEP_X = 276;
-export const STEP_Y = 176;
+export const STEP_Y = 204;
 /** Approximate rendered size of a component, used only to decide whether two slots overlap. */
 export const BOX_W = 240;
-export const BOX_H = 140;
+export const BOX_H = 180;
 
 type P = { x: number; y: number };
 const hits = (a: P, b: P) =>

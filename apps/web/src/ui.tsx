@@ -7,12 +7,13 @@ import {
 } from "react";
 import { UsersRound, Server, Database, ChevronDown, X } from "lucide-react";
 import type { Kind } from "./editor";
+import { Glyph } from "./infra";
 export const icons = { client: UsersRound, app: Server, sql: Database };
+const serialGlyph = { client: "source", app: "app", sql: "sql" } as const;
 export function Tile({ kind }: { kind: Kind }) {
-  const Icon = icons[kind];
   return (
     <span className={"tile " + kind}>
-      <Icon size={19} />
+      <Glyph kind={serialGlyph[kind]} size={19} />
     </span>
   );
 }

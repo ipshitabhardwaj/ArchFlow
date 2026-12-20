@@ -5,6 +5,7 @@ import {
   Position,
   Background,
   Controls,
+  MiniMap,
   MarkerType,
   useReactFlow,
   useViewport,
@@ -13,17 +14,6 @@ import {
   applyNodeChanges,
 } from "@xyflow/react";
 import {
-  Server,
-  Database,
-  GitFork,
-  Shuffle,
-  Layers3,
-  ListOrdered,
-  Cloud,
-  Shield,
-  Power,
-  UsersRound,
-  Workflow,
   Undo2,
   Redo2,
   Upload,
@@ -35,12 +25,13 @@ import {
   Square,
   PanelLeft,
   PanelRight,
+  ChevronDown,
+  Map as MapIcon,
 } from "lucide-react";
 import { z } from "zod";
 import {
   scenario,
   cases,
-  graphNode,
   parseGraph,
   component,
   distributedSchema,
@@ -56,6 +47,9 @@ import type {
 } from "@archflow/simulation-engine";
 import type { Control } from "./distributed.worker";
 import { Btn, Pick, Field } from "./ui";
+import { Brand, NavTabs, ThemeButton } from "./shell";
+import { useColors } from "./theme";
+import { CATEGORIES, Glyph, Meter, Pips, Split } from "./infra";
 import type { CollabState, Peer } from "./collab/useCollab";
 // Subpath import: placement has no Yjs dependency, so the local studio does not pull the collaboration runtime in.
 import { placeNew } from "@archflow/collab/placement";
@@ -74,20 +68,6 @@ const names = {
   bucket: "Rate limiter",
   breaker: "Circuit breaker",
   fan: "Fan out",
-};
-const icons = {
-  source: UsersRound,
-  app: Server,
-  balance: Shuffle,
-  cache: Layers3,
-  sql: Database,
-  replicas: Workflow,
-  queue: ListOrdered,
-  worker: Server,
-  external: Cloud,
-  bucket: Shield,
-  breaker: Power,
-  fan: GitFork,
 };
 type Kind = keyof typeof names;
 const docSchema = z.strictObject({
@@ -120,7 +100,7 @@ function layout(g: Graph): Doc {
       return {
         id: n.id,
         x: at(n.id) * 276,
-        y: (row.indexOf(n) - (row.length - 1) / 2) * 176,
+        y: (row.indexOf(n) - (row.length - 1) / 2) * 204,
       };
     }),
   };
@@ -192,7 +172,6 @@ type Block = Node<
   "infra"
 >;
 function Infra({ data: { n, m, peers = [] } }: NodeProps<Block>) {
-  const Icon = icons[n.kind];
   const caption =
     "slots" in n
       ? n.slots +
@@ -212,9 +191,16 @@ function Infra({ data: { n, m, peers = [] } }: NodeProps<Block>) {
                 : n.kind === "breaker"
                   ? n.threshold + " failures"
                   : "Workload";
+  // Every indicator below is drawn from a measurement of the run on screen (m); with no run, only configuration shows.
+  const util = m && m.slots ? m.utilization : null;
+  const hot = util != null && util >= 0.9;
+  const open = n.kind === "breaker" && m?.breaker === "open";
+  const state = hot ? " hot" : open ? " open" : "";
+  const refused =
+    m && (m.counts.rejected ?? 0) > 0 ? (m.counts.rejected ?? 0) : 0;
   return (
     <div
-      className={"infra " + n.kind}
+      className={"infra " + n.kind + state}
       data-testid={"infra-" + n.id}
       style={
         peers.length
@@ -238,25 +224,76 @@ function Infra({ data: { n, m, peers = [] } }: NodeProps<Block>) {
           id={n.kind === "worker" ? "consume" : "call"}
         />
       )}
-      <div className="row">
-        <Icon />
-        <b>{names[n.kind]}</b>
+      <div className="head">
+        <span className="tile">
+          <Glyph kind={n.kind} />
+        </span>
+        <span className="titles">
+          <b>{names[n.kind]}</b>
+          <code>{n.id}</code>
+        </span>
       </div>
-      <code>{n.id}</code>
-      <span>{caption}</span>
+      <span className="cap">{caption}</span>
       {m && (
-        <strong>
-          {n.kind === "cache"
-            ? fmt(m.counts.hits ?? 0) + " hits"
-            : n.kind === "queue"
-              ? fmt(m.counts.acks ?? 0) + " acked"
-              : n.kind === "breaker"
-                ? m.breaker
-                : m.slots
-                  ? fmt(m.utilization == null ? null : m.utilization * 100) +
-                    "% busy"
-                  : fmt(m.counts.calls ?? 0) + " calls"}
-        </strong>
+        <div className="gauge">
+          {m.slots ? (
+            <>
+              <div className="line">
+                <Pips total={m.slots} busy={m.active} />
+                <strong>{fmt(util == null ? null : util * 100)}% busy</strong>
+              </div>
+              <Meter
+                value={util ?? 0}
+                tone={hot ? "hot" : ""}
+                label={n.id + " utilization"}
+              />
+            </>
+          ) : n.kind === "cache" ? (
+            <>
+              <div className="line">
+                <span>{fmt(m.counts.hits ?? 0)} hits</span>
+                <strong>
+                  {m.hitRatio == null ? "–" : fmt(m.hitRatio * 100) + "% hit"}
+                </strong>
+              </div>
+              <Meter value={m.hitRatio ?? 0} label={n.id + " hit ratio"} />
+            </>
+          ) : n.kind === "queue" ? (
+            <>
+              <div className="line">
+                <span>{fmt(m.counts.acks ?? 0)} acked</span>
+                <strong>
+                  {m.queued}/{n.capacity} queued
+                </strong>
+              </div>
+              <Meter
+                value={n.capacity ? m.queued / n.capacity : 0}
+                n={20}
+                tone={refused ? "hot" : ""}
+                label={n.id + " queue fill"}
+              />
+            </>
+          ) : n.kind === "breaker" ? (
+            <div className="line">
+              <span>{fmt(m.counts.calls ?? 0)} calls</span>
+              <strong className={"state " + m.breaker}>{m.breaker}</strong>
+            </div>
+          ) : n.kind === "balance" ? (
+            <>
+              <div className="line">
+                <span>{fmt(m.counts.calls ?? 0)} calls</span>
+              </div>
+              <Split routes={m.routes} />
+            </>
+          ) : (
+            <div className="line">
+              <span>{fmt(m.counts.calls ?? 0)} calls</span>
+            </div>
+          )}
+          {refused > 0 && (
+            <span className="refused">{fmt(refused)} refused</span>
+          )}
+        </div>
       )}
       {ports(n.kind).map((port, i) => (
         <Handle
@@ -264,6 +301,7 @@ function Infra({ data: { n, m, peers = [] } }: NodeProps<Block>) {
           id={port}
           type="source"
           title={port}
+          className={"port-" + port}
           position={Position.Right}
           style={{ top: n.kind === "replicas" ? (i ? "70%" : "30%") : "50%" }}
         />
@@ -563,6 +601,80 @@ function CursorLayer({ peers }: { peers: Peer[] }) {
     </div>
   );
 }
+const plural = (n: number) => (n === 1 ? "component" : "components");
+function Library({
+  locked,
+  hasSource,
+  add,
+}: {
+  locked: boolean;
+  hasSource: boolean;
+  add: (kind: Kind) => void;
+}) {
+  const [shut, setShut] = useState<Record<string, boolean>>({});
+  const [q, setQ] = useState("");
+  const want = q.trim().toLowerCase();
+  return (
+    <div className="library">
+      <input
+        type="search"
+        aria-label="Filter components"
+        placeholder="Filter components"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      {CATEGORIES.map((c) => {
+        const kinds = c.kinds.filter(
+          (k) =>
+            !want ||
+            names[k].toLowerCase().includes(want) ||
+            c.label.toLowerCase().includes(want),
+        );
+        if (!kinds.length) return null;
+        const open = !shut[c.id] || !!want;
+        return (
+          <section key={c.id} className="cat">
+            <button
+              className="cathead"
+              aria-expanded={open}
+              aria-controls={"cat-" + c.id}
+              onClick={() => setShut({ ...shut, [c.id]: open })}
+            >
+              <ChevronDown className={open ? "" : "shut"} />
+              {c.label}
+              <small>
+                {kinds.length} {plural(kinds.length)}
+              </small>
+            </button>
+            {open && (
+              <div id={"cat-" + c.id} className="items">
+                {kinds.map((kind) => (
+                  <button
+                    key={kind}
+                    className="item"
+                    aria-label={names[kind]}
+                    disabled={locked || (kind === "source" && hasSource)}
+                    onClick={() => add(kind)}
+                    title={
+                      kind === "source" && hasSource
+                        ? "A graph has one traffic source"
+                        : "Add " + names[kind].toLowerCase()
+                    }
+                  >
+                    <span className="tile">
+                      <Glyph kind={kind} />
+                    </span>
+                    {names[kind]}
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
 export function GraphStudio({
   collab,
   bar,
@@ -594,10 +706,58 @@ export function GraphStudio({
   const [result, R] = useState<DistributedResult>(),
     [info, I] = useState<Info>(),
     [phase, status] = useState("Idle");
+  const col = useColors();
+  const canvasEl = useRef<HTMLElement>(null);
+  const [mini, setMini] = useState(() => {
+    try {
+      return localStorage.getItem("archflow.minimap") !== "off";
+    } catch {
+      return true;
+    }
+  });
+  const [corner, setCorner] = useState<"br" | "tr" | "tl" | null>("br");
   const [left, L] = useState(true),
     [right, D] = useState(true),
     [blocks, B] = useState<Block[]>([]);
   const cursorAt = useRef(0);
+  // The minimap sits in the first canvas corner where it covers no component, and hides itself if none is free.
+  const place = () => {
+    const c = canvasEl.current;
+    if (!c) return;
+    const box = c.getBoundingClientRect();
+    const nodes = [...c.querySelectorAll(".react-flow__node")].map((e) =>
+      e.getBoundingClientRect(),
+    );
+    const W = 176,
+      H = 116,
+      M = 12;
+    const spots = {
+      br: { l: box.right - W - M, t: box.bottom - H - M },
+      tr: { l: box.right - W - M, t: box.top + 52 },
+      tl: { l: box.left + M, t: box.top + M },
+    } as const;
+    const free = (["br", "tr", "tl"] as const).find((k) => {
+      const s = spots[k];
+      return !nodes.some(
+        (r) =>
+          r.right > s.l - 8 &&
+          r.left < s.l + W + 8 &&
+          r.bottom > s.t - 8 &&
+          r.top < s.t + H + 8,
+      );
+    });
+    setCorner(free ?? null);
+  };
+  useEffect(() => {
+    if (!mini) return;
+    const id = requestAnimationFrame(place);
+    const ro = new ResizeObserver(() => requestAnimationFrame(place));
+    if (canvasEl.current) ro.observe(canvasEl.current);
+    return () => {
+      cancelAnimationFrame(id);
+      ro.disconnect();
+    };
+  });
   const flow = useReactFlow(),
     file = useRef<HTMLInputElement>(null);
   const channel = useRef<{
@@ -857,18 +1017,12 @@ export function GraphStudio({
   return (
     <main className="graph">
       <header className="top row">
-        <div className="brand row">
-          <Workflow />
-          ArchFlow
-        </div>
-        {!collab && (
-          <a className="link" href="./">
-            Serial studio
-          </a>
-        )}
-        <a className="link" href="?lab&source=distributed">
-          Experiments
-        </a>
+        <Brand />
+        <NavTabs
+          current="distributed"
+          lab="distributed"
+          hide={collab ? ["serial", "distributed"] : []}
+        />
         <i />
         <fieldset disabled={locked} hidden={!!collab}>
           <Pick
@@ -909,6 +1063,7 @@ export function GraphStudio({
           <Redo2 />
         </Btn>
         <div className="push row">
+          <ThemeButton />
           {bar ?? <small>{saved ? "Saved locally" : "Unsaved"}</small>}
           <Btn
             tip="Import"
@@ -955,27 +1110,12 @@ export function GraphStudio({
       <div className="workspace">
         {left && (
           <aside className="left">
-            <h2 className="sectionHead row">Infrastructure</h2>
-            <div className="library">
-              {graphNode.options.map((opt) => {
-                const kind = opt.shape.kind.value,
-                  Icon = icons[kind];
-                return (
-                  <button
-                    key={kind}
-                    disabled={
-                      locked ||
-                      (kind === "source" &&
-                        g.nodes.some((n) => n.kind === kind))
-                    }
-                    onClick={() => add(kind)}
-                  >
-                    <Icon />
-                    {names[kind]}
-                  </button>
-                );
-              })}
-            </div>
+            <h2 className="sectionHead row">Components</h2>
+            <Library
+              locked={locked}
+              hasSource={g.nodes.some((n) => n.kind === "source")}
+              add={add}
+            />
           </aside>
         )}
         <div className="middle">
@@ -983,9 +1123,17 @@ export function GraphStudio({
             <Btn tip="Library" onClick={() => L(!left)}>
               <PanelLeft />
             </Btn>
-            <strong role="status">{phase}</strong>
-            <small>
-              {info ? fmt(info.processed) + " events" : "Distributed v2"}
+            <span className={"statuschip " + phase.toLowerCase()} role="status">
+              <i aria-hidden="true" />
+              {phase}
+            </span>
+            <small className="statusmeta">
+              {info
+                ? fmt(info.processed) +
+                  " events · " +
+                  fmt(info.now) +
+                  " ms virtual"
+                : "Distributed v2"}
             </small>
             <div className="row push">
               <button onClick={() => choose("")}>Experiment</button>
@@ -1042,6 +1190,7 @@ export function GraphStudio({
           )}
           <section
             className="canvas"
+            ref={canvasEl}
             data-testid="canvas"
             onPointerMove={(e) => {
               if (!collab) return;
@@ -1091,33 +1240,93 @@ export function GraphStudio({
                 style: {
                   stroke:
                     picked === ":" + i
-                      ? "white"
+                      ? col.accent
                       : e.port === "job"
-                        ? "#55d7ba"
-                        : "#818cf8",
+                        ? col.ok
+                        : col.edge,
                   strokeDasharray: e.port === "job" ? "6 4" : "",
-                  strokeWidth: 2,
+                  strokeWidth: picked === ":" + i ? 2.4 : 1.8,
                 },
-                markerEnd: { type: MarkerType.ArrowClosed, color: "#919bff" },
-                labelStyle: { fill: "#d9ddff", fontSize: 13 },
-                labelBgStyle: { fill: "#181d2b" },
+                markerEnd: {
+                  type: MarkerType.ArrowClosed,
+                  color: picked === ":" + i ? col.accent : col.edge,
+                  width: 16,
+                  height: 16,
+                },
+                labelStyle: { fill: col.muted, fontSize: 12 },
+                labelBgStyle: { fill: col.panel, stroke: col.line },
+                labelBgPadding: [6, 3] as [number, number],
+                labelBgBorderRadius: 6,
               }))}
               proOptions={{ hideAttribution: true }}
             >
-              <Background gap={20} color="#363d51" />
+              <Background gap={20} size={1.2} color={col.dot} />
               <Controls showInteractive={false} />
+              {mini && corner && (
+                <MiniMap
+                  className={"minimap " + corner}
+                  position={
+                    corner === "br"
+                      ? "bottom-right"
+                      : corner === "tr"
+                        ? "top-right"
+                        : "top-left"
+                  }
+                  style={{
+                    width: 176,
+                    height: 116,
+                    ...(corner === "tr" ? { marginTop: 52 } : {}),
+                  }}
+                  pannable
+                  zoomable
+                  ariaLabel="Architecture minimap"
+                  nodeColor={() => col.raised}
+                  nodeStrokeColor={col.dim}
+                  nodeStrokeWidth={2}
+                  maskColor={
+                    col.theme === "dark"
+                      ? "rgba(8,9,12,.6)"
+                      : "rgba(230,233,237,.62)"
+                  }
+                  bgColor={col.panel}
+                />
+              )}
               {collab && <CursorLayer peers={others} />}
             </ReactFlow>
-            <button
-              className="arrange"
-              disabled={locked}
-              onClick={() => {
-                commit(layout(g));
-                fit();
-              }}
-            >
-              Arrange
-            </button>
+            <div className="canvasbar">
+              <button
+                aria-pressed={mini && corner !== null}
+                title={
+                  mini && corner === null
+                    ? "Minimap hidden: no free corner without covering a component"
+                    : "Show or hide the minimap"
+                }
+                onClick={() => {
+                  setMini(!mini);
+                  try {
+                    localStorage.setItem(
+                      "archflow.minimap",
+                      mini ? "off" : "on",
+                    );
+                  } catch {
+                    /* ignore */
+                  }
+                }}
+              >
+                <MapIcon />
+                Minimap
+              </button>
+              <button
+                className="arrange"
+                disabled={locked}
+                onClick={() => {
+                  commit(layout(g));
+                  fit();
+                }}
+              >
+                Arrange
+              </button>
+            </div>
           </section>
         </div>
         {right && (

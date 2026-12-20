@@ -31,6 +31,8 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { Tile, Btn } from "./ui";
+import { useColors } from "./theme";
+import { Meter } from "./infra";
 import { roles, fmt, type Document, type Point, type Kind } from "./editor";
 import type { RunData } from "./protocol";
 type Item = Document["model"]["architecture"]["nodes"][number];
@@ -124,6 +126,14 @@ const Unit = memo(function Unit({ id, data }: NodeProps<Block>) {
               {g.active}/{g.capacity} · Q {g.depth}
             </span>
           )}
+          {g && g.capacity > 0 && (
+            <Meter
+              value={g.active / g.capacity}
+              n={12}
+              tone={g.rejections || loaded ? "hot" : ""}
+              label={id + " in-flight over capacity"}
+            />
+          )}
           {!g && ev && <span>{ev.kind}</span>}
         </div>
       )}
@@ -140,12 +150,12 @@ function Wire(p: EdgeProps) {
         path={path}
         markerEnd={p.markerEnd ?? ""}
         style={{
-          stroke: p.selected ? "#a8afff" : "#69758f",
+          stroke: p.selected ? "var(--accent)" : "var(--edge)",
           strokeWidth: p.selected ? 2.5 : 1.6,
         }}
       />
       {p.animated && (
-        <circle className="packet" r="4" fill="#9da7ff">
+        <circle className="packet" r="4" style={{ fill: "var(--accent)" }}>
           <animateMotion
             key={String(p.data?.seq)}
             dur=".5s"
@@ -230,6 +240,7 @@ export function Canvas({
   locked,
 }: Props) {
   const [pan, setPan] = useState(false);
+  const col = useColors();
   const flow = useReactFlow();
   const [nodes, setNodes] = useState<Block[]>([]);
   const { nodes: models, edges: links } = doc.model.architecture;
@@ -256,7 +267,7 @@ export function Canvas({
         };
       }),
     );
-  }, [doc, selection, run, issues, models]);
+  }, [doc, selection, run, issues, models, col.edge]);
   const changes: OnNodesChange<Block> = useCallback(
     (ch) => setNodes((old) => applyNodeChanges(ch, old)),
     [],
@@ -278,7 +289,7 @@ export function Canvas({
         type: MarkerType.ArrowClosed,
         width: 16,
         height: 16,
-        color: "#8b98b5",
+        color: col.edge,
       },
       animated: !!event && run.phase === "running",
       data: { seq: event?.sequence, select: () => select([id]) },
@@ -374,7 +385,7 @@ export function Canvas({
         onInit={() => setTimeout(fit, 100)}
         proOptions={{ hideAttribution: true }}
       >
-        <Background gap={21} size={1.15} color="#303441" />
+        <Background gap={21} size={1.15} color={col.dot} />
         {doc.minimap && models.length > 0 && (
           <MiniMap<Block>
             style={{ width: 134, height: 78 }}
@@ -382,13 +393,17 @@ export function Canvas({
             pannable
             nodeColor={(n) =>
               n.data.model.kind === "sql"
-                ? "#db9e5a"
+                ? col.warn
                 : n.data.model.kind === "app"
-                  ? "#888fff"
-                  : "#53c6af"
+                  ? col.info
+                  : col.ok
             }
-            maskColor="rgba(10,12,18,.64)"
-            bgColor="#1a1d27"
+            maskColor={
+              col.theme === "dark"
+                ? "rgba(8,9,12,.62)"
+                : "rgba(230,233,237,.66)"
+            }
+            bgColor={col.panel}
             nodeBorderRadius={5}
           />
         )}
