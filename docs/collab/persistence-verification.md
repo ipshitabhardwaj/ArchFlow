@@ -6,6 +6,7 @@ and the database-volume identity check have **not** been executed. Phase 6 closu
 machine against the Compose stack.
 
 ## What it does
+
 `scripts/compose-persistence.mjs` (npm script `test:persistence`):
 
 1. **Seed** (adds data; nothing is deleted or overwritten): registers three throwaway users (owner, editor, viewer) with
@@ -27,20 +28,25 @@ machine against the Compose stack.
 Exit code 0 = all checks passed, 1 = a check failed, 2 = could not run.
 
 ## Windows CMD
+
 ```
 corepack.cmd pnpm install --frozen-lockfile
 corepack.cmd pnpm build
 docker compose up --build --wait
 corepack.cmd pnpm test:persistence
 ```
+
 To repeat only the checks later (for example after rebooting Docker Desktop or the machine):
+
 ```
 node scripts\compose-persistence.mjs verify
 ```
+
 A harder check, a crash instead of a graceful stop, is deliberately not automated here; run `docker compose kill` then
 `docker compose up -d --wait` and then `verify` if you want it. Edits made in the last flush interval before a kill may
 legitimately be lost; the browser suite and `docs/collab/conflict-semantics.md` describe the recovery contract.
 
 ## Not covered
+
 Backups, upgrades across schema versions, and a multi-instance deployment. The test users and project stay in the database
 (named `persist ...` and `persistence-check ...`); remove them through the application if you do not want them.
