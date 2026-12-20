@@ -111,3 +111,14 @@ labels and client-side replay verification, production config guards, ticket rat
 `pnpm verify` entry point, docs in `docs/collab/`. Verified: 226 unit, 53 backend, 38 integration tests, analytical, tandem,
 replay-audit and mutation checks, typecheck, build, Prettier. NOT executed: Playwright suite (`scripts/collab-browser.mjs`) and
 Docker Compose; both are reported BLOCKED by `pnpm verify`. See `docs/collab/phase-6-report.md`.
+
+## Phase 6 verification closure, audit and preparation (2026-12-20) - still CONDITIONAL
+
+Placement audit: an unrelated edit used to write the repaired (display-only) positions of other components into the shared
+document, which could overwrite a collaborator's concurrent drag; fixed in `packages/collab/src/bind.ts` and covered by
+`tests/collab-placement-audit.test.ts`. Browser suite hardened (no fixed sleeps, a race and a no-op wait removed, no-overlap
+checks after merge and restart, a real change before saving a version). Docker persistence script and procedure added
+(`scripts/compose-persistence.mjs`, `docs/collab/persistence-verification.md`): executed here against the real API, collab
+service and web proxy, not against Docker. Direction D prototype reviewed (static checks only). Roadmap: `docs/ROADMAP.md`;
+Phase 7 plan: `docs/phase-7-plan.md` (not started). Phase 6 closes only when the Windows browser suite and persistence
+script pass.

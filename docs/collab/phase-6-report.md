@@ -123,3 +123,19 @@ Windows commands: operations.md. The browser suite selectors have never run agai
 | Docker Compose                                           | **Pending (blocked)**                                              |
 | Unified verification entry point                         | Met                                                                |
 | Documentation                                            | Met                                                                |
+
+## 19. Placement audit and closure preparation (2026-12-20)
+
+Defect found and fixed: `applyToYjs` compared the document against the _displayed_ layout, so any edit also wrote the
+display-only repair of coincident components (`separateCoincident`) into the shared document. A concurrent drag by another
+client could then lose to that write. Now a position equal to what the replica already shows is not a write. Evidence:
+`tests/collab-placement-audit.test.ts` (fails 4 of 9 when the fix is removed). Also verified with real Yjs replicas: many
+simultaneous adds converge to identical distinct positions; the displayed layout is independent of update arrival order
+(all six orders of three updates); applying the projection back is a no-op (no update loop); deliberately overlapping but
+non-identical positions are never moved; undo and redo of the local add are exact and leave a collaborator's component
+alone; an offline replica and a duplicate delivery add no conflict; slot geometry covers the rendered width in
+`distributed.css`; layout changes alter neither the model, its canonical JSON nor the replay fingerprint. Known limit by
+design: two components stored at exactly the same coordinates cannot be told apart from a concurrent-add collision, so one is
+shown apart.
+Browser suite review (not executed): see `docs/ROADMAP.md` for closure criteria. Docker persistence: see
+`docs/collab/persistence-verification.md`. The verdict stays CONDITIONAL.

@@ -9,15 +9,15 @@
   --sans:"Inter Variable","Inter","SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono","SF Mono","Cascadia Mono",ui-monospace,Consolas,monospace;
   --bg:#f3f4f5;--panel:#ffffff;--raised:#ffffff;--sunk:#eceef0;--line:#dfe2e5;--line2:#c9cdd2;
-  --text:#14171a;--muted:#59606a;--dim:#8a919b;
-  --accent:#0d8a64;--accent-ink:#ffffff;--accent-soft:rgba(13,138,100,.10);
-  --ok:#0d8a64;--warn:#b7791f;--bad:#c93c2d;--variant:#b7791f;
+  --text:#14171a;--muted:#59606a;--dim:#646b75;
+  --accent:#0b7a56;--accent-ink:#ffffff;--accent-soft:rgba(13,138,100,.10);
+  --ok:#0b7a56;--warn:#946010;--bad:#c93c2d;--variant:#946010;
   --dot:#d3d7db;--shadow:0 1px 2px rgba(20,23,26,.06);--edge:#9aa1ab;
   --hdr:44px;--status:24px;
 }
 [data-theme=dark]{
   --bg:#0f1012;--panel:#16171a;--raised:#1c1e22;--sunk:#121316;--line:#26282d;--line2:#34373d;
-  --text:#eceef0;--muted:#a0a4ac;--dim:#70747c;
+  --text:#eceef0;--muted:#a0a4ac;--dim:#8a8e96;
   --accent:#6fdcb0;--accent-ink:#06130e;--accent-soft:rgba(111,220,176,.12);
   --ok:#6fdcb0;--warn:#e8b04a;--bad:#f27a68;--variant:#e8b04a;
   --dot:#24262b;--shadow:0 1px 2px rgba(0,0,0,.4);--edge:#5b6068;
@@ -47,7 +47,7 @@ svg{display:block}
 .tbtn.primary{background:var(--accent);color:var(--accent-ink);font-weight:600;padding:0 12px}
 .tbtn.primary:hover{filter:brightness(1.06);color:var(--accent-ink)}
 .clock{display:flex;align-items:baseline;gap:5px;padding:0 10px;height:28px;align-items:center;background:var(--sunk);border:1px solid var(--line);border-radius:6px}
-.clock small{color:var(--dim);font-size:10.5px;letter-spacing:.02em}
+.clock small{color:var(--dim);font-size:11px;letter-spacing:.02em}
 .seg{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px}
 .seg button{height:24px;padding:0 10px;color:var(--muted);border-radius:5px;font-size:12px;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--raised);color:var(--text);box-shadow:var(--shadow);outline:1px solid var(--line2)}
@@ -152,6 +152,8 @@ kbd{font:11px var(--mono);padding:0 5px;border:1px solid var(--line2);border-rad
 .t{font-family:var(--sans);fill:var(--text)}
 .node{cursor:pointer}
 .node:focus-visible .shell{stroke:var(--accent);stroke-width:2}
+@media (max-width:1180px){.avatars{display:none}}
+@media (max-width:980px){.path,.clock small{display:none}.hdr{gap:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -202,7 +204,7 @@ kbd{font:11px var(--mono);padding:0 5px;border:1px solid var(--line2);border-rad
           <span class="sp"></span><span class="meta" id="meta"></span>
           <button class="ic" id="dockbtn" aria-label="Collapse observability panel" title="Collapse panel (\)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path id="dockic" d="M3 5l4 4 4-4"/></svg></button>
         </div>
-        <div class="dbody" id="dbody"></div>
+        <div class="dbody" id="dbody" role="tabpanel" aria-live="off" tabindex="0"></div>
       </section>
     </div>
     <aside class="insp" id="insp" aria-label="Inspector">
@@ -294,7 +296,7 @@ function drawNode(svg,n){
     if(jobOut)el("path",{d:`M${w-5} ${h/2}l5-5 5 5-5 5z`,fill:"var(--bg)",stroke:"var(--muted)","stroke-width":1.2},g);
     else el("circle",{cx:w,cy:h/2,r:4.5,fill:"var(--bg)",stroke:isHot?"var(--bad)":"var(--muted)","stroke-width":1.5},g);
   }
-  if(changed(n.id)){const b=el("g",{transform:`translate(${w-62} -9)`},g);el("rect",{width:62,height:18,rx:9,fill:"var(--variant)"},b);el("text",{x:31,y:12.5,"text-anchor":"middle","font-size":10.5,"font-weight":650,fill:"#14110a"},b).textContent="slots 2→4"}
+  if(changed(n.id)){const b=el("g",{transform:`translate(${w-62} -9)`},g);el("rect",{width:62,height:18,rx:9,fill:"var(--variant)"},b);el("text",{x:31,y:12.5,"text-anchor":"middle","font-size":11,"font-weight":650,fill:"#14110a"},b).textContent="slots 2→4"}
 }
 function paintCanvas(){
   const svg=$("#cv");svg.innerHTML="";
@@ -399,10 +401,11 @@ function props(){
 function paint(){if(view.fit)fit();paintCanvas();inspector();dock();props();$("#tabs").querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab))}
 
 /* ---- panels: collapse + resize ---- */
-const root=$("#app");let dockH=284,inspW=304,dockOpen=true,inspOpen=true;
+const root=$("#app");let dockH=Math.round(Math.min(284,Math.max(180,innerHeight*.36))),inspW=Math.round(Math.min(304,Math.max(250,innerWidth*.24))),dockOpen=true,inspOpen=true;
 const setDock=()=>{$("#center").classList.toggle("dockcollapsed",!dockOpen);$("#center").style.setProperty("--dock",dockOpen?dockH+"px":"34px");$("#dockic").setAttribute("d",dockOpen?"M3 5l4 4 4-4":"M3 9l4-4 4 4");$("#dockbtn").setAttribute("aria-label",dockOpen?"Collapse observability panel":"Expand observability panel");setTimeout(()=>{if(view.fit){fit();paintCanvas()}if(dockOpen)dock()},0)};
 const setInsp=()=>{$("#work").classList.toggle("noinsp",!inspOpen);$("#work").style.setProperty("--insp",inspOpen?inspW+"px":"0px");setTimeout(()=>{if(view.fit){fit();paintCanvas()}},0)};
 $("#dockbtn").onclick=()=>{dockOpen=!dockOpen;setDock()};
+$("#tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;const t=[...$("#tabs").querySelectorAll("[data-tab]")];const i=t.findIndex(b=>b.dataset.tab===tab);const n=t[(i+(e.key==="ArrowRight"?1:t.length-1))%t.length];tab=n.dataset.tab;paint();n.focus();e.preventDefault()});
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;if(!dockOpen){dockOpen=true;setDock()}paint()});
 function drag(handle,axis,onMove){handle.addEventListener("pointerdown",e=>{e.preventDefault();handle.setPointerCapture(e.pointerId);const mv=ev=>onMove(ev);const up=()=>{handle.removeEventListener("pointermove",mv);handle.removeEventListener("pointerup",up)};handle.addEventListener("pointermove",mv);handle.addEventListener("pointerup",up)})}
 const wh=()=>$("#app").clientHeight||800,ww=()=>$("#app").clientWidth||1400;
