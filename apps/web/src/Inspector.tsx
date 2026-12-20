@@ -295,6 +295,8 @@ export function Inspector({
                   Duplicate
                 </button>
               )}
+            </div>
+            <div className="danger">
               <Btn tip="Delete component" onClick={del}>
                 <Trash2 />
                 Delete
@@ -329,10 +331,12 @@ export function Inspector({
               One-way transit adds to request latency without occupying a
               service slot.
             </p>
-            <button onClick={del}>
-              <Unplug />
-              Delete connection
-            </button>
+            <div className="danger">
+              <button onClick={del}>
+                <Unplug />
+                Delete connection
+              </button>
+            </div>
           </>
         ) : (
           <>

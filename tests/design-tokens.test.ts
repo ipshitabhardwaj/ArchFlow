@@ -33,7 +33,7 @@ describe("design tokens", () => {
     for (const f of files.filter((f) => /\.(css|tsx)$/.test(f))) {
       const text = readFileSync(f, "utf8");
       const local = new Set(
-        [...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]),
+        [...text.matchAll(/(--[\w-]+)"?\s*:/g)].map((m) => m[1]),
       );
       for (const m of text.matchAll(/var\((--[\w-]+)/g))
         if (

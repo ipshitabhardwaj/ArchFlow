@@ -519,17 +519,6 @@ strong {
 .empty {
   height: 100%;
 }
-.react-flow__minimap {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-  width: 134px !important;
-  height: 78px !important;
-}
-.react-flow__minimap svg {
-  width: 100%;
-  height: 100%;
-}
 .react-flow__node {
   border-radius: 11px;
 }
@@ -974,12 +963,6 @@ th:first-child {
 .segment code {
   text-align: right;
   font-size: 11px;
-}
-@media (max-height: 780px) {
-  .react-flow__minimap {
-    width: 95px !important;
-    height: 54px !important;
-  }
 }
 .segment i {
   height: 9px;

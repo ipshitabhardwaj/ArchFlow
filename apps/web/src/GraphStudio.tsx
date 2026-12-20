@@ -48,6 +48,7 @@ import type {
 import type { Control } from "./distributed.worker";
 import { Btn, Pick, Field } from "./ui";
 import { Brand, NavTabs, ThemeButton } from "./shell";
+import { Workspace } from "./workspace";
 import { useColors } from "./theme";
 import { CATEGORIES, Glyph, Meter, Pips, Split } from "./infra";
 import type { CollabState, Peer } from "./collab/useCollab";
@@ -728,8 +729,8 @@ export function GraphStudio({
     const nodes = [...c.querySelectorAll(".react-flow__node")].map((e) =>
       e.getBoundingClientRect(),
     );
-    const W = 176,
-      H = 116,
+    const W = 168,
+      H = 104,
       M = 12;
     const spots = {
       br: { l: box.right - W - M, t: box.bottom - H - M },
@@ -1015,167 +1016,166 @@ export function GraphStudio({
     return () => window.removeEventListener("keydown", handle);
   });
   return (
-    <main className="graph">
-      <header className="top row">
-        <Brand />
-        <NavTabs
-          current="distributed"
-          lab="distributed"
-          hide={collab ? ["serial", "distributed"] : []}
-        />
-        <i />
-        <fieldset disabled={locked} hidden={!!collab}>
-          <Pick
-            title="Distributed example"
-            value={preset}
-            choices={[
-              ["", "Custom graph"],
-              ...cases.map((s, i) => [String(i), s] as const),
-            ]}
-            onChange={(v) => {
-              if (locked) return;
-              reset();
-              presetId(v);
-              const next = layout(scenario(v === "" ? 0 : +v));
-              if (v === "") {
-                next.model.nodes.splice(1);
-                next.model.edges = [];
-                next.layout.splice(1);
-              }
-              commit(next);
-              choose(next.model.nodes[1]?.id ?? "web");
-              fit();
-            }}
+    <Workspace
+      id="graph"
+      className="graph"
+      explorerOpen={left}
+      inspectorOpen={right}
+      header={
+        <>
+          <Brand />
+          <NavTabs
+            current="distributed"
+            lab="distributed"
+            hide={collab ? ["serial", "distributed"] : []}
           />
-        </fieldset>
-        <Btn
-          tip="Undo"
-          disabled={locked || !(collab ? collab.canUndo : past.length)}
-          onClick={() => undo()}
-        >
-          <Undo2 />
-        </Btn>
-        <Btn
-          tip="Redo"
-          disabled={locked || !(collab ? collab.canRedo : future.length)}
-          onClick={() => undo(true)}
-        >
-          <Redo2 />
-        </Btn>
-        <div className="push row">
-          <ThemeButton />
-          {bar ?? <small>{saved ? "Saved locally" : "Unsaved"}</small>}
-          <Btn
-            tip="Import"
-            disabled={locked || !!collab}
-            onClick={() => file.current?.click()}
-          >
-            <Upload />
-          </Btn>
-          <input
-            type="file"
-            hidden
-            ref={file}
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              e.target.value = "";
-              if (!f) return;
-              try {
-                if (f.size > MAX_BYTES) throw Error("Maximum 256 KiB");
-                const next = read(await f.text());
-                commit(next);
-                presetId("");
-                pick("");
-                fit();
-              } catch (err) {
-                N(
-                  "Import a v2 graph or open Serial studio for v1. " +
-                    String(err).slice(0, 110),
-                );
-              }
-            }}
-          />
-          <button onClick={() => save("graph", doc)}>
-            <Download />
-            Project
-          </button>
-          <button disabled={!!problem} onClick={() => save("experiment", g)}>
-            Manifest
-          </button>
-          <button disabled={!result} onClick={() => save("result", result)}>
-            Result
-          </button>
-        </div>
-      </header>
-      <div className="workspace">
-        {left && (
-          <aside className="left">
-            <h2 className="sectionHead row">Components</h2>
-            <Library
-              locked={locked}
-              hasSource={g.nodes.some((n) => n.kind === "source")}
-              add={add}
-            />
-          </aside>
-        )}
-        <div className="middle">
-          <div className="commands row">
-            <Btn tip="Library" onClick={() => L(!left)}>
-              <PanelLeft />
-            </Btn>
-            <span className={"statuschip " + phase.toLowerCase()} role="status">
-              <i aria-hidden="true" />
-              {phase}
-            </span>
-            <small className="statusmeta">
-              {info
-                ? fmt(info.processed) +
-                  " events · " +
-                  fmt(info.now) +
-                  " ms virtual"
-                : "Distributed v2"}
-            </small>
-            <div className="row push">
-              <button onClick={() => choose("")}>Experiment</button>
-              <Btn tip="Reset" onClick={reset}>
-                <RotateCcw />
-              </Btn>
-              <Btn
-                tip="Step"
-                disabled={!!problem || (running && phase !== "Paused")}
-                onClick={() => run(true)}
-              >
-                <StepForward />
-              </Btn>
-              {running && (
-                <Btn tip="Cancel" onClick={() => send("cancel")}>
-                  <Square />
-                </Btn>
-              )}
-              <button
-                className="primary"
-                disabled={
-                  !!problem || phase === "Starting" || phase === "Waiting"
+          <i />
+          <fieldset disabled={locked} hidden={!!collab}>
+            <Pick
+              title="Distributed example"
+              value={preset}
+              choices={[
+                ["", "Custom graph"],
+                ...cases.map((s, i) => [String(i), s] as const),
+              ]}
+              onChange={(v) => {
+                if (locked) return;
+                reset();
+                presetId(v);
+                const next = layout(scenario(v === "" ? 0 : +v));
+                if (v === "") {
+                  next.model.nodes.splice(1);
+                  next.model.edges = [];
+                  next.layout.splice(1);
                 }
-                onClick={() => (phase === "Running" ? send("pause") : run())}
-              >
-                {phase === "Running" ? (
-                  <>
-                    <Pause />
-                    Pause
-                  </>
-                ) : (
-                  <>
-                    <Play />
-                    {phase === "Paused" ? "Resume" : "Run"}
-                  </>
-                )}
-              </button>
-              <Btn tip="Inspector" onClick={() => D(!right)}>
-                <PanelRight />
-              </Btn>
-            </div>
+                commit(next);
+                choose(next.model.nodes[1]?.id ?? "web");
+                fit();
+              }}
+            />
+          </fieldset>
+          <Btn
+            tip="Undo"
+            disabled={locked || !(collab ? collab.canUndo : past.length)}
+            onClick={() => undo()}
+          >
+            <Undo2 />
+          </Btn>
+          <Btn
+            tip="Redo"
+            disabled={locked || !(collab ? collab.canRedo : future.length)}
+            onClick={() => undo(true)}
+          >
+            <Redo2 />
+          </Btn>
+          <div className="push row">
+            <ThemeButton />
+            {bar ?? <small>{saved ? "Saved locally" : "Unsaved"}</small>}
+            <Btn
+              tip="Import"
+              disabled={locked || !!collab}
+              onClick={() => file.current?.click()}
+            >
+              <Upload />
+            </Btn>
+            <input
+              type="file"
+              hidden
+              ref={file}
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (!f) return;
+                try {
+                  if (f.size > MAX_BYTES) throw Error("Maximum 256 KiB");
+                  const next = read(await f.text());
+                  commit(next);
+                  presetId("");
+                  pick("");
+                  fit();
+                } catch (err) {
+                  N(
+                    "Import a v2 graph or open Serial studio for v1. " +
+                      String(err).slice(0, 110),
+                  );
+                }
+              }}
+            />
+            <button onClick={() => save("graph", doc)}>
+              <Download />
+              Project
+            </button>
+            <button disabled={!!problem} onClick={() => save("experiment", g)}>
+              Manifest
+            </button>
+            <button disabled={!result} onClick={() => save("result", result)}>
+              Result
+            </button>
           </div>
+        </>
+      }
+      toolbar={
+        <>
+          <Btn tip="Library" onClick={() => L(!left)}>
+            <PanelLeft />
+          </Btn>
+          <span className={"statuschip " + phase.toLowerCase()} role="status">
+            <i aria-hidden="true" />
+            {phase}
+          </span>
+          <small className="statusmeta">
+            {info
+              ? fmt(info.processed) +
+                " events · " +
+                fmt(info.now) +
+                " ms virtual"
+              : "Distributed v2"}
+          </small>
+          <div className="row push">
+            <button onClick={() => choose("")}>Experiment</button>
+            <Btn tip="Reset" onClick={reset}>
+              <RotateCcw />
+            </Btn>
+            <Btn
+              tip="Step"
+              disabled={!!problem || (running && phase !== "Paused")}
+              onClick={() => run(true)}
+            >
+              <StepForward />
+            </Btn>
+            {running && (
+              <Btn tip="Cancel" onClick={() => send("cancel")}>
+                <Square />
+              </Btn>
+            )}
+            <button
+              className="primary"
+              disabled={
+                !!problem || phase === "Starting" || phase === "Waiting"
+              }
+              onClick={() => (phase === "Running" ? send("pause") : run())}
+            >
+              {phase === "Running" ? (
+                <>
+                  <Pause />
+                  Pause
+                </>
+              ) : (
+                <>
+                  <Play />
+                  {phase === "Paused" ? "Resume" : "Run"}
+                </>
+              )}
+            </button>
+            <Btn tip="Inspector" onClick={() => D(!right)}>
+              <PanelRight />
+            </Btn>
+          </div>
+        </>
+      }
+      alerts={
+        <>
+          {" "}
           {(broken || notice || problem || stale) && (
             <div role="alert">
               {broken
@@ -1188,324 +1188,340 @@ export function GraphStudio({
               {notice && <button onClick={() => N("")}>Dismiss</button>}
             </div>
           )}
-          <section
-            className="canvas"
-            ref={canvasEl}
-            data-testid="canvas"
-            onPointerMove={(e) => {
-              if (!collab) return;
-              const now = performance.now();
-              if (now - cursorAt.current < 50) return;
-              cursorAt.current = now;
-              const p = flow.screenToFlowPosition({
-                x: e.clientX,
-                y: e.clientY,
-              });
-              collab.setCursor({ x: Math.round(p.x), y: Math.round(p.y) });
-            }}
-            onPointerLeave={() => collab?.setCursor(null)}
-          >
-            <ReactFlow<Block>
-              nodes={blocks}
-              nodeTypes={nodeTypes}
-              nodesDraggable={!locked}
-              nodesConnectable={!locked}
-              deleteKeyCode={null}
-              fitView
-              minZoom={0.025}
-              maxZoom={2}
-              onNodesChange={(ch) => B((v) => applyNodeChanges(ch, v))}
-              onNodeDragStop={(_, v) => {
-                const copy = structuredClone(doc);
-                Object.assign(
-                  copy.layout.find((p) => p.id === v.id)!,
-                  v.position,
-                );
-                commit(copy);
-              }}
-              onConnect={(x) =>
-                connect(x.source, x.target, x.sourceHandle as Link["port"])
-              }
-              onNodeClick={(_, v) => choose(v.id)}
-              onPaneClick={() => pick("")}
-              onEdgeClick={(_, e) => choose(e.id)}
-              edges={g.edges.map((e, i) => ({
-                id: ":" + i,
-                source: e.from,
-                target: e.to,
-                sourceHandle: e.port,
-                targetHandle: e.input,
-                label: e.port === "next" ? e.delay + " ms" : e.port,
-                selected: picked === ":" + i,
-                style: {
-                  stroke:
-                    picked === ":" + i
-                      ? col.accent
-                      : e.port === "job"
-                        ? col.ok
-                        : col.edge,
-                  strokeDasharray: e.port === "job" ? "6 4" : "",
-                  strokeWidth: picked === ":" + i ? 2.4 : 1.8,
-                },
-                markerEnd: {
-                  type: MarkerType.ArrowClosed,
-                  color: picked === ":" + i ? col.accent : col.edge,
-                  width: 16,
-                  height: 16,
-                },
-                labelStyle: { fill: col.muted, fontSize: 12 },
-                labelBgStyle: { fill: col.panel, stroke: col.line },
-                labelBgPadding: [6, 3] as [number, number],
-                labelBgBorderRadius: 6,
-              }))}
-              proOptions={{ hideAttribution: true }}
-            >
-              <Background gap={20} size={1.2} color={col.dot} />
-              <Controls showInteractive={false} />
-              {mini && corner && (
-                <MiniMap
-                  className={"minimap " + corner}
-                  position={
-                    corner === "br"
-                      ? "bottom-right"
-                      : corner === "tr"
-                        ? "top-right"
-                        : "top-left"
-                  }
-                  style={{
-                    width: 176,
-                    height: 116,
-                    ...(corner === "tr" ? { marginTop: 52 } : {}),
-                  }}
-                  pannable
-                  zoomable
-                  ariaLabel="Architecture minimap"
-                  nodeColor={() => col.raised}
-                  nodeStrokeColor={col.dim}
-                  nodeStrokeWidth={2}
-                  maskColor={
-                    col.theme === "dark"
-                      ? "rgba(8,9,12,.6)"
-                      : "rgba(230,233,237,.62)"
-                  }
-                  bgColor={col.panel}
-                />
-              )}
-              {collab && <CursorLayer peers={others} />}
-            </ReactFlow>
-            <div className="canvasbar">
-              <button
-                aria-pressed={mini && corner !== null}
-                title={
-                  mini && corner === null
-                    ? "Minimap hidden: no free corner without covering a component"
-                    : "Show or hide the minimap"
-                }
-                onClick={() => {
-                  setMini(!mini);
-                  try {
-                    localStorage.setItem(
-                      "archflow.minimap",
-                      mini ? "off" : "on",
-                    );
-                  } catch {
-                    /* ignore */
-                  }
-                }}
-              >
-                <MapIcon />
-                Minimap
-              </button>
-              <button
-                className="arrange"
-                disabled={locked}
-                onClick={() => {
-                  commit(layout(g));
-                  fit();
-                }}
-              >
-                Arrange
-              </button>
-            </div>
-          </section>
-        </div>
-        {right && (
-          <aside className="inspector">
-            <div className="right">
-              <h2 className="sectionHead row">
-                {n ? names[n.kind] : edge ? "Connection" : "Experiment"}
-              </h2>
-              <fieldset className="stack" disabled={locked} key={picked}>
-                {n ? (
-                  <>
-                    <code>{n.id}</code>
-                    {fields(n, (k, v) =>
+        </>
+      }
+      explorer={
+        <>
+          <h2 className="sectionHead row">Components</h2>
+          <Library
+            locked={locked}
+            hasSource={g.nodes.some((n) => n.kind === "source")}
+            add={add}
+          />
+        </>
+      }
+      inspector={
+        <>
+          <div className="right">
+            <h2 className="sectionHead row">
+              {n ? names[n.kind] : edge ? "Connection" : "Experiment"}
+            </h2>
+            <fieldset className="stack" disabled={locked} key={picked}>
+              {n ? (
+                <>
+                  <code>{n.id}</code>
+                  {fields(n, (k, v) =>
+                    change((m) =>
+                      Object.assign(m.nodes.find((x) => x.id === picked)!, {
+                        [k]: v,
+                      }),
+                    ),
+                  )}
+                  {ports(n.kind).map((p) => (
+                    <label key={p}>
+                      Connect · {p}
+                      <Pick
+                        title={"Connect " + p}
+                        value=""
+                        choices={[
+                          ["", "Choose target"],
+                          ...g.nodes
+                            .filter(
+                              (x) =>
+                                x !== n &&
+                                x.kind !== "source" &&
+                                (x.kind === "worker") === (p === "job"),
+                            )
+                            .map((x) => [x.id, x.id] as const),
+                        ]}
+                        onChange={(v) => {
+                          if (v) connect(n.id, v, p);
+                        }}
+                      />
+                    </label>
+                  ))}
+                  {g.edges.map((e, i) =>
+                    e.from === n.id ? (
+                      <button key={i} onClick={() => choose(":" + i)}>
+                        {e.port} → {e.to}
+                      </button>
+                    ) : null,
+                  )}
+                </>
+              ) : edge ? (
+                <>
+                  <code>
+                    {edge.from} → {edge.to}
+                  </code>
+                  <Pick
+                    title="Output port"
+                    value={edge.port}
+                    choices={ports(
+                      g.nodes.find((x) => x.id === edge.from)?.kind ?? "app",
+                    ).map((p) => [p, p])}
+                    onChange={(v) =>
                       change((m) =>
-                        Object.assign(m.nodes.find((x) => x.id === picked)!, {
-                          [k]: v,
+                        Object.assign(m.edges[edgeIndex]!, {
+                          port: v,
+                          input: v === "job" ? "consume" : "call",
                         }),
-                      ),
-                    )}
-                    {ports(n.kind).map((p) => (
-                      <label key={p}>
-                        Connect · {p}
-                        <Pick
-                          title={"Connect " + p}
-                          value=""
-                          choices={[
-                            ["", "Choose target"],
-                            ...g.nodes
-                              .filter(
-                                (x) =>
-                                  x !== n &&
-                                  x.kind !== "source" &&
-                                  (x.kind === "worker") === (p === "job"),
-                              )
-                              .map((x) => [x.id, x.id] as const),
-                          ]}
-                          onChange={(v) => {
-                            if (v) connect(n.id, v, p);
-                          }}
-                        />
-                      </label>
-                    ))}
-                    {g.edges.map((e, i) =>
-                      e.from === n.id ? (
-                        <button key={i} onClick={() => choose(":" + i)}>
-                          {e.port} → {e.to}
-                        </button>
-                      ) : null,
-                    )}
-                  </>
-                ) : edge ? (
-                  <>
-                    <code>
-                      {edge.from} → {edge.to}
-                    </code>
-                    <Pick
-                      title="Output port"
-                      value={edge.port}
-                      choices={ports(
-                        g.nodes.find((x) => x.id === edge.from)?.kind ?? "app",
-                      ).map((p) => [p, p])}
-                      onChange={(v) =>
-                        change((m) =>
-                          Object.assign(m.edges[edgeIndex]!, {
-                            port: v,
-                            input: v === "job" ? "consume" : "call",
-                          }),
-                        )
-                      }
-                    />
-                    {fields(edge, (k, v) =>
-                      change((m) =>
-                        Object.assign(m.edges[edgeIndex]!, { [k]: v }),
-                      ),
-                    )}
-                  </>
-                ) : null}
-                {(n || edge) && (
+                      )
+                    }
+                  />
+                  {fields(edge, (k, v) =>
+                    change((m) =>
+                      Object.assign(m.edges[edgeIndex]!, { [k]: v }),
+                    ),
+                  )}
+                </>
+              ) : null}
+              {(n || edge) && (
+                <div className="danger">
+                  <h3>Danger zone</h3>
                   <button className="red" onClick={del}>
                     Delete selected
                   </button>
-                )}
-                {(!picked || n?.kind === "source") && (
-                  <>
-                    <h3>Workload</h3>
-                    {fields({ seed: g.seed }, (_, v) =>
-                      change((m) => (m.seed = Number(v))),
-                    )}
-                    {fields(g.workload, (k, v) =>
-                      change((m) => Object.assign(m.workload, { [k]: v })),
-                    )}
-                    {g.workload.segments.map((seg, i) => (
-                      <div className="stack" key={i}>
-                        <h3>Segment {i + 1}</h3>
-                        {fields(seg, (k, v) =>
-                          change((m) =>
-                            Object.assign(m.workload.segments[i]!, { [k]: v }),
-                          ),
-                        )}
-                        {i > 0 && (
-                          <button
-                            onClick={() =>
-                              change((m) => m.workload.segments.splice(i, 1))
-                            }
-                          >
-                            Remove segment
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                    <button
-                      onClick={() =>
+                </div>
+              )}
+              {(!picked || n?.kind === "source") && (
+                <>
+                  <h3>Workload</h3>
+                  {fields({ seed: g.seed }, (_, v) =>
+                    change((m) => (m.seed = Number(v))),
+                  )}
+                  {fields(g.workload, (k, v) =>
+                    change((m) => Object.assign(m.workload, { [k]: v })),
+                  )}
+                  {g.workload.segments.map((seg, i) => (
+                    <div className="stack" key={i}>
+                      <h3>Segment {i + 1}</h3>
+                      {fields(seg, (k, v) =>
                         change((m) =>
-                          m.workload.segments.push({
-                            ...m.workload.segments.at(-1)!,
-                            at: Math.floor(
-                              (m.workload.duration +
-                                m.workload.segments.at(-1)!.at) /
-                                2,
-                            ),
-                          }),
-                        )
-                      }
-                    >
-                      Add segment
-                    </button>
-                    <h3>Retries and deadlines</h3>
-                    {fields(g.retry, (k, v) =>
-                      change((m) => Object.assign(m.retry, { [k]: v })),
-                    )}
-                    {(["timeout", "failure", "open", "rejected"] as const).map(
-                      (v) => (
-                        <label key={v}>
-                          <input
-                            type="checkbox"
-                            checked={g.retry.on.includes(v)}
-                            onChange={() =>
-                              change(
-                                (m) =>
-                                  (m.retry.on = m.retry.on.includes(v)
-                                    ? m.retry.on.filter((x) => x !== v)
-                                    : [...m.retry.on, v]),
-                              )
-                            }
-                          />{" "}
-                          Retry {v}
-                        </label>
-                      ),
-                    )}
-                    <h3>Limits</h3>
-                    {fields(g.limits, (k, v) =>
-                      change((m) => Object.assign(m.limits, { [k]: v })),
-                    )}
-                  </>
-                )}
-              </fieldset>
-            </div>
-          </aside>
-        )}
-      </div>
-      {result ? (
-        <Panel
-          result={result}
-          select={(id) => {
-            if (!stale) choose(id);
+                          Object.assign(m.workload.segments[i]!, { [k]: v }),
+                        ),
+                      )}
+                      {i > 0 && (
+                        <button
+                          onClick={() =>
+                            change((m) => m.workload.segments.splice(i, 1))
+                          }
+                        >
+                          Remove segment
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  <button
+                    onClick={() =>
+                      change((m) =>
+                        m.workload.segments.push({
+                          ...m.workload.segments.at(-1)!,
+                          at: Math.floor(
+                            (m.workload.duration +
+                              m.workload.segments.at(-1)!.at) /
+                              2,
+                          ),
+                        }),
+                      )
+                    }
+                  >
+                    Add segment
+                  </button>
+                  <h3>Retries and deadlines</h3>
+                  {fields(g.retry, (k, v) =>
+                    change((m) => Object.assign(m.retry, { [k]: v })),
+                  )}
+                  {(["timeout", "failure", "open", "rejected"] as const).map(
+                    (v) => (
+                      <label key={v}>
+                        <input
+                          type="checkbox"
+                          checked={g.retry.on.includes(v)}
+                          onChange={() =>
+                            change(
+                              (m) =>
+                                (m.retry.on = m.retry.on.includes(v)
+                                  ? m.retry.on.filter((x) => x !== v)
+                                  : [...m.retry.on, v]),
+                            )
+                          }
+                        />{" "}
+                        Retry {v}
+                      </label>
+                    ),
+                  )}
+                  <h3>Limits</h3>
+                  {fields(g.limits, (k, v) =>
+                    change((m) => Object.assign(m.limits, { [k]: v })),
+                  )}
+                </>
+              )}
+            </fieldset>
+          </div>
+        </>
+      }
+      dock={
+        result ? (
+          <Panel
+            result={result}
+            select={(id) => {
+              if (!stale) choose(id);
+            }}
+          />
+        ) : null
+      }
+      status={
+        <>
+          <span>
+            <b>{phase}</b>
+          </span>
+          <span>
+            {info
+              ? fmt(info.processed) +
+                " events · " +
+                fmt(info.now) +
+                " ms virtual"
+              : "Drag from an output port to connect · dashed links dispatch background jobs"}
+          </span>
+          <span className="sp">
+            {g.nodes.length} components · {g.edges.length} links · seed {g.seed}
+          </span>
+          <span>{saved ? "saved locally" : "unsaved"}</span>
+        </>
+      }
+    >
+      <section
+        className="canvas"
+        ref={canvasEl}
+        data-testid="canvas"
+        onPointerMove={(e) => {
+          if (!collab) return;
+          const now = performance.now();
+          if (now - cursorAt.current < 50) return;
+          cursorAt.current = now;
+          const p = flow.screenToFlowPosition({
+            x: e.clientX,
+            y: e.clientY,
+          });
+          collab.setCursor({ x: Math.round(p.x), y: Math.round(p.y) });
+        }}
+        onPointerLeave={() => collab?.setCursor(null)}
+      >
+        <ReactFlow<Block>
+          nodes={blocks}
+          nodeTypes={nodeTypes}
+          nodesDraggable={!locked}
+          nodesConnectable={!locked}
+          deleteKeyCode={null}
+          fitView
+          minZoom={0.025}
+          maxZoom={2}
+          onNodesChange={(ch) => B((v) => applyNodeChanges(ch, v))}
+          onNodeDragStop={(_, v) => {
+            const copy = structuredClone(doc);
+            Object.assign(copy.layout.find((p) => p.id === v.id)!, v.position);
+            commit(copy);
           }}
-        />
-      ) : (
-        <div className="hint row">
-          {info
-            ? fmt(info.now) +
-              " ms · " +
-              fmt(info.counts.roots) +
-              " roots · " +
-              fmt(info.stock.jobs) +
-              " jobs outstanding"
-            : "Drag from an output or select a connection in the inspector. Dashed links dispatch background jobs."}
+          onConnect={(x) =>
+            connect(x.source, x.target, x.sourceHandle as Link["port"])
+          }
+          onNodeClick={(_, v) => choose(v.id)}
+          onPaneClick={() => pick("")}
+          onEdgeClick={(_, e) => choose(e.id)}
+          edges={g.edges.map((e, i) => ({
+            id: ":" + i,
+            source: e.from,
+            target: e.to,
+            sourceHandle: e.port,
+            targetHandle: e.input,
+            label: e.port === "next" ? e.delay + " ms" : e.port,
+            selected: picked === ":" + i,
+            style: {
+              stroke:
+                picked === ":" + i
+                  ? col.accent
+                  : e.port === "job"
+                    ? col.ok
+                    : col.edge,
+              strokeDasharray: e.port === "job" ? "6 4" : "",
+              strokeWidth: picked === ":" + i ? 2.4 : 1.8,
+            },
+            markerEnd: {
+              type: MarkerType.ArrowClosed,
+              color: picked === ":" + i ? col.accent : col.edge,
+              width: 16,
+              height: 16,
+            },
+            labelStyle: { fill: col.muted, fontSize: 12 },
+            labelBgStyle: { fill: col.panel, stroke: col.line },
+            labelBgPadding: [6, 3] as [number, number],
+            labelBgBorderRadius: 6,
+          }))}
+          proOptions={{ hideAttribution: true }}
+        >
+          <Background gap={20} size={1.2} color={col.dot} />
+          <Controls showInteractive={false} />
+          {mini && corner && (
+            <MiniMap
+              className={"minimap " + corner}
+              position={
+                corner === "br"
+                  ? "bottom-right"
+                  : corner === "tr"
+                    ? "top-right"
+                    : "top-left"
+              }
+              style={{
+                ...(corner === "tr" ? { marginTop: 52 } : {}),
+              }}
+              pannable
+              zoomable
+              ariaLabel="Architecture minimap"
+              nodeColor={() => col.raised}
+              nodeStrokeColor={col.dim}
+              nodeStrokeWidth={2}
+              maskColor={
+                col.theme === "dark"
+                  ? "rgba(8,9,12,.6)"
+                  : "rgba(230,233,237,.62)"
+              }
+              bgColor={col.panel}
+            />
+          )}
+          {collab && <CursorLayer peers={others} />}
+        </ReactFlow>
+        <div className="canvasbar">
+          <button
+            aria-pressed={mini && corner !== null}
+            title={
+              mini && corner === null
+                ? "Minimap hidden: no free corner without covering a component"
+                : "Show or hide the minimap"
+            }
+            onClick={() => {
+              setMini(!mini);
+              try {
+                localStorage.setItem("archflow.minimap", mini ? "off" : "on");
+              } catch {
+                /* ignore */
+              }
+            }}
+          >
+            <MapIcon />
+            Minimap
+          </button>
+          <button
+            className="arrange"
+            disabled={locked}
+            onClick={() => {
+              commit(layout(g));
+              fit();
+            }}
+          >
+            Arrange
+          </button>
         </div>
-      )}
-    </main>
+      </section>
+    </Workspace>
   );
 }

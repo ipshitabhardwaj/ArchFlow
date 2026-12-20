@@ -536,12 +536,6 @@ main.lab > header,
 .graph .canvas .react-flow__controls button svg {
   fill: currentColor;
 }
-.react-flow__minimap {
-  border: 1px solid var(--border);
-  border-radius: var(--r-m);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
 .react-flow__edge-textbg {
   stroke-width: 1;
 }
@@ -678,4 +672,372 @@ th {
 .unit .react-flow__handle:hover {
   background: var(--accent);
   border-color: var(--accent);
+}
+
+/* ---------- unified workspace shell ---------- */
+main.ws {
+  display: grid;
+  grid-template-rows: 44px auto minmax(0, 1fr) auto auto;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+main.ws > .top {
+  grid-row: 1;
+  height: 44px;
+  padding: 0 12px;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+main.ws > .commands {
+  grid-row: 2;
+  height: 40px;
+  padding: 0 10px;
+  gap: 6px;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.ws-body {
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: var(--ws-l) 5px minmax(0, 1fr) 5px var(--ws-r);
+  min-height: 0;
+  min-width: 0;
+}
+.ws-explorer,
+.ws-inspector {
+  background: var(--panel);
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.ws-explorer {
+  border-right: 1px solid var(--line);
+}
+.ws-inspector {
+  border-left: 1px solid var(--line);
+}
+.ws-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ws-stage > .canvas {
+  flex: 1;
+  min-height: 0;
+}
+.splitter {
+  background: transparent;
+  position: relative;
+  z-index: 4;
+  touch-action: none;
+}
+.splitter.x {
+  cursor: col-resize;
+  width: 5px;
+}
+.splitter.y {
+  cursor: row-resize;
+  height: 5px;
+  width: 100%;
+}
+.splitter:hover,
+.splitter:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+.ws-dock {
+  grid-row: 4;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ws-dockbar {
+  height: 24px;
+  padding: 0 8px;
+  justify-content: flex-end;
+  background: var(--chrome);
+}
+.ws-dockbar button {
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font-size: 11px;
+  padding: 2px 6px;
+}
+.ws-dockbody {
+  height: var(--ws-d);
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ws-dockbody > .dock {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  border: 0;
+}
+.statusbar {
+  grid-row: 5;
+  height: 24px;
+  padding: 0 12px;
+  gap: 14px;
+  background: var(--chrome);
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font: 11px var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.statusbar b {
+  color: var(--muted);
+  font-weight: 500;
+}
+.statusbar .sp {
+  margin-left: auto;
+}
+/* canvas controls: compact, anchored, never stretched */
+.react-flow__controls {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  box-shadow: var(--shadow);
+}
+.react-flow__controls .react-flow__controls-button {
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
+}
+.react-flow__controls-button svg {
+  width: 12px;
+  height: 12px;
+  max-width: 12px;
+  max-height: 12px;
+}
+.react-flow__minimap {
+  width: 168px;
+  height: 104px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-s);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.react-flow__minimap svg {
+  display: block;
+}
+@media (max-width: 900px), (max-height: 640px) {
+  .react-flow__minimap {
+    display: none;
+  }
+}
+
+/* ---------- compact technical nodes (supersede the first pass above) ---------- */
+.infra {
+  width: 152px;
+  gap: 5px;
+  padding: 7px 9px 8px 11px;
+  border-radius: 5px;
+  border-left: 3px solid var(--t);
+  box-shadow: none;
+  font-size: 12px;
+}
+.infra .head {
+  gap: 7px;
+}
+.infra .tile {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.infra .tile .glyph {
+  width: 18px;
+  height: 18px;
+}
+.infra .titles {
+  grid-template-columns: 1fr;
+  line-height: 1.15;
+}
+.infra .titles b {
+  font-size: 12px;
+}
+.infra .titles code {
+  font-size: 10.5px;
+}
+.infra .cap {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.infra .gauge {
+  gap: 4px;
+  padding-top: 5px;
+}
+.infra .line,
+.infra .line strong,
+.infra .refused {
+  font-size: 10.5px;
+  font-family: var(--mono);
+}
+.infra.hot {
+  border-color: var(--border);
+  border-left-color: var(--bad);
+  box-shadow: none;
+}
+.infra.open {
+  border-left-color: var(--bad);
+}
+.selected .infra {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 2px;
+}
+.unit {
+  width: 172px;
+  border-radius: 5px;
+  border-left: 3px solid var(--tone);
+  box-shadow: none;
+}
+.unit header {
+  padding: 7px 9px;
+  gap: 7px;
+}
+.unit .tile {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  background: transparent;
+}
+.unit .spec {
+  padding: 6px 9px 7px;
+}
+
+/* ---------- inspector: compact, aligned, grouped ---------- */
+.ws-inspector .right {
+  height: auto;
+  overflow: visible;
+}
+.ws-inspector fieldset,
+.ws-inspector .right fieldset {
+  padding: 8px 12px 14px;
+}
+.ws-inspector .sectionHead,
+.ws-explorer .sectionHead {
+  height: 32px;
+  padding: 0 12px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: var(--chrome);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.ws-inspector .stack,
+.ws-inspector fieldset {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.ws-inspector h3 {
+  margin: 10px -12px 0;
+  padding: 7px 12px 5px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.ws-inspector .field,
+.ws-inspector label:has(.pick) {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ws-inspector .field .error {
+  grid-column: 1 / -1;
+}
+.ws-inspector input,
+.ws-inspector select {
+  padding: 4px 8px;
+  height: 26px;
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--text);
+}
+.ws-inspector .entry small {
+  color: var(--dim);
+  font-size: 10.5px;
+}
+.ws-inspector .identity {
+  margin: 0 0 4px;
+  gap: 8px;
+}
+.ws-inspector .identity b {
+  font-size: 13px;
+}
+.ws-inspector code {
+  color: var(--dim);
+  font-size: 11px;
+}
+.ws-inspector button {
+  padding: 4px 9px;
+  font-size: 12px;
+}
+.ws-inspector .actions {
+  gap: 6px;
+}
+.ws-inspector .danger {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.ws-inspector .danger h3 {
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  color: var(--bad);
+}
+.ws-inspector .danger button,
+.ws-inspector button.red {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 45%, var(--border));
+  background: transparent;
+}
+.ws-inspector .danger button:hover:enabled {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.ws-explorer .library {
+  padding: 8px 8px 12px;
+}
+/* header: identical on every screen */
+.top {
+  background: var(--chrome);
+}
+.top .project {
+  font-size: 13px;
 }

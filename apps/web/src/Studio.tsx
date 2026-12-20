@@ -56,6 +56,7 @@ import { Canvas } from "./Canvas";
 import { Inspector } from "./Inspector";
 import { Dock, type Tab } from "./Dock";
 import { Tile, Btn, Dialog, Pick } from "./ui";
+import { Workspace } from "./workspace";
 import { Brand, NavTabs, ThemeButton } from "./shell";
 import { useRun } from "./useRun";
 import { idle } from "./protocol";
@@ -306,165 +307,120 @@ export default function Studio() {
     }
   };
   return (
-    <main>
-      <header className="top row">
-        <Brand />
-        <NavTabs current="serial" disabled={live} lab="serial" />
-        <i />
-        <Btn tip="Projects and examples" disabled={live} onClick={projectsMenu}>
-          <FolderOpen />
-        </Btn>
-        <input
-          className="project"
-          key={project + d.name}
-          aria-label="Project name"
-          maxLength={80}
-          defaultValue={d.name}
-          onBlur={(e) => {
-            const name = e.target.value.trim();
-            if (name)
-              change((doc) => {
-                doc.name = name;
-              });
-            else e.target.value = d.name;
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") e.currentTarget.blur();
-          }}
-        />
-        <Btn tip="Open projects" disabled={live} onClick={projectsMenu}>
-          <ChevronDown />
-        </Btn>
-        <span className={"save row " + (!saved ? "red" : "")}>
-          {saved ? (
-            <>
-              <Check />
-              Saved locally
-            </>
-          ) : (
-            "Unsaved · export a copy"
-          )}
-        </span>
-        <div className="row push">
-          <ThemeButton />
-          <Btn tip="New project" disabled={live} onClick={() => load(empty())}>
-            <Plus />
-          </Btn>
-          <Btn
-            tip="Import JSON"
-            disabled={live}
-            onClick={() => file.current?.click()}
-          >
-            <Upload />
-          </Btn>
-          <input
-            hidden
-            ref={file}
-            type="file"
-            accept=".json,application/json"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              e.target.value = "";
-              if (!f) return;
-              try {
-                if (f.size > MAX_BYTES) throw Error("Import limit is 256 KiB.");
-                load(imported(await f.text()));
-              } catch (err) {
-                message("Import failed. " + String(err).slice(0, 260));
-              }
-            }}
-          />
-          <Btn tip="Export" onClick={() => open("Export")}>
-            <Download />
-            <span className="wide">Export</span>
-          </Btn>
-          <i />
-          <Btn
-            tip="Undo (Ctrl+Z)"
-            disabled={!h.past.length || locked}
-            onClick={() => undo("undo")}
-          >
-            <Undo2 />
-          </Btn>
-          <Btn
-            tip="Redo (Ctrl+Shift+Z)"
-            disabled={!h.future.length || locked}
-            onClick={() => undo("redo")}
-          >
-            <Redo2 />
-          </Btn>
-          <i />
-          <Btn
-            tip="Keyboard shortcuts and help"
-            onClick={() => open("Studio guide")}
-          >
-            <Keyboard />
-          </Btn>
-        </div>
-      </header>
-      <div className="workspace">
-        {left && (
-          <aside className="left">
-            <div className="sectionHead row split">
-              <h2>Components</h2>
-              <Btn tip="Hide library" onClick={() => L(false)}>
-                <PanelLeft />
+    <>
+      <Workspace
+        id="serial"
+        explorerOpen={left}
+        inspectorOpen={right}
+        dockSelf
+        header={
+          <>
+            <Brand />
+            <NavTabs current="serial" disabled={live} lab="serial" />
+            <i />
+            <Btn
+              tip="Projects and examples"
+              disabled={live}
+              onClick={projectsMenu}
+            >
+              <FolderOpen />
+            </Btn>
+            <input
+              className="project"
+              key={project + d.name}
+              aria-label="Project name"
+              maxLength={80}
+              defaultValue={d.name}
+              onBlur={(e) => {
+                const name = e.target.value.trim();
+                if (name)
+                  change((doc) => {
+                    doc.name = name;
+                  });
+                else e.target.value = d.name;
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
+            />
+            <Btn tip="Open projects" disabled={live} onClick={projectsMenu}>
+              <ChevronDown />
+            </Btn>
+            <span className={"save row " + (!saved ? "red" : "")}>
+              {saved ? (
+                <>
+                  <Check />
+                  Saved locally
+                </>
+              ) : (
+                "Unsaved · export a copy"
+              )}
+            </span>
+            <div className="row push">
+              <ThemeButton />
+              <Btn
+                tip="New project"
+                disabled={live}
+                onClick={() => load(empty())}
+              >
+                <Plus />
+              </Btn>
+              <Btn
+                tip="Import JSON"
+                disabled={live}
+                onClick={() => file.current?.click()}
+              >
+                <Upload />
+              </Btn>
+              <input
+                hidden
+                ref={file}
+                type="file"
+                accept=".json,application/json"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!f) return;
+                  try {
+                    if (f.size > MAX_BYTES)
+                      throw Error("Import limit is 256 KiB.");
+                    load(imported(await f.text()));
+                  } catch (err) {
+                    message("Import failed. " + String(err).slice(0, 260));
+                  }
+                }}
+              />
+              <Btn tip="Export" onClick={() => open("Export")}>
+                <Download />
+                <span className="wide">Export</span>
+              </Btn>
+              <i />
+              <Btn
+                tip="Undo (Ctrl+Z)"
+                disabled={!h.past.length || locked}
+                onClick={() => undo("undo")}
+              >
+                <Undo2 />
+              </Btn>
+              <Btn
+                tip="Redo (Ctrl+Shift+Z)"
+                disabled={!h.future.length || locked}
+                onClick={() => undo("redo")}
+              >
+                <Redo2 />
+              </Btn>
+              <i />
+              <Btn
+                tip="Keyboard shortcuts and help"
+                onClick={() => open("Studio guide")}
+              >
+                <Keyboard />
               </Btn>
             </div>
-            <div className="library">
-              {(["client", "app", "sql"] as const).map((k) => (
-                <button
-                  className="libraryItem"
-                  key={k}
-                  aria-label={"Add " + roles[k]}
-                  draggable={!locked}
-                  disabled={locked}
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData("application/archflow", k);
-                    e.dataTransfer.effectAllowed = "copy";
-                  }}
-                  onClick={() => addNode(k)}
-                >
-                  <Tile kind={k} />
-                  <span>
-                    <b>{roles[k]}</b>
-                    <small>{descriptions[k]}</small>
-                  </span>
-                  <GripVertical />
-                </button>
-              ))}
-              <p>Drag to the canvas or click to add.</p>
-            </div>
-            <div className="examples">
-              <h3>
-                <Boxes />
-                Examples
-              </h3>
-              {scenarios.map(([name, desc], i) => {
-                const Icon = symbols[i]!;
-                return (
-                  <button
-                    title={desc}
-                    key={name}
-                    disabled={live}
-                    aria-pressed={d.name === name}
-                    onClick={() => load(example(i))}
-                  >
-                    <Icon />
-                    {name}
-                  </button>
-                );
-              })}
-            </div>
-            <button className="guide" onClick={() => open("Studio guide")}>
-              <BookOpen />
-              Studio guide
-              <ChevronRight />
-            </button>
-          </aside>
-        )}
-        <div className="middle">
-          <section className="commands row">
+          </>
+        }
+        toolbar={
+          <>
             {!left && (
               <Btn tip="Show library" onClick={() => L(true)}>
                 <PanelLeft />
@@ -525,29 +481,96 @@ export default function Studio() {
                 </Btn>
               )}
             </div>
-          </section>
-          <Canvas
-            doc={d}
-            run={stale ? idle : run}
-            selection={ids}
-            select={select}
-            change={change}
-            issues={issues}
-            addNode={addNode}
-            connect={connect}
-            fit={fit}
-            locked={locked}
-          />
-        </div>
-        {right && (
-          <div className="inspector">
-            <Btn
-              className="hideRight"
-              tip="Hide inspector"
-              onClick={() => R(false)}
-            >
-              <PanelRight />
-            </Btn>
+          </>
+        }
+        alerts={
+          <>
+            {" "}
+            {(note ||
+              stale ||
+              run.error ||
+              (run.result && !run.result.complete && !live)) && (
+              <div role="alert" className="notice row split">
+                {note ||
+                  run.error ||
+                  (stale
+                    ? "Earlier result · configuration changed. Rerun to update."
+                    : "Incomplete experiment · " +
+                      run.packet?.info.reason +
+                      " " +
+                      (run.packet?.info.error ?? ""))}
+                {note && (
+                  <Btn tip="Dismiss" onClick={() => message("")}>
+                    <X />
+                  </Btn>
+                )}
+              </div>
+            )}
+          </>
+        }
+        explorer={
+          <>
+            <div className="sectionHead row split">
+              <h2>Components</h2>
+              <Btn tip="Hide library" onClick={() => L(false)}>
+                <PanelLeft />
+              </Btn>
+            </div>
+            <div className="library">
+              {(["client", "app", "sql"] as const).map((k) => (
+                <button
+                  className="libraryItem"
+                  key={k}
+                  aria-label={"Add " + roles[k]}
+                  draggable={!locked}
+                  disabled={locked}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData("application/archflow", k);
+                    e.dataTransfer.effectAllowed = "copy";
+                  }}
+                  onClick={() => addNode(k)}
+                >
+                  <Tile kind={k} />
+                  <span>
+                    <b>{roles[k]}</b>
+                    <small>{descriptions[k]}</small>
+                  </span>
+                  <GripVertical />
+                </button>
+              ))}
+              <p>Drag to the canvas or click to add.</p>
+            </div>
+            <div className="examples">
+              <h3>
+                <Boxes />
+                Examples
+              </h3>
+              {scenarios.map(([name, desc], i) => {
+                const Icon = symbols[i]!;
+                return (
+                  <button
+                    title={desc}
+                    key={name}
+                    disabled={live}
+                    aria-pressed={d.name === name}
+                    onClick={() => load(example(i))}
+                  >
+                    <Icon />
+                    {name}
+                  </button>
+                );
+              })}
+            </div>
+            <button className="guide" onClick={() => open("Studio guide")}>
+              <BookOpen />
+              Studio guide
+              <ChevronRight />
+            </button>
+          </>
+        }
+        inspector={
+          <>
+            {" "}
             <Inspector
               doc={d}
               change={change}
@@ -558,41 +581,46 @@ export default function Studio() {
               connect={connect}
               locked={locked}
             />
-          </div>
-        )}
-      </div>
-      {(note ||
-        stale ||
-        run.error ||
-        (run.result && !run.result.complete && !live)) && (
-        <div role="alert" className="notice row split">
-          {note ||
-            run.error ||
-            (stale
-              ? "Earlier result · configuration changed. Rerun to update."
-              : "Incomplete experiment · " +
-                run.packet?.info.reason +
-                " " +
-                (run.packet?.info.error ?? ""))}
-          {note && (
-            <Btn tip="Dismiss" onClick={() => message("")}>
-              <X />
-            </Btn>
-          )}
-        </div>
-      )}
-      <Dock
-        doc={d}
-        run={run}
-        change={change}
-        tab={tab}
-        show={show}
-        focus={focus}
-        height={height}
-        resize={resize}
-        locked={locked}
-        stale={stale}
-      />
+          </>
+        }
+        dock={
+          <Dock
+            doc={d}
+            run={run}
+            change={change}
+            tab={tab}
+            show={show}
+            focus={focus}
+            height={height}
+            resize={resize}
+            locked={locked}
+            stale={stale}
+          />
+        }
+        status={
+          <>
+            <span>
+              <b>{status(run.phase)}</b>
+            </span>
+            <span className="sp">
+              {d.name} · engine {engineVersion} · serial-v1
+            </span>
+          </>
+        }
+      >
+        <Canvas
+          doc={d}
+          run={stale ? idle : run}
+          selection={ids}
+          select={select}
+          change={change}
+          issues={issues}
+          addNode={addNode}
+          connect={connect}
+          fit={fit}
+          locked={locked}
+        />
+      </Workspace>
       {dialog && (
         <Dialog title={dialog} close={() => open("")}>
           {dialog === "Projects" ? (
@@ -698,6 +726,6 @@ export default function Studio() {
           )}
         </Dialog>
       )}
-    </main>
+    </>
   );
 }
