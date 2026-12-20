@@ -32,6 +32,7 @@ import {
   type Workspace,
 } from "./api";
 import { useCollab, type CollabState } from "./useCollab";
+import { diff, type Change } from "../lab/diff";
 import { Brand, NavTabs, ThemeButton } from "../shell";
 import { clearAll, clearReplica, replicaKey } from "./local";
 
@@ -659,7 +660,11 @@ function Session({
             : `At v${head.number}`
           : "No saved version"}
       </span>
-      <span className="avatars" data-testid="presence">
+      <span
+        className="avatars"
+        data-testid="presence"
+        title={collab.peers.length + " connected"}
+      >
         {collab.peers.map((q) => (
           <b
             key={q.clientId}
@@ -714,7 +719,25 @@ function Session({
   return (
     <>
       <ReactFlowProvider>
-        <GraphStudio collab={collab} bar={bar} onOutcome={setOutcome} />
+        <GraphStudio
+          collab={collab}
+          bar={bar}
+          banner={
+            collab.status === "offline" || collab.status === "closed" ? (
+              <div className="syncbanner warn" aria-live="polite">
+                <b>Working offline.</b> Edits are kept on this device and merge
+                when the connection returns. Other people cannot see them yet.
+              </div>
+            ) : collab.role === "viewer" ? (
+              <div className="syncbanner" aria-live="polite">
+                <b>Read-only.</b> You can inspect the architecture and run
+                simulations locally; editing and saving are disabled for your
+                role.
+              </div>
+            ) : null
+          }
+          onOutcome={setOutcome}
+        />
       </ReactFlowProvider>
       {dialog === "share" && (
         <Share
@@ -770,13 +793,13 @@ function Dialog({
   children: React.ReactNode;
 }) {
   return (
-    <div className="dialog shell" role="dialog" aria-label={title}>
+    <div className="dialog shell drawer" role="dialog" aria-label={title}>
       <div>
-        <div className="row">
-          <h3 style={{ flex: 1, margin: 0 }}>{title}</h3>
+        <div className="drawerhead row">
+          <h3>{title}</h3>
           <button onClick={onClose}>Close</button>
         </div>
-        {children}
+        <div className="drawerbody">{children}</div>
       </div>
     </div>
   );
@@ -902,6 +925,20 @@ function Share({
           Add
         </button>
       </div>
+      <dl className="roles">
+        <div>
+          <dt>owner</dt>
+          <dd>edit, save, archive, share and change roles</dd>
+        </div>
+        <div>
+          <dt>editor</dt>
+          <dd>edit, save versions and archive results</dd>
+        </div>
+        <div>
+          <dt>viewer</dt>
+          <dd>read-only: view, run locally, no edits or saves</dd>
+        </div>
+      </dl>
       <small>
         The person must already have an account. Roles are enforced by the
         server on every request and on the live connection.
@@ -919,16 +956,49 @@ function History_({
   p: string;
   onClose: () => void;
 }) {
-  const [list, setList] = useState<VersionRow[]>([]);
+  const [list, setList] = useState<VersionRow[] | null>(null);
   const [err, setErr] = useState("");
+  const [view, setView] = useState<{
+    row: VersionRow;
+    changes: Change[] | null;
+    nodes: number;
+    links: number;
+  } | null>(null);
   useEffect(
     () =>
       void api
         .versions(w, p)
         .then(setList)
-        .catch((e) => setErr(msg(e))),
+        .catch((e) => {
+          setList([]);
+          setErr(msg(e));
+        }),
     [w, p],
   );
+  const inspect = async (v: VersionRow) => {
+    setErr("");
+    try {
+      const cur = await api.version(w, p, v.id);
+      const prevRow = (list ?? []).find((x) => x.number === v.number - 1);
+      const prev = prevRow ? await api.version(w, p, prevRow.id) : null;
+      const d = cur.document as unknown as {
+        model?: { nodes?: unknown[]; edges?: unknown[] };
+      };
+      setView({
+        row: v,
+        changes: prev
+          ? diff(
+              (prev.document as { model?: unknown }).model,
+              (cur.document as { model?: unknown }).model,
+            )
+          : null,
+        nodes: d.model?.nodes?.length ?? 0,
+        links: d.model?.edges?.length ?? 0,
+      });
+    } catch (e) {
+      setErr(msg(e));
+    }
+  };
   return (
     <Dialog title="Version history" onClose={onClose}>
       {err && (
@@ -936,34 +1006,87 @@ function History_({
           {err}
         </p>
       )}
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Saved</th>
-            <th>Message</th>
-            <th>Content hash</th>
-          </tr>
-        </thead>
-        <tbody>
-          {list.map((v) => (
-            <tr key={v.id} data-testid={"version-" + v.number}>
-              <td>
-                v{v.number}
-                {v.is_head ? " (head)" : ""}
-              </td>
-              <td>{new Date(v.created_at).toLocaleString()}</td>
-              <td>{v.message}</td>
-              <td>
-                <code>{v.content_hash.slice(0, 12)}</code>
-              </td>
+      {list === null ? (
+        <p className="state" aria-busy="true">
+          <span className="spin" aria-hidden="true" /> Loading versions…
+        </p>
+      ) : list.length === 0 ? (
+        <div className="emptystate">
+          <b>No saved versions</b>
+          <small>
+            Use Save version to freeze the shared draft. Saved versions are
+            immutable.
+          </small>
+        </div>
+      ) : (
+        <table className="ledger">
+          <thead>
+            <tr>
+              <th>Version</th>
+              <th>Saved</th>
+              <th>Message</th>
+              <th>Content hash</th>
+              <th />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {list.map((v) => (
+              <tr key={v.id} data-testid={"version-" + v.number}>
+                <td>
+                  v{v.number}
+                  {v.is_head ? " (head)" : ""}
+                </td>
+                <td>{new Date(v.created_at).toLocaleString()}</td>
+                <td>{v.message}</td>
+                <td>
+                  <code>{v.content_hash.slice(0, 12)}</code>
+                </td>
+                <td>
+                  <button onClick={() => void inspect(v)}>Inspect</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {view && (
+        <section className="revview" aria-label={"Version " + view.row.number}>
+          <h4>
+            v{view.row.number} · read-only · {view.nodes} components ·{" "}
+            {view.links} links
+          </h4>
+          <small>
+            Full hash <code>{view.row.content_hash}</code>
+          </small>
+          {view.changes === null ? (
+            <p>First version: nothing to compare against.</p>
+          ) : view.changes.length === 0 ? (
+            <p>No architecture differences from v{view.row.number - 1}.</p>
+          ) : (
+            <table className="ledger diff">
+              <thead>
+                <tr>
+                  <th>Change since v{view.row.number - 1}</th>
+                  <th>Before</th>
+                  <th>After</th>
+                </tr>
+              </thead>
+              <tbody>
+                {view.changes.slice(0, 200).map((c) => (
+                  <tr key={c.path} className={c.kind}>
+                    <td>{c.path}</td>
+                    <td>{c.from ?? "—"}</td>
+                    <td>{c.to ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
       <small>
         Versions are immutable. The shared draft can be ahead of the latest
-        version.
+        version. Inspecting never changes a version or the shared draft.
       </small>
     </Dialog>
   );
@@ -978,7 +1101,7 @@ function Archives({
   p: string;
   onClose: () => void;
 }) {
-  const [list, setList] = useState<ArchiveRow[]>([]);
+  const [list, setList] = useState<ArchiveRow[] | null>(null);
   const [err, setErr] = useState("");
   const [verdicts, setVerdicts] = useState<Record<string, Verdict | "running">>(
     {},
@@ -988,7 +1111,10 @@ function Archives({
       void api
         .archives(w, p)
         .then(setList)
-        .catch((e) => setErr(msg(e))),
+        .catch((e) => {
+          setList([]);
+          setErr(msg(e));
+        }),
     [w, p],
   );
   const verify = async (a: ArchiveRow) => {
@@ -1023,58 +1149,72 @@ function Archives({
           {err}
         </p>
       )}
-      <table>
-        <thead>
-          <tr>
-            <th>Title</th>
-            <th>Version</th>
-            <th>Revision</th>
-            <th>Provenance</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {list.map((a) => (
-            <tr key={a.id} data-testid={"archive-" + a.id}>
-              <td>
-                {a.title}
-                <br />
-                <small>
-                  {a.engine} · {(a.payload_bytes / 1024).toFixed(1)} KiB
-                </small>
-              </td>
-              <td>v{a.version_number}</td>
-              <td>
-                <span
-                  className={"revision " + a.revision_status}
-                  data-testid="revision-status"
-                >
-                  {a.revision_status === "current"
-                    ? "Current revision"
-                    : "Earlier revision"}
-                </span>
-              </td>
-              <td>
-                <small>
-                  client-submitted · manifest{" "}
-                  {a.manifest_bound
-                    ? "bound to v" + a.version_number
-                    : "not bound"}
-                </small>
-                <br />
-                <small data-testid="verdict">
-                  {verdictText(verdicts[a.id])}
-                </small>
-              </td>
-              <td>
-                <button onClick={() => void verify(a)} data-testid="verify">
-                  Replay and verify
-                </button>
-              </td>
+      {list === null ? (
+        <p className="state" aria-busy="true">
+          <span className="spin" aria-hidden="true" /> Loading archives…
+        </p>
+      ) : list.length === 0 ? (
+        <div className="emptystate">
+          <b>No archived results</b>
+          <small>
+            Complete a run, then use Archive result to keep an immutable,
+            replay-verifiable record.
+          </small>
+        </div>
+      ) : (
+        <table className="ledger">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Version</th>
+              <th>Revision</th>
+              <th>Provenance</th>
+              <th />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {list.map((a) => (
+              <tr key={a.id} data-testid={"archive-" + a.id}>
+                <td>
+                  {a.title}
+                  <br />
+                  <small>
+                    {a.engine} · {(a.payload_bytes / 1024).toFixed(1)} KiB
+                  </small>
+                </td>
+                <td>v{a.version_number}</td>
+                <td>
+                  <span
+                    className={"revision " + a.revision_status}
+                    data-testid="revision-status"
+                  >
+                    {a.revision_status === "current"
+                      ? "Current revision"
+                      : "Earlier revision"}
+                  </span>
+                </td>
+                <td>
+                  <small>
+                    client-submitted · manifest{" "}
+                    {a.manifest_bound
+                      ? "bound to v" + a.version_number
+                      : "not bound"}
+                  </small>
+                  <br />
+                  <small data-testid="verdict">
+                    {verdictText(verdicts[a.id])}
+                  </small>
+                </td>
+                <td>
+                  <button onClick={() => void verify(a)} data-testid="verify">
+                    Replay and verify
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <small>
         An immutable record can still hold data the submitting client invented.
         Only a replay raises confidence, and only for the machine that ran it.

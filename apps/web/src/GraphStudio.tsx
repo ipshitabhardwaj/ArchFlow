@@ -785,10 +785,12 @@ function Library({
 export function GraphStudio({
   collab,
   bar,
+  banner,
   onOutcome,
 }: {
   collab?: CollabState;
   bar?: ReactNode;
+  banner?: ReactNode;
   /** Reports the latest result with whether it still matches the draft (collaboration archive flow). */
   onOutcome?: (
     o: { result: DistributedResult; stale: boolean; phase: string } | null,
@@ -1281,7 +1283,7 @@ export function GraphStudio({
       }
       alerts={
         <>
-          {" "}
+          {banner}{" "}
           {(broken || notice || problem || stale) && (
             <div role="alert">
               {broken

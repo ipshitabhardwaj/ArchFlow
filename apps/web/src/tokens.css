@@ -25,6 +25,7 @@
   --ok-soft: rgba(111, 220, 176, 0.14);
   --warn: #e8b04a;
   --warn-soft: rgba(232, 176, 74, 0.16);
+  --info-soft: rgba(143, 180, 232, 0.12);
   --bad: #f27a68;
   --bad-soft: rgba(242, 122, 104, 0.16);
   --info: #8fb4e8;
@@ -54,6 +55,7 @@
   --ok-soft: rgba(11, 122, 86, 0.1);
   --warn: #8f5c0b;
   --warn-soft: rgba(148, 96, 16, 0.12);
+  --info-soft: rgba(47, 95, 168, 0.08);
   --bad: #b83a2b;
   --bad-soft: rgba(184, 58, 43, 0.1);
   --info: #2f5fa8;
