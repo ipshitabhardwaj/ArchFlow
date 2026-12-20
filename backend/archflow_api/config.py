@@ -51,8 +51,8 @@ def assert_safe(cfg: Settings) -> None:
         secret = cfg.internal_secret
         if len(secret) < 32 or any(p in secret.lower() for p in PLACEHOLDERS):
             problems.append("ARCHFLOW_INTERNAL_SECRET must be a random value of at least 32 characters")
-        if "archflow:archflow@" in cfg.database_url:
-            problems.append("the development database password must not be used")
+        if "archflow:archflow@" in cfg.database_url or ":change-me@" in cfg.database_url:
+            problems.append("the development or placeholder database password must not be used")
         if any(not o.startswith("https://") for o in origins):
             problems.append("ARCHFLOW_CORS_ORIGINS must be https origins")
     if problems:

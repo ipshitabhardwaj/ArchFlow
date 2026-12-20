@@ -25,6 +25,7 @@ def test_a_complete_production_configuration_passes():
     ({"internal_secret": ""}, "INTERNAL_SECRET"),
     ({"internal_secret": "change-me-change-me-change-me-change-me"}, "INTERNAL_SECRET"),
     ({"database_url": "postgresql+psycopg://archflow:archflow@db/archflow"}, "database password"),
+    ({"database_url": "postgresql+psycopg://archflow:change-me@db/archflow"}, "database password"),
     ({"cors_origins": "http://studio.example.org"}, "https"),
     ({"cors_origins": "*"}, "'*'"),
 ])
@@ -36,3 +37,22 @@ def test_each_unsafe_production_setting_is_refused(override, fragment):
 def test_wildcard_cors_with_credentials_is_refused_even_in_development():
     with pytest.raises(UnsafeConfiguration):
         assert_safe(Settings(_env_file=None, cors_origins="*"))
+
+
+def test_the_shipped_example_environment_can_never_pass_production_validation():
+    """backend/.env.example holds placeholders only; copying it unedited must not start a production API."""
+    from pathlib import Path
+
+    values = {}
+    for line in (Path(__file__).parent.parent / ".env.example").read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            k, _, v = line.partition("=")
+            values[k.strip()] = v.strip()
+    assert "change-me" in values["ARCHFLOW_INTERNAL_SECRET"]
+    assert ":change-me@" in values["ARCHFLOW_DATABASE_URL"]
+    with pytest.raises(UnsafeConfiguration) as e:
+        assert_safe(Settings(_env_file=None, env="production", secure_cookies=True,
+                             internal_secret=values["ARCHFLOW_INTERNAL_SECRET"],
+                             database_url=values["ARCHFLOW_DATABASE_URL"],
+                             cors_origins="https://studio.example.org"))
+    assert "INTERNAL_SECRET" in str(e.value) and "database password" in str(e.value)
