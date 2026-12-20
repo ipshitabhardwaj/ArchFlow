@@ -154,7 +154,7 @@ moment. There is no evidence of a persistence-logic defect and none was changed.
 the public endpoints (`/` and `/api/readyz`) with bounded exponential backoff (default 120 s, `--ready-timeout`), logs each
 state change, and on timeout reports every endpoint's last state plus the `docker compose ps/logs` commands. The polling
 (`scripts/readiness.mjs`) is unit-tested with a fake clock (`tests/readiness.test.ts`). The automated one-command
-workflow (`test:persistence`, mode `all`) has **not yet been re-run on Windows** with the new polling.
+workflow (`test:persistence`, mode `all`) was then re-run on Windows and passed 29/29 (see section 21).
 
 **Browser suite, steps 11-13: Step stayed disabled. Root cause: a test defect, not an application defect.** Steps 5-9 add
 a cache, a rate limiter, a job queue and a fan-out only to exercise concurrent creation, offline merge and placement.
@@ -169,3 +169,28 @@ the failure message instead of waiting on a disabled button. No assertion was we
 convergence check were added. This step has **not** been executed in a real browser (none is available to the author).
 
 **Phase 6 remains CONDITIONAL** until the complete browser suite and the automated persistence workflow pass on Windows.
+
+## 21. Windows evidence: automated persistence and simulation isolation (2026-12-20, user-reported)
+
+**Automated Docker persistence: PASS, 29/29** (`pnpm test:persistence`: 10 pre-restart and 19 post-restart checks). The new
+readiness polling was exercised for real: attempt 1 ECONNRESET on both public endpoints, attempt 2 HTTP 200 on both, ready
+after 530 ms. Preserved: the original PostgreSQL volume, authentication sessions, permissions, immutable versions,
+experiment archives, collaborative documents and deterministic replay. No further persistence changes are indicated.
+
+**Browser suite: steps 10b, 11-13 and 14 pass in the Windows browser.** Verified there: restoration of a runnable graph,
+simulation snapshot isolation during a concurrent architecture edit, and experiment archiving.
+
+**Browser suite, step 15: failure and root cause.** `assert.match(row.innerText(), /client-submitted/)` received the text
+"Archive result". The locator `[data-testid^="archive-"]` is a bare prefix selector, and the toolbar button "Archive result"
+has `data-testid="archive-result"`, which also starts with `archive-`; it precedes the drawer in document order, so
+`.first()` returned the button, not a row. The provenance disclosure was not missing: every archive row renders
+"client-submitted · manifest bound to vN" with the replay verdict beside it (`Shell.tsx`). It is a latent selector defect
+(the test id family collides with a fixed id), not caused by the redesign and not a weakened disclosure. Fix: the suite now
+scopes to the dialog "Experiment archives" and to `tr[data-testid^="archive-"]`; the assertion and the replay check are
+unchanged. Regression coverage: `tests/browser-contract.test.ts` (static contract between the scripts and the production
+components): every test id a script uses exists; a prefix selector may not match a fixed id unless tag-scoped or excluded
+(mutation-checked: restoring the old locator fails it with "also matches archive-result"); the archive-row selector targets
+the drawer and the disclosure and verdict elements exist; every literal button, label and combobox name a script uses is
+present in the UI. The audit of the remaining steps (15-20) found no further stale selector.
+
+Phase 6 remains CONDITIONAL until the complete browser suite passes on Windows.
