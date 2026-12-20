@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { CATEGORIES, Glyph, Meter, Pips, Split, type InfraKind } from "./infra";
 import { Brand } from "./shell";
+import { Workspace } from "./workspace";
 import { LatencyBars, Outcomes, Timeline, UtilBars } from "./observe";
 
 describe("infrastructure components", () => {
@@ -98,5 +99,60 @@ describe("observability components", () => {
     expect(h).toContain("left:0%");
     expect(h).toContain("left:100%");
     expect(renderToStaticMarkup(<Timeline marks={[]} />)).toBe("");
+  });
+});
+
+describe("workspace shell", () => {
+  const html = renderToStaticMarkup(
+    <Workspace
+      id="t"
+      header={<b>h</b>}
+      toolbar={<b>t</b>}
+      explorer={<b>e</b>}
+      inspector={<b>i</b>}
+      dock={<b>d</b>}
+      status={<b>s</b>}
+    >
+      <b>stage</b>
+    </Workspace>,
+  );
+  test("renders every region on explicit tracks, in order", () => {
+    const order = [
+      "top row",
+      "commands row",
+      "ws-explorer",
+      "ws-stage",
+      "ws-inspector",
+      "ws-dock",
+      "statusbar",
+    ].map((c) => html.indexOf(c));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+  test("each splitter is keyboard-focusable and exposes its range", () => {
+    const seps = html.match(/role="separator"[^>]*>/g) ?? [];
+    expect(seps).toHaveLength(3);
+    for (const s of seps) {
+      expect(s).toContain('tabindex="0"');
+      expect(s).toContain("aria-valuemin");
+      expect(s).toContain("aria-valuenow");
+    }
+  });
+  test("a collapsed panel leaves no splitter and no content behind", () => {
+    const h = renderToStaticMarkup(
+      <Workspace
+        id="t2"
+        header={null}
+        explorer={<b>e</b>}
+        inspector={<b>i</b>}
+        explorerOpen={false}
+        inspectorOpen={false}
+      >
+        <b>stage</b>
+      </Workspace>,
+    );
+    expect(h).not.toContain("separator");
+    expect(h).not.toContain("ws-explorer");
+    expect(h).not.toContain("ws-inspector");
   });
 });

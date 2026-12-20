@@ -54,7 +54,7 @@
 .lab .finding {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-s);
   padding: 12px 22px;
   margin-bottom: 14px;
 }

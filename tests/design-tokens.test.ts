@@ -65,3 +65,77 @@ describe("design tokens", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("theme contrast (WCAG 2.x relative luminance)", () => {
+  const lum = (hex: string) => {
+    const c = [1, 3, 5].map((i) => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+  };
+  const ratio = (a: string, b: string) => {
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+    return (x! + 0.05) / (y! + 0.05);
+  };
+  const value = (sel: string, name: string) => {
+    const m = new RegExp(
+      sel.replace(/[[\]"]/g, "\\$&") +
+        "\\s*\\{[^}]*?" +
+        name +
+        "\\s*:\\s*(#[0-9a-fA-F]{6})",
+    ).exec(tokens);
+    return m![1]!;
+  };
+  for (const theme of ["dark", "light"]) {
+    const sel = `:root[data-theme="${theme}"]`;
+    const surfaces = [
+      "--bg",
+      "--canvas",
+      "--chrome",
+      "--panel",
+      "--raised",
+      "--field",
+    ];
+    for (const [fg, min] of [
+      ["--text", 7],
+      ["--muted", 4.5],
+      ["--dim", 4.5],
+      ["--accent", 4.5],
+      ["--warn", 4.5],
+      ["--bad", 4.5],
+      ["--info", 4.5],
+    ] as const)
+      test(`${theme}: ${fg} reaches ${min}:1 on every surface`, () => {
+        for (const s of surfaces)
+          expect(
+            ratio(value(sel, fg), value(sel, s)),
+            `${fg} on ${s}`,
+          ).toBeGreaterThanOrEqual(min);
+      });
+  }
+});
+
+describe("layout regressions", () => {
+  const css = files
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => [f, readFileSync(f, "utf8")] as const);
+  test("no stylesheet pins the minimap or controls with !important", () => {
+    for (const [f, text] of css)
+      expect(
+        /react-flow__(minimap|controls)[^{]*\{[^}]*!important/.test(text),
+        f,
+      ).toBe(false);
+  });
+  test("the workspace body is a grid with a flexible stage between bounded side panels", () => {
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    expect(r).toMatch(
+      /\.ws-body\s*\{[^}]*grid-template-columns:[^;]*minmax\(0,\s*1fr\)/,
+    );
+    expect(r).toMatch(/min\(var\(--ws-l\),\s*26vw\)/);
+  });
+  test("saved placement does not depend on node CSS size", () => {
+    const placement = readFileSync("packages/collab/src/placement.ts", "utf8");
+    expect(placement).toMatch(/BOX_W/);
+  });
+});
