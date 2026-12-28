@@ -65,7 +65,12 @@ Local mode needs no account, backend or database. Nothing is uploaded unless you
 </p>
 <p align="center"><sub>Editing a load balancer: component library on the left, inspector on the right.</sub></p>
 
-<sub>Both images were captured by the project's own browser test suite on 2026-12-20 (Windows, Chrome). Some spacing, the minimap and the zoom control have been refined since; the suite replaces these files whenever it passes.</sub>
+<p align="center">
+  <img src="docs/assets/screenshot-archive.png" alt="Experiment archive drawer after replay verification" width="92%">
+</p>
+<p align="center"><sub>An experiment archive after "Replay and verify": the browser re-ran the stored manifest and reproduced the stored fingerprint.</sub></p>
+
+<sub>All three images were captured by the project's own browser test suite on 2026-12-28 (Windows, Chrome). The suite replaces these files whenever it passes.</sub>
 
 ## Quick start
 

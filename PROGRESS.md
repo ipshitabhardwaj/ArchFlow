@@ -158,3 +158,10 @@ service (`validation/reference`), measurement drivers and a prediction script, a
 E1 (one worker, run twice) is a negative result: the real service did not saturate at 130% of the capacity estimated from the isolated
 component measurement, its median latency fell as load rose while the model's rose, and run-to-run noise on one machine exceeded the 15%
 median tolerance. Report: `docs/validation/phase-8-e1-report.md`. No engine change was made. E2 to E7 and a second-machine run are not done.
+
+## Phase 7.5 acceptance run (2026-12-28)
+
+First Windows browser run failed at step 15: after "Replay and verify" the verdict text widened the archive table past the drawer
+(889 px in 759 px). Fixed with a fixed-layout ledger (`b80226a`) and a static test. After a rebuild, `pnpm test:browser` passes every step
+and `pnpm test:persistence` passes 29/29. Not yet done: visual-regression baselines, 125% scale, owner sign-off. Known cosmetic issues:
+presence cursor label overlaps node text; "Current revision" badge wraps in the narrow revision column.
