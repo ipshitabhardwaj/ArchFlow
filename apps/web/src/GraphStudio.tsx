@@ -1602,7 +1602,7 @@ export function GraphStudio({
               pannable
               zoomable
               ariaLabel="Architecture minimap"
-              nodeColor={() => col.raised}
+              nodeColor={() => (col.theme === "dark" ? col.raised : col.dim)}
               nodeStrokeColor={col.dim}
               nodeStrokeWidth={2}
               maskColor={
