@@ -1,0 +1,75 @@
+{
+  "kind": "isolated component measurement, low load, cache disabled",
+  "fingerprint": {
+    "node": "v22.20.0",
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "cores": 16,
+    "memGiB": 16,
+    "at": "2026-12-28T10:12:08.491Z"
+  },
+  "appConfig": {
+    "port": 3000,
+    "workers": 8,
+    "queue": 64,
+    "dbPool": 8,
+    "cacheSize": 0,
+    "cacheTtlMs": 60000,
+    "keepSamples": 20000
+  },
+  "loadgen": {
+    "config": {
+      "url": "http://127.0.0.1:8081/item/",
+      "rate": 20,
+      "seconds": 120,
+      "warmup": 0,
+      "arrival": "poisson",
+      "keys": 100,
+      "skew": 1,
+      "seed": 7
+    },
+    "offered": 2483,
+    "offeredPerS": 20.691666666666666,
+    "successPerS": 20.691666666666666,
+    "rejected": 0,
+    "errors": 0,
+    "timeouts": 0,
+    "rejectedFraction": 0,
+    "latencyMs": {
+      "mean": 16.367270361260744,
+      "p50": 16.032716215420805,
+      "p95": 28.24653340003715,
+      "p99": 32.703237264988275
+    }
+  },
+  "appServiceTime": {
+    "n": 2483,
+    "meanMs": 2.662684712444914,
+    "cv": 1.1242031549726672,
+    "p50": 2.376680999994278,
+    "p95": 5.100980999995954,
+    "p99": 6.553310999996029,
+    "ksExponential": 0.19062685336591695,
+    "ksLognormal": 0.10254650824062417,
+    "lognormal": {
+      "mu": 0.7222825018158343,
+      "sigma": 0.7120793453325095
+    },
+    "family": "empirical"
+  },
+  "databaseTime": {
+    "n": 2483,
+    "meanMs": 2.2564960644383554,
+    "cv": 1.2739861036849984,
+    "p50": 1.9921000000322238,
+    "p95": 4.2354729999788105,
+    "p99": 5.6287410000222735,
+    "ksExponential": 0.19184694160754662,
+    "ksLognormal": 0.1046541881664721,
+    "lognormal": {
+      "mu": 0.5484671979888138,
+      "sigma": 0.7122370565592521
+    },
+    "family": "empirical"
+  }
+}
