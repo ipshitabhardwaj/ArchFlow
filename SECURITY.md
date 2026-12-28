@@ -6,9 +6,9 @@ ArchFlow is pre-1.0 and under active development. Security fixes are made on the
 
 ## Reporting a vulnerability
 
-Please do **not** open a public issue for a security problem. Use the repository's private vulnerability reporting (the
-**Security** tab, then **Report a vulnerability**) if it is enabled, or contact the maintainer directly through the profile
-listed on the repository, with:
+Please do **not** open a public issue for a security problem. Report it privately through the repository's **Security** tab,
+then **Report a vulnerability** (GitHub private vulnerability reporting). If that option is not visible to you, contact the
+maintainer through the profile listed on the repository. Include:
 
 - a description of the issue and its impact,
 - steps or a proof of concept to reproduce it,
