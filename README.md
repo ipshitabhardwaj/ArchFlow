@@ -4,6 +4,7 @@
 
 <br>
 
+[![CI](https://github.com/ipshitabhardwaj/ArchFlow/actions/workflows/check.yml/badge.svg)](https://github.com/ipshitabhardwaj/ArchFlow/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0f766e.svg)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9%20strict-3178c6?logo=typescript&logoColor=white)
 ![Node](https://img.shields.io/badge/node-22.x-5fa04e?logo=nodedotjs&logoColor=white)
@@ -58,7 +59,7 @@ Local mode needs no account, backend or database. Nothing is uploaded unless you
 | Measure               | Value (counted from the tracked files on 2026-12-29)                                                    |
 | --------------------- | ------------------------------------------------------------------------------------------------------- |
 | Source                | About 16,300 lines of strict TypeScript (non-test) and 2,300 lines of Python                            |
-| Automated tests       | 311 unit tests, 39 integration tests, 55 backend tests, a Docker persistence check (29 checks)          |
+| Automated tests       | 313 unit tests, 39 integration tests, 55 backend tests, a Docker persistence check (29 checks)          |
 | Browser acceptance    | A 20-step Chrome suite of collaboration workflows and 16 committed visual baselines (4 sizes, 2 themes) |
 | Documentation         | 78 Markdown pages, including ADRs, per-phase reports and a validation report with negative results      |
 | Packages and services | Simulation engine, shared contracts, collaboration library, web app, WebSocket service, FastAPI backend |
