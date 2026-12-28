@@ -1779,3 +1779,48 @@ main.accessEnded {
   gap: 12px;
   align-items: center;
 }
+
+/* ---------- component library: never wider than its sidebar ---------- */
+.graph .library {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: hidden;
+}
+.graph .library input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.library .cathead {
+  width: 100%;
+  min-width: 0;
+}
+.library .cathead small {
+  flex: none;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+/* ---------- inspector: outgoing links as a tidy list ---------- */
+button.edgelink {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-s);
+}
+button.edgelink:hover {
+  border-color: var(--accent);
+}
+button.edgelink span:first-child {
+  color: var(--muted);
+}
+button.edgelink b {
+  font-weight: 600;
+}

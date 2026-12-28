@@ -1351,8 +1351,14 @@ export function GraphStudio({
                   ))}
                   {g.edges.map((e, i) =>
                     e.from === n.id ? (
-                      <button key={i} onClick={() => choose(":" + i)}>
-                        {e.port} → {e.to}
+                      <button
+                        key={i}
+                        className="edgelink"
+                        onClick={() => choose(":" + i)}
+                      >
+                        <span>{e.port}</span>
+                        <span aria-hidden>→</span>
+                        <b>{e.to}</b>
                       </button>
                     ) : null,
                   )}
