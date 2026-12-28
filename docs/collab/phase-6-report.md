@@ -316,6 +316,17 @@ drawer clipping, the viewport sweep at 1440x900, 1280x720, 1024x768 and 800x600 
 assertions in step 15), and a visual light and dark check. Not addressed: the unstyled access-ended page, cursor and presence
 label overlap, and the Lab tabs restructure.
 
+### 23.3a Live inspection (2026-12-28, built-in browser pane on the owner's machine, Docker build of the commits named)
+
+Looked at in a real browser by the assistant (single viewport about 1211x908, dark and light, distributed studio, Lab, serial
+studio, sign-in screen; not Chrome 159 at 1440x900 and not the automated suite):
+the zoom control is compact; the component library no longer overflows (counts read "3 components"); the minimap is 168x104
+with no scrollbars (measured `scrollWidth <= clientWidth`) after two corrective fixes (explicit svg size, then svg 100% of
+the bordered box); the inspector link list and the themed file input render correctly; the light theme is consistent.
+Found and fixed after that inspection but **not yet re-inspected**: minimap node visibility in the light theme, wrapping unit
+suffixes in the serial inspector. Not inspected: the archive drawer, presence cursors, the access-ended screen, widths other
+than the one above, 125 % scale. Those remain for the Windows suite and owner sign-off.
+
 ### 23.4 Secrets placeholder
 
 `backend/.env.example` now holds only `change-me` values. Production validation also refuses the `change-me` database
