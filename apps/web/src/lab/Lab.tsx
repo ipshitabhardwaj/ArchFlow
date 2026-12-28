@@ -659,7 +659,15 @@ export default function Lab() {
               </p>
             </section>
           ) : !a ? (
-            <p>Select an experiment or run a suite to inspect its evidence.</p>
+            <section className="emptyState" data-testid="lab-empty">
+              <h2>Nothing to show yet</h2>
+              <p>
+                Select an experiment or run a suite to inspect its evidence.
+              </p>
+              <button className="primary" onClick={() => T(0)}>
+                Go to Experiments
+              </button>
+            </section>
           ) : tab === 1 ? (
             <Comparison list={list} />
           ) : tab === 2 ? (
