@@ -264,6 +264,9 @@ try {
                 r: r.right,
                 b: r.bottom,
                 display: getComputedStyle(e).display,
+                scrolls:
+                  e.scrollWidth > e.clientWidth + 1 ||
+                  e.scrollHeight > e.clientHeight + 1,
               };
             };
             return {
@@ -294,6 +297,7 @@ try {
               m.minimap.w <= 190 && m.minimap.h <= 120,
               "minimap keeps its size " + at,
             );
+            assert.ok(!m.minimap.scrolls, "minimap has no scrollbars " + at);
             assert.ok(
               m.minimap.r <= m.flow.r + 1 && m.minimap.b <= m.flow.b + 1,
               "minimap sits inside the canvas " + at,

@@ -388,7 +388,7 @@ export function Canvas({
         <Background gap={21} size={1.15} color={col.dot} />
         {doc.minimap && models.length > 0 && (
           <MiniMap<Block>
-            style={{ width: 134, height: 78 }}
+            style={{ width: 168, height: 104 }}
             zoomable
             pannable
             nodeColor={(n) =>

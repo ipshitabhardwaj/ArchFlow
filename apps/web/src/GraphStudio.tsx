@@ -1594,6 +1594,9 @@ export function GraphStudio({
                     : "top-left"
               }
               style={{
+                // The inner svg takes its size from these; xyflow's default of 200x150 overflowed the 168x104 box.
+                width: 168,
+                height: 104,
                 ...(corner === "tr" ? { marginTop: 52 } : {}),
               }}
               pannable
