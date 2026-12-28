@@ -170,3 +170,7 @@ Visual baselines (2026-12-28): `pnpm test:visual` (`scripts/visual-baseline.mjs`
 1440x900, 1024x768, 800x600 and 1280x720 at 125% scale, in both themes, and compares with `docs/visual-baselines/`. Implemented and
 contract-tested (306 unit tests), **not yet executed**: baselines still have to be generated with `--update` on Windows and reviewed.
 Gates at this point, in the sandbox: 306 unit, 55 backend, 39 integration, typecheck and prettier clean.
+
+Visual baselines generated and reviewed (2026-12-29): 16 captures, second comparison 0.000% differ. Review found four layout defects, all fixed
+with static tests (`cc3607a`, `3437f5c`, `8b2fb91`). Known cosmetic issue: at 800px the "Result" top-bar label is clipped. Not covered: other
+browsers, other operating systems (baselines are only comparable on this kind of machine).
