@@ -547,7 +547,23 @@ try {
           const o = await who.page
             .getByRole("dialog", { name: "Experiment archives" })
             .locator(".drawerbody")
-            .evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth }));
+            .evaluate((e) => {
+              const wide = [...e.querySelectorAll("*")]
+                .filter(
+                  (n) =>
+                    n.getBoundingClientRect().right >
+                    e.getBoundingClientRect().right + 1,
+                )
+                .slice(0, 4)
+                .map((n) => ({
+                  tag: n.tagName,
+                  cls: String(n.className),
+                  testid: n.getAttribute("data-testid"),
+                  w: Math.round(n.getBoundingClientRect().width),
+                  whiteSpace: getComputedStyle(n).whiteSpace,
+                }));
+              return { sw: e.scrollWidth, cw: e.clientWidth, wide };
+            });
           assert.ok(
             o.sw <= o.cw + 1,
             `archive drawer scrolls horizontally ${when}: ${JSON.stringify(o)}`,

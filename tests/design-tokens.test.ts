@@ -206,4 +206,14 @@ describe("layout regressions", () => {
     const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
     expect(r).toMatch(/\n\.entry small\s*\{[^}]*white-space:\s*nowrap/);
   });
+
+  test("the archive ledger is fixed-layout so a verdict cannot widen the drawer", () => {
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    expect(r).toMatch(
+      /\.drawer table\.ledger\s*\{[^}]*table-layout:\s*fixed[^}]*width:\s*100%/,
+    );
+    expect(r).toMatch(
+      /\.drawer table\.ledger td,\s*\.drawer table\.ledger small\s*\{[^}]*white-space:\s*normal[^}]*overflow-wrap:\s*anywhere/,
+    );
+  });
 });

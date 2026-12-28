@@ -1729,6 +1729,32 @@ summary {
 .drawer table.ledger .revision {
   white-space: normal;
 }
+/* The ledger fills the drawer exactly and wraps inside its cells, whatever text a verdict adds. */
+.drawer table.ledger {
+  table-layout: fixed;
+  width: 100%;
+}
+.drawer table.ledger th:nth-child(1) {
+  width: 24%;
+}
+.drawer table.ledger th:nth-child(2) {
+  width: 9%;
+}
+.drawer table.ledger th:nth-child(3) {
+  width: 18%;
+}
+.drawer table.ledger th:nth-child(4) {
+  width: 31%;
+}
+.drawer table.ledger th:nth-child(5) {
+  width: 18%;
+}
+.drawer table.ledger td,
+.drawer table.ledger small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
 
 /* ---------- presence cursors: legible on any node, any peer colour ---------- */
 .cursors .cursor {
