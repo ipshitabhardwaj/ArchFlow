@@ -165,3 +165,8 @@ First Windows browser run failed at step 15: after "Replay and verify" the verdi
 (889 px in 759 px). Fixed with a fixed-layout ledger (`b80226a`) and a static test. After a rebuild, `pnpm test:browser` passes every step
 and `pnpm test:persistence` passes 29/29. Not yet done: visual-regression baselines, 125% scale, owner sign-off. Known cosmetic issues:
 presence cursor label overlaps node text; "Current revision" badge wraps in the narrow revision column.
+
+Visual baselines (2026-12-28): `pnpm test:visual` (`scripts/visual-baseline.mjs`) captures the distributed studio idle and after a run at
+1440x900, 1024x768, 800x600 and 1280x720 at 125% scale, in both themes, and compares with `docs/visual-baselines/`. Implemented and
+contract-tested (306 unit tests), **not yet executed**: baselines still have to be generated with `--update` on Windows and reviewed.
+Gates at this point, in the sandbox: 306 unit, 55 backend, 39 integration, typecheck and prettier clean.
