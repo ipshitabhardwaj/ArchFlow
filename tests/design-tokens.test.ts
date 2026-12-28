@@ -243,4 +243,11 @@ describe("layout regressions", () => {
       /@media \(max-width: 900px\), \(max-height: 640px\) \{\s*\.react-flow \.react-flow__panel\.react-flow__minimap\s*\{\s*display:\s*none/,
     );
   });
+
+  test("narrow windows keep the example picker readable", () => {
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    expect(r).toMatch(
+      /@media \(max-width: 900px\) \{\s*main\.ws > \.top \{[^}]*\}[\s\S]*?main\.ws > \.top \.pick select\s*\{\s*min-width:\s*92px/,
+    );
+  });
 });

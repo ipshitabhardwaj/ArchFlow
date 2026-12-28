@@ -1659,6 +1659,19 @@ main.ws > .top .pick select {
   width: 100%;
   text-overflow: ellipsis;
 }
+/* narrow windows: keep the picker readable and give the room to it by tightening the tabs around it */
+@media (max-width: 900px) {
+  main.ws > .top {
+    gap: 3px;
+    padding: 0 8px;
+  }
+  main.ws > .top .navtab {
+    padding: 5px 6px;
+  }
+  main.ws > .top .pick select {
+    min-width: 92px;
+  }
+}
 @media (max-width: 1100px) {
   main.ws > .top .push small,
   main.ws > .top .navtab span {

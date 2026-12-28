@@ -66,6 +66,14 @@ import type { CollabState, Peer } from "./collab/useCollab";
 import { placeNew } from "@archflow/collab/placement";
 import { fmt } from "./editor";
 import "./distributed.css";
+// The Minimap and Arrange buttons float over the top of the canvas, so fitted nodes keep clear of them.
+const FIT_PADDING = {
+  top: "56px",
+  right: "24px",
+  bottom: "24px",
+  left: "24px",
+} as const;
+
 const names = {
   source: "Traffic source",
   app: "Application pool",
@@ -910,7 +918,10 @@ export function GraphStudio({
     }
   }, [g]);
   const fit = () => {
-    setTimeout(() => void flow.fitView({ padding: 0.13, maxZoom: 1.25 }), 100);
+    setTimeout(
+      () => void flow.fitView({ padding: FIT_PADDING, maxZoom: 1.25 }),
+      100,
+    );
   };
   // The results dock opening (or a side panel toggling) resizes the canvas after React commits, so a single timed
   // fit used the old size and left nodes under the dock. For a second after such a change, refit whenever the
@@ -925,7 +936,7 @@ export function GraphStudio({
     if (!el) return;
     const ro = new ResizeObserver(() => {
       if (Date.now() < refitUntil.current)
-        void flow.fitView({ padding: 0.13, maxZoom: 1.25 });
+        void flow.fitView({ padding: FIT_PADDING, maxZoom: 1.25 });
     });
     ro.observe(el);
     return () => ro.disconnect();
