@@ -28,6 +28,21 @@ corepack.cmd pnpm test:browser
 Evidence: `docs\collab\browser\log.json` (per-step status, verdict) and screenshots in the same folder. The suite starts its
 own throw-away PostgreSQL, API, collab service and web server; it does not touch the Compose stack or its volume.
 
+## Visual baselines (no backend needed)
+
+`pnpm test:visual` captures the distributed studio (idle, and after a run) at 1440x900, 1024x768, 800x600 and 1280x720 at 125% display
+scale, in both themes, and compares each capture with `docs/visual-baselines/`. The first run, or a run after an intended visual
+change, writes the baselines. Review the images before committing them:
+
+```
+corepack.cmd pnpm build
+corepack.cmd pnpm test:visual -- --update
+corepack.cmd pnpm test:visual
+```
+
+A capture fails when more than 0.2% of its pixels differ by more than 24 on any colour channel, or its size changed. The diff image
+goes to `scratch\visual-diff\`. Baselines are only comparable on the same kind of machine (font rendering differs between systems).
+
 ## Docker Compose (existing stack, existing volume)
 
 Do **not** run `docker compose down -v`, do not delete `.env`, do not regenerate secrets. Restart and persistence check:

@@ -26,7 +26,8 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:perf": "vitest run --config vitest.perf.config.ts",
     "test:persistence": "node scripts/compose-persistence.mjs all",
-    "test:browser": "node scripts/collab-browser.mjs"
+    "test:browser": "node scripts/collab-browser.mjs",
+    "test:visual": "node scripts/visual-baseline.mjs"
   },
   "devDependencies": {
     "@archflow/collab": "workspace:*",

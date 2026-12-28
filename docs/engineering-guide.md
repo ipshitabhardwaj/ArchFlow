@@ -635,6 +635,7 @@ A gate is only worth what it can catch. Know each one's reach.
 | Replay audit       | `node scripts/replay-audit.mjs --check`                                     | Normalized results are reproducible                     | Other CPU architectures        |
 | Mutation harnesses | `scripts/mutations.mjs`, `chaos-mutations.mjs`, `distributed-mutations.mjs` | The tests _notice_ deliberate engine bugs               | That tests are complete        |
 | Browser suite      | `pnpm test:browser` (Windows, Chrome)                                       | Multi-user workflows in a real browser                  | Other browsers, scale          |
+| Visual baselines   | `pnpm test:visual` (Windows, Chrome)                                        | Layout and theme drift at 3 sizes and 125% scale        | Other browsers and OSes        |
 | Persistence        | `pnpm test:persistence` (Docker)                                            | Data survives a stack restart; same DB volume           | Backup/restore, upgrades       |
 | Prettier           | `prettier --check .`                                                        | Formatting                                              | Anything semantic              |
 
