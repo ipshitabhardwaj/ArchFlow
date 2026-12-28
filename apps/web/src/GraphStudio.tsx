@@ -697,12 +697,13 @@ function CursorLayer({ peers }: { peers: Peer[] }) {
             style={{
               transform: `translate(${x + p.cursor!.x * zoom}px, ${y + p.cursor!.y * zoom}px)`,
               color: p.color,
+              ["--peer" as string]: p.color,
             }}
           >
             <svg width="14" height="18" viewBox="0 0 14 18">
               <path d="M0 0l13 9-6 1-3 7z" fill="currentColor" />
             </svg>
-            <span style={{ background: p.color }}>{p.name}</span>
+            <span>{p.name}</span>
           </div>
         ))}
     </div>

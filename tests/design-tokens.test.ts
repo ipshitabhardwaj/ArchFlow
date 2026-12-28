@@ -176,4 +176,19 @@ describe("layout regressions", () => {
       /title="Experiment archives" onClose=\{onClose\} wide/,
     );
   });
+
+  test("presence labels use theme tokens, not the translucent accent, for text", () => {
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    const rule = r.match(/\.cursors \.cursor span\s*\{([^}]*)\}/);
+    expect(rule).not.toBeNull();
+    expect(rule![1]).toMatch(/color:\s*var\(--text\)/);
+    expect(rule![1]).toMatch(/background:\s*var\(--raised\)/);
+  });
+
+  test("the access-ended screen is a styled card and keeps its test id and role", () => {
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    expect(r).toMatch(/main\.accessEnded\s*\{/);
+    const shell = readFileSync(join(dir, "collab/Shell.tsx"), "utf8");
+    expect(shell).toMatch(/role="alert"\s+data-testid="access-lost"/);
+  });
 });

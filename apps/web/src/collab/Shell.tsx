@@ -539,16 +539,19 @@ function Session({
 
   if (collab.denied === 4401 || collab.denied === 4440)
     return (
-      <main>
-        <p className="err" role="alert" data-testid="access-lost">
-          Access to this project has ended: your membership was revoked or your
-          session expired. Unsynced edits made on this device are kept locally
-          but cannot be sent.
-        </p>
-        <div className="row">
-          <a href="#">Back to projects</a>
-          <button onClick={onLogout}>Sign out</button>
-        </div>
+      <main className="accessEnded">
+        <section className="accessCard">
+          <h1>Access ended</h1>
+          <p className="err" role="alert" data-testid="access-lost">
+            Access to this project has ended: your membership was revoked or
+            your session expired. Unsynced edits made on this device are kept
+            locally but cannot be sent.
+          </p>
+          <div className="row">
+            <a href="#">Back to projects</a>
+            <button onClick={onLogout}>Sign out</button>
+          </div>
+        </section>
       </main>
     );
   if (!collab.doc)

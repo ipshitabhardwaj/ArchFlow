@@ -1729,3 +1729,53 @@ summary {
 .drawer table.ledger .revision {
   white-space: normal;
 }
+
+/* ---------- presence cursors: legible on any node, any peer colour ---------- */
+.cursors .cursor {
+  --peer: var(--accent);
+}
+.cursors .cursor span {
+  color: var(--text);
+  background: var(--raised);
+  border: 1.5px solid var(--peer);
+  box-shadow: var(--shadow);
+  margin-top: 14px;
+  margin-left: 2px;
+  opacity: 0.94;
+}
+
+/* ---------- access-ended screen ---------- */
+main.accessEnded {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--bg);
+}
+.accessCard {
+  width: min(480px, 100%);
+  padding: 24px 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-m);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.accessCard h1 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: var(--text);
+}
+.accessCard .err {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: var(--r-s, 6px);
+  background: var(--bad-soft);
+  color: var(--text);
+  line-height: 1.5;
+  border: 1px solid var(--bad);
+}
+.accessCard .row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
