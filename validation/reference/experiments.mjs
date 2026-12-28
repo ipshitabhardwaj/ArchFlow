@@ -1,6 +1,6 @@
 // Measurement driver for Phase 8. Subcommands:
 //   node experiments.mjs components --base http://127.0.0.1:8081 [--rate 20] [--seconds 120]
-//   node experiments.mjs e1         --base http://127.0.0.1:8081 [--capacity <req/s>] [--reps 5] [--seconds 150] [--warmup 30]
+//   node experiments.mjs e1         --base http://127.0.0.1:8081 [--capacity <req/s>] [--reps 5] [--rates a,b,c (exploratory)] [--seconds 150] [--warmup 30]
 // Output goes to validation/results/ as JSON, with a machine fingerprint. Nothing here tunes a model.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -152,12 +152,15 @@ if (cmd === "components") {
   const reps = Number(arg("reps", 5));
   const seconds = Number(arg("seconds", 150));
   const warmup = Number(arg("warmup", 30));
-  const fractions = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.3];
+  const explicitRates = arg("rates", null); // exploratory: absolute offered rates, NOT the registered design
+  const fractions = explicitRates
+    ? explicitRates.split(",").map((x) => Number(x) / capacity)
+    : [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.3];
   const runs = [];
   for (const f of fractions)
     for (let k = 0; k < reps; k++) {
       await ctl("/reset");
-      const rate = Math.round(capacity * f);
+      const rate = explicitRates ? Math.round(f * capacity) : Math.round(capacity * f);
       const r = load(rate, seconds, warmup, 100 + k);
       console.log(
         `rate ${rate}/s (x${f}) rep ${k + 1}/${reps}: success ${r.successPerS.toFixed(1)}/s p95 ${r.latencyMs.p95?.toFixed(1)} ms rejected ${(r.rejectedFraction * 100).toFixed(1)}%`,
@@ -165,7 +168,9 @@ if (cmd === "components") {
       runs.push({ fraction: f, rate, rep: k, ...r });
     }
   save("e1", {
-    kind: "E1 load sweep (pre-registered)",
+    kind: explicitRates
+      ? "E1 EXPLORATORY rates (not the registered design)"
+      : "E1 load sweep (pre-registered)",
     fingerprint: fingerprint(),
     appConfig: m0.cfg,
     capacityEstimate: capacity,

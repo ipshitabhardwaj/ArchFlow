@@ -56,3 +56,26 @@ state that the simulator predicts the saturation point of a real service until a
 3. Only if the second check explains the discrepancy: repeat E1 with parameters taken from a load-dependent measurement, registered as a new
    experiment, never as a re-fit of this one.
 4. E2 to E7 are not started. A second-machine run has not been done, so everything above is single-machine evidence.
+
+## Repeat run (unplanned; same configuration, same seeds, same stack, hours later)
+
+A second full E1 sweep happened by accident: the command line contained an unsupported `--rates` flag that the driver silently ignored, so the
+registered sweep ran again (`validation/results/e1-1798472678395.json`, comparison in `e1-comparison-repeat.json`). It is reported as a repeat
+and is not swapped for the first run. The driver now supports `--rates`, and a run that uses it is labelled exploratory in its own file.
+
+Against the same committed predictions the repeat gives the same count of agreements (throughput 9 of 10, P50 0 of 10, P95 6 of 10 for both
+variants; rejection 10 of 10 structural and 8 of 10 collapsed). The two real runs differ from each other as follows:
+
+- **Median latency at the same offered rate differs by up to about 65%** between the runs (at 335/s the five repetitions have P50 13.1 to
+  14.3 ms in run 1 and 7.1 to 9.5 ms in run 2). This is larger than the 15% P50 tolerance, so on this machine the P50 criterion cannot
+  discriminate between a good and a bad model. The cause of the difference (machine state, CPU frequency, background load, Docker) is not
+  identified.
+- **A stall at 435/s** in run 2, repetition 1: 400/s delivered, P95 932 ms, 3.3% rejected; the other four repetitions were normal. A similar
+  but smaller outlier occurred at 268/s (P95 171 ms, one repetition). Run 1 had no outliers.
+- **The "measured saturation point" of 435/s in run 2 is an artefact of that one stall.** The registered definition uses the mean P95 over
+  repetitions, which a single outlier moves above 3x the low-load value. Without that repetition the median P95 at 435/s is about 49 ms. It is
+  recorded as measured, and it is not evidence that the system saturates at 435/s.
+
+Conclusion for E1: unchanged. The simulator's median and saturation predictions are not reproduced, and the reference system on this machine
+is noisier than the tolerances the study registered. A second machine or a quieter host would be needed before any tolerance on P50 can be
+judged. The exploratory run to find the real capacity (500 to 900/s) has still not been done.
