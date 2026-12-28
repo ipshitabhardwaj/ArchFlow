@@ -912,9 +912,24 @@ export function GraphStudio({
   const fit = () => {
     setTimeout(() => void flow.fitView({ padding: 0.13, maxZoom: 1.25 }), 100);
   };
+  // The results dock opening (or a side panel toggling) resizes the canvas after React commits, so a single timed
+  // fit used the old size and left nodes under the dock. For a second after such a change, refit whenever the
+  // canvas actually changes size; a later manual window resize keeps the user's zoom and position.
+  const refitUntil = useRef(0);
   useEffect(() => {
+    refitUntil.current = Date.now() + 1000;
     fit();
   }, [left, right, !!result]);
+  useEffect(() => {
+    const el = canvasEl.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      if (Date.now() < refitUntil.current)
+        void flow.fitView({ padding: 0.13, maxZoom: 1.25 });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [flow]);
   useEffect(() => {
     if (collab) return;
     try {

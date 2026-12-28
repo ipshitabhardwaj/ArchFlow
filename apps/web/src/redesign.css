@@ -1648,6 +1648,17 @@ main.ws > .commands {
 main.ws > .top {
   overflow: hidden;
 }
+/* fieldset is min-width:0 globally, so the example picker used to shrink below its select and paint under Undo/Redo */
+main.ws > .top fieldset,
+main.ws > .top .pick {
+  min-width: 0;
+  max-width: 100%;
+}
+main.ws > .top .pick select {
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+}
 @media (max-width: 1100px) {
   main.ws > .top .push small,
   main.ws > .top .navtab span {
@@ -1712,6 +1723,12 @@ summary {
   box-shadow: var(--shadow);
   background: var(--panel);
   overflow: hidden;
+}
+
+@media (max-width: 900px), (max-height: 640px) {
+  .react-flow .react-flow__panel.react-flow__minimap {
+    display: none;
+  }
 }
 
 /* ---------- archive drawer: never wider than its panel ---------- */

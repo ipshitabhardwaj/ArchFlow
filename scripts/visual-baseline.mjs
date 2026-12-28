@@ -71,6 +71,28 @@ async function capture(size, theme, view) {
     await page.getByRole("button", { name: "Run", exact: true }).click();
     await page.getByText("Completed", { exact: false }).first().waitFor();
   }
+  // Wait until the canvas viewport has stopped moving (fit and resize animations finished): ten identical frames.
+  await page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const t = () =>
+          document.querySelector(".react-flow__viewport")?.style.transform ??
+          "";
+        let last = t();
+        let same = 0;
+        const deadline = performance.now() + 8000;
+        const tick = () => {
+          const now = t();
+          same = now === last ? same + 1 : 0;
+          last = now;
+          if (same >= 10) resolve(undefined);
+          else if (performance.now() > deadline)
+            reject(new Error("canvas viewport never settled"));
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
   // Structural check that needs no baseline.
   const overflowX = await page.evaluate(
     () => document.scrollingElement.scrollWidth - innerWidth,

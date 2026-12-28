@@ -226,4 +226,21 @@ describe("layout regressions", () => {
       /\.cursors \.cursor span\s*\{[^}]*margin-top:\s*26px[^}]*pointer-events:\s*none/,
     );
   });
+
+  test("the top bar's example picker shrinks instead of painting under Undo and Redo", () => {
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    expect(r).toMatch(
+      /main\.ws > \.top fieldset,\s*main\.ws > \.top \.pick\s*\{[^}]*min-width:\s*0/,
+    );
+    expect(r).toMatch(
+      /main\.ws > \.top \.pick select\s*\{[^}]*width:\s*100%[^}]*text-overflow:\s*ellipsis/,
+    );
+  });
+
+  test("the minimap is really hidden on narrow or short windows (specificity matches the later show rule)", () => {
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    expect(r).toMatch(
+      /@media \(max-width: 900px\), \(max-height: 640px\) \{\s*\.react-flow \.react-flow__panel\.react-flow__minimap\s*\{\s*display:\s*none/,
+    );
+  });
 });

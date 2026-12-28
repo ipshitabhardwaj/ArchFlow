@@ -52,4 +52,9 @@ describe("visual baseline script contract", () => {
     expect(ratio).toBeLessThanOrEqual(0.005);
     expect(channel).toBeLessThanOrEqual(32);
   });
+
+  test("waits for the canvas viewport to settle before capturing", () => {
+    expect(script).toContain(".react-flow__viewport");
+    expect(script).toContain("canvas viewport never settled");
+  });
 });
