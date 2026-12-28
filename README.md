@@ -53,24 +53,39 @@ retry policy can be tested like code: run it, compare it, replay it.
 
 Local mode needs no account, backend or database. Nothing is uploaded unless you opt into collaboration.
 
+### At a glance
+
+| Measure               | Value (counted from the tracked files on 2026-12-29)                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| Source                | About 16,300 lines of strict TypeScript (non-test) and 2,300 lines of Python                            |
+| Automated tests       | 311 unit tests, 39 integration tests, 55 backend tests, a Docker persistence check (29 checks)          |
+| Browser acceptance    | A 20-step Chrome suite of collaboration workflows and 16 committed visual baselines (4 sizes, 2 themes) |
+| Documentation         | 78 Markdown pages, including ADRs, per-phase reports and a validation report with negative results      |
+| Packages and services | Simulation engine, shared contracts, collaboration library, web app, WebSocket service, FastAPI backend |
+
 ## Screenshots
 
 <p align="center">
-  <img src="docs/assets/screenshot-results.png" alt="Distributed studio after a run, with the results dock open" width="92%">
+  <img src="docs/assets/screenshot-results.png" alt="Distributed studio after a run, dark theme, with the results dock open" width="92%">
 </p>
-<p align="center"><sub>Distributed studio after a run: the canvas on top, the results dock (offered load, success rate, P95, utilisation, outcomes) below.</sub></p>
+<p align="center"><sub>Distributed studio after a run (dark theme): the canvas with live utilisation on each pool, and the results dock below (offered load, success rate, P95, in-flight work, outcomes, utilisation).</sub></p>
 
 <p align="center">
-  <img src="docs/assets/screenshot-editor.png" alt="Distributed studio editor with the component library and inspector" width="92%">
+  <img src="docs/assets/screenshot-editor.png" alt="Distributed studio editor, dark theme, with the component library and inspector" width="92%">
 </p>
-<p align="center"><sub>Editing a load balancer: component library on the left, inspector on the right.</sub></p>
+<p align="center"><sub>Editing a load balancer: component library on the left, inspector on the right, minimap and canvas controls.</sub></p>
+
+<p align="center">
+  <img src="docs/assets/screenshot-light.png" alt="Distributed studio after a run, light theme" width="92%">
+</p>
+<p align="center"><sub>The same view in the light theme. Both themes are covered by contrast tests and by the visual baselines.</sub></p>
 
 <p align="center">
   <img src="docs/assets/screenshot-archive.png" alt="Experiment archive drawer after replay verification" width="92%">
 </p>
 <p align="center"><sub>An experiment archive after "Replay and verify": the browser re-ran the stored manifest and reproduced the stored fingerprint.</sub></p>
 
-<sub>All three images were captured by the project's own browser test suite on 2026-12-28 (Windows, Chrome). The suite replaces these files whenever it passes.</sub>
+<sub>The first three images are the committed visual baselines (`pnpm test:visual`, 1440x900, Windows, Chrome, local mode with no backend). The archive image comes from the collaboration browser suite (`pnpm test:browser`, light theme). All were captured on 2026-12-28 and 2026-12-29.</sub>
 
 ## Quick start
 
