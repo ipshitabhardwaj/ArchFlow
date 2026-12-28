@@ -1,5 +1,6 @@
 // Measurement driver for Phase 8. Subcommands:
 //   node experiments.mjs components --base http://127.0.0.1:8081 [--rate 20] [--seconds 120]
+//   node experiments.mjs loadcurve  --base http://127.0.0.1:8081 [--rates 20,100,200,300,400,500,20] [--seconds 40] [--drop 0.25]
 //   node experiments.mjs e1         --base http://127.0.0.1:8081 [--capacity <req/s>] [--reps 5] [--rates a,b,c (exploratory)] [--seconds 150] [--warmup 30]
 // Output goes to validation/results/ as JSON, with a machine fingerprint. Nothing here tunes a model.
 import { spawnSync } from "node:child_process";
@@ -138,6 +139,44 @@ if (cmd === "components") {
     transportRun: transport,
     appServiceTime: describe(m.serviceMs),
     databaseTime: describe(m.dbMs),
+  });
+} else if (cmd === "loadcurve") {
+  // Load-dependence check of the isolated component times (Addendum D): the same two component measurements as `components`,
+  // repeated at several offered rates in one session, ending with a repeat of the first rate to expose drift over time.
+  const rates = arg("rates", "20,100,200,300,400,500,20")
+    .split(",")
+    .map(Number);
+  const seconds = Number(arg("seconds", 40));
+  const drop = Number(arg("drop", 0.25)); // fraction of the earliest samples discarded as warm-up
+  const points = [];
+  let order = 0;
+  for (const rate of rates) {
+    await ctl("/reset");
+    const run = load(rate, seconds, 0, 200 + order);
+    const m = await get("/metrics");
+    const cut = (a) => a.slice(Math.floor(a.length * drop));
+    const app = describe(cut(m.serviceMs));
+    const db = describe(cut(m.dbMs));
+    points.push({
+      order: order++,
+      rate,
+      appConfig: m.cfg,
+      samplesKept: m.serviceMs.length,
+      loadgen: run,
+      appServiceTime: app,
+      databaseTime: db,
+    });
+    console.log(
+      `rate ${rate}/s: app mean ${app.meanMs.toFixed(3)} ms (cv ${app.cv.toFixed(2)}), db mean ${db.meanMs.toFixed(3)} ms, client p50 ${run.latencyMs.p50?.toFixed(1)} ms, kept ${m.serviceMs.length}`,
+    );
+  }
+  save("loadcurve", {
+    kind: "component times versus offered rate",
+    fingerprint: fingerprint(),
+    seconds,
+    dropFraction: drop,
+    note: "samples are the earliest KEEP_SAMPLES of each run; the first dropFraction are discarded as warm-up",
+    points,
   });
 } else if (cmd === "e1") {
   const m0 = await get("/metrics");

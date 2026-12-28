@@ -166,3 +166,25 @@ Consequences recorded in advance:
 
 1. With one worker, E1 does not test multi-worker queueing (M/M/c behaviour). That is left to E3, which has its own capacity and probe requirement (4 workers needs a probe at about 2 × 1.3 × 1,800 = 4,680/s, which this generator has not shown it can reach; E3's 4-worker condition may therefore be dropped or need a multi-process generator, decided in a later addendum before E3 data).
 2. The predicted slot-holding discrepancy of Addendum B applies equally at one worker.
+
+## Addendum D (written after E1 and before any further measurement)
+
+Why: E1 was not reproduced (`docs/validation/phase-8-e1-report.md`). The reference service delivered 130% of the capacity estimated from a
+component measurement taken at 20 requests/s, and its median latency fell as load rose. The leading hypothesis is that the service time
+is not load-independent. It is a hypothesis, not a finding. This addendum registers how it will be tested and what will be done with
+the answer, before any such measurement exists.
+
+1. **Load-dependence check.** `node experiments.mjs loadcurve` measures the isolated component times (application service time and
+   database time, as in `components`) at 20, 100, 200, 300, 400 and 500 requests/s and then again at 20, in one session at the E1
+   configuration (1 worker, `DB_POOL=1`, `QUEUE=32`). Each run is 40 s and the earliest 25% of the samples are dropped as warm-up. The
+   final repeat at 20/s exposes drift with time of day or machine state.
+2. **Decision rule.** The service time is called load-dependent if the mean application time at any rate differs from the mean at the
+   first 20/s run by more than 10% (the saturation tolerance) **and** the two 20/s runs agree within 10% of each other. If the two
+   20/s runs disagree by more than 10%, the check is inconclusive (drift) and nothing is concluded about load dependence.
+3. **If load-dependent: E1b.** E1 is repeated as a new experiment, never as a re-fit. For each offered rate the model takes the service
+   times measured at the nearest measured rate in `loadcurve` (still an isolated component measurement, never the end-to-end result).
+   Predictions are committed before the measurement; tolerances, seeds and variants are unchanged. E1 and E1b are reported side by side.
+4. **If not load-dependent or inconclusive:** the discrepancy is classified as unexplained noise or a missing mechanism, E1b is not run,
+   and the result stands as a negative one.
+5. E2 to E7 keep their registered designs but take their parameters at the load they are run at (item 3), not at 20/s. No E2 to E7
+   prediction is committed until this check is done.
