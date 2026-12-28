@@ -151,3 +151,18 @@ Nothing below uses an end-to-end comparison result; none exists yet.
 6. **Simulator predictions are committed before measurements.** For E1 the predictions of both variants (30 seeds per rate)
    are generated from the components file by `validation/model/e1.mjs` and committed in a commit that precedes the commit
    containing the measured E1 results.
+
+## Addendum C (written before any E1 measurement or prediction exists)
+
+Facts, from committed evidence:
+
+- At the E1 configuration (2 workers, `DB_POOL=2`, `QUEUE=32`) the components run `components-1798455923788.json` gives an app mean of 2.22 ms, so the real capacity is about 2 / 2.22 ms = 900 requests/s. The highest E1 load (130% of capacity) is about 1,170/s, and Addendum B item 4 requires the transport probe to pass at twice that, about 2,340/s.
+- The transport probe passed at 1000, 1500 and 2000/s (`probe-1798456586502`, `-606691`, `-632415`: 0 errors, 0 timeouts, P99 31 / 43 / 48 ms). At 2200/s it failed completely: 0 of 32,724 requests completed within 10 s (`probe-1798454253805`). The cause of that collapse is not diagnosed: the load generator, the proxy at 0.5 CPU and Windows socket limits are all candidates. It was not re-run, and the failure stays on record.
+- Therefore the registered condition (pass at about 2,340/s) is not met, and no data has been taken that would justify relaxing it.
+
+Decision: the rule is kept and the experiment is made smaller. E1 runs at `WORKERS=1`, `DB_POOL=1`, `QUEUE=32`. Expected capacity is about 450/s, the highest E1 rate about 585/s and the required probe rate about 1,170/s, which is inside the range that has passed (1,500 and 2,000/s). Components are re-measured at exactly this configuration, and they are the only parameter source. The structural and collapsed model variants, tolerances, seeds and every other rule are unchanged.
+
+Consequences recorded in advance:
+
+1. With one worker, E1 does not test multi-worker queueing (M/M/c behaviour). That is left to E3, which has its own capacity and probe requirement (4 workers needs a probe at about 2 × 1.3 × 1,800 = 4,680/s, which this generator has not shown it can reach; E3's 4-worker condition may therefore be dropped or need a multi-process generator, decided in a later addendum before E3 data).
+2. The predicted slot-holding discrepancy of Addendum B applies equally at one worker.
