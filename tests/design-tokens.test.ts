@@ -250,4 +250,12 @@ describe("layout regressions", () => {
       /@media \(max-width: 900px\) \{\s*main\.ws > \.top \{[^}]*\}[\s\S]*?main\.ws > \.top \.pick select\s*\{\s*min-width:\s*92px/,
     );
   });
+
+  test("a long status hint ellipsizes and the counts stay visible", () => {
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    expect(r).toMatch(/\.statusbar \.sp\s*\{[^}]*flex:\s*none/);
+    expect(r).toMatch(
+      /\.statusbar > span:not\(\.sp\)\s*\{[^}]*text-overflow:\s*ellipsis/,
+    );
+  });
 });

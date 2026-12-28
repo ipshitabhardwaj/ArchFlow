@@ -806,6 +806,16 @@ main.ws > .commands {
 }
 .statusbar .sp {
   margin-left: auto;
+  flex: none;
+}
+/* a long hint shortens with an ellipsis instead of pushing the counts out of the bar */
+.statusbar > span:not(.sp) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.statusbar > span:first-child {
+  flex: none;
 }
 /* canvas controls: compact, anchored, never stretched */
 .react-flow__controls {
@@ -1668,6 +1678,8 @@ main.ws > .top .pick select {
   main.ws > .top .navtab {
     padding: 5px 6px;
   }
+  main.ws > .top fieldset,
+  main.ws > .top .pick,
   main.ws > .top .pick select {
     min-width: 92px;
   }
