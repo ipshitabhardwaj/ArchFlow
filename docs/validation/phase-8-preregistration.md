@@ -120,3 +120,34 @@ Nothing below uses an end-to-end comparison result; none exists yet.
    a first single-machine run and will be stated in the report; the stack's CPU limits (1 CPU for the application and for the
    database, 0.5 for the proxy) and the machine's 16 logical cores make heavy contention unlikely at the loads below 130% of
    the estimated capacity, but it is not excluded.
+
+---
+
+## Addendum B (2026-12-28, still before any end-to-end comparison or any simulator prediction was produced)
+
+1. **Predicted discrepancy, registered in advance.** In `distributed-v2` an `app` node releases its worker slot when its own
+   service time ends and only then sends the request downstream (`Distributed.serve` releases, `next()` follows). The real
+   application holds a worker for the whole request, including the database call. For a synchronous app over a database this
+   means the model **overestimates capacity**: with 8 workers, 8 connections, 0.33 ms of application time and 2.21 ms of
+   database time, the model's bottleneck is the database (8 / 2.21 ms = 3,620 requests/s) while the real worker pool saturates
+   at 8 / 2.54 ms = 3,150 requests/s, a 15% gap that exceeds the 10% saturation tolerance. Classification if it appears:
+   **missing mechanism** ("slot held across a synchronous downstream call"). It is not patched in this phase.
+2. **Two model variants, both registered now, reported side by side.** _Structural_ (primary): source, `app` (own time) and
+   `sql` as separate nodes, as a user of the tool would draw the architecture. _Collapsed_ (secondary, an explicit
+   workaround): a single `app` node whose service time is the full measured application time, which reproduces slot holding
+   at the cost of not modelling the database as a component. Neither variant may be changed after the first prediction is
+   committed.
+3. **Link delay.** An edge delays only the forward delivery (`Distributed.travel`); the reply is not delayed. The measured
+   round-trip transport mean (`transportRoundTripMs.mean` from the components file) is therefore used as the delay of the
+   source-to-application edge. Transport jitter (measured P95 about 25 ms against a mean of 14 ms) is not modelled because
+   link delay is fixed; a discrepancy in latency percentiles caused by it is a **missing mechanism** ("variable link delay").
+4. **Generator and proxy ceiling.** A first estimate of the real capacity at 8 workers (3,150 requests/s) is likely above what
+   a single Node load generator and a 0.5-CPU proxy on Docker Desktop can sustain, which would make the measured saturation
+   point an artefact of the generator. To keep the application the bottleneck the following are fixed **before** E1:
+   `WORKERS=2`, `DB_POOL=2`, `QUEUE=32` (estimated capacity about 800 requests/s); the component measurement is **repeated
+   at exactly this configuration** and is the source of all E1 to E3 parameters; and a transport probe
+   (`node experiments.mjs probe`) must pass at twice the highest E1 rate, otherwise E1 is not run.
+5. **E3 sizes changed accordingly** (still before data): worker pool 1, 2 and 4 workers with `DB_POOL` equal to `WORKERS`.
+6. **Simulator predictions are committed before measurements.** For E1 the predictions of both variants (30 seeds per rate)
+   are generated from the components file by `validation/model/e1.mjs` and committed in a commit that precedes the commit
+   containing the measured E1 results.

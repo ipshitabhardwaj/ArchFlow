@@ -171,7 +171,35 @@ if (cmd === "components") {
     capacityEstimate: capacity,
     runs,
   });
+} else if (cmd === "probe") {
+  // Transport ceiling: the same path to an endpoint that does no work. E1 must not run unless this passes at 2x its top rate.
+  const rate = Number(arg("rate", 2000));
+  const seconds = Number(arg("seconds", 20));
+  const r = load(rate, seconds, 5, 11, "/healthz?k=");
+  const pass =
+    r.successPerS >= 0.98 * rate &&
+    r.latencyMs.p99 < 100 &&
+    r.errors + r.timeouts === 0;
+  console.log(
+    JSON.stringify({
+      probeRate: rate,
+      achieved: r.successPerS,
+      p99Ms: r.latencyMs.p99,
+      errors: r.errors,
+      timeouts: r.timeouts,
+      pass,
+    }),
+  );
+  save("probe", {
+    kind: "transport ceiling probe",
+    fingerprint: fingerprint(),
+    run: r,
+    pass,
+  });
+  if (!pass) process.exitCode = 1;
 } else {
-  console.log("usage: node experiments.mjs components|e1 --base <url> ...");
+  console.log(
+    "usage: node experiments.mjs components|probe|e1 --base <url> ...",
+  );
   process.exit(2);
 }

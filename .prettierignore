@@ -13,3 +13,6 @@ docs/chaos/evidence/
 
 backend/
 design/
+
+# Measured evidence must stay byte-exact
+validation/results/
