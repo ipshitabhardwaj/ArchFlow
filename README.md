@@ -67,6 +67,11 @@ Local mode needs no account, backend or database. Nothing is uploaded unless you
 ## Screenshots
 
 <p align="center">
+  <img src="docs/assets/demo.gif" alt="Animated demo: the distributed studio idle, a run, then the Stations and Trace tabs of the results dock" width="92%">
+</p>
+<p align="center"><sub>A run in the distributed studio (dark theme): press Run, the 5,000 ms of virtual time execute at once, then the results dock shows the overview, per-station table and request trace. Recorded from the production build by <code>pnpm demo:gif</code>.</sub></p>
+
+<p align="center">
   <img src="docs/assets/screenshot-results.png" alt="Distributed studio after a run, dark theme, with the results dock open" width="92%">
 </p>
 <p align="center"><sub>Distributed studio after a run (dark theme): the canvas with live utilisation on each pool, and the results dock below (offered load, success rate, P95, in-flight work, outcomes, utilisation).</sub></p>
