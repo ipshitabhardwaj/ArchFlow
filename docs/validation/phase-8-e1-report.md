@@ -79,3 +79,28 @@ variants; rejection 10 of 10 structural and 8 of 10 collapsed). The two real run
 Conclusion for E1: unchanged. The simulator's median and saturation predictions are not reproduced, and the reference system on this machine
 is noisier than the tolerances the study registered. A second machine or a quieter host would be needed before any tolerance on P50 can be
 judged. The exploratory run to find the real capacity (500 to 900/s) has still not been done.
+
+## Exploratory run at 500 to 900 requests/s (outside the registered design)
+
+`validation/results/e1-1798477450989.json`, labelled exploratory in its own file. Same configuration, same stack, 5 repetitions of 150 s per
+rate (the first 30 s are warm-up). It was run to find where the reference service really saturates. No model prediction exists for these
+rates and none is compared.
+
+| Offered rate | Repetitions used | Mean delivered/s | Mean rejected | Mean P50 | Mean P95 |
+| ------------ | ---------------- | ---------------- | ------------- | -------- | -------- |
+| 500/s        | 5 of 5           | 500.0            | 0.03%         | 9.5 ms   | 42.6 ms  |
+| 600/s        | 5 of 5           | 599.0            | 0.17%         | 9.7 ms   | 48.3 ms  |
+| 700/s        | 4 of 5           | 690.3            | 1.33%         | 11.5 ms  | 45.2 ms  |
+| 800/s        | 5 of 5           | 789.2            | 1.30%         | 8.8 ms   | 48.2 ms  |
+| 900/s        | 4 of 5           | 866.0            | 3.65%         | 10.9 ms  | 61.1 ms  |
+
+- **The real capacity is about 850 to 900 requests/s**, where delivered throughput stops following the offered load and rejections reach a few
+  percent. That is about 2.6 times the 335/s derived from the 20/s component measurement, so the service time at load is far shorter than
+  the one measured at 20/s (about 1.1 ms of worker occupancy against the 2.99 ms measured). Whether this is load-dependent service time
+  is what `loadcurve` (Addendum D) will test; it has not been run.
+- **Two repetitions failed completely** (700/s repetition 1 and 900/s repetition 2): all 84,152 and 108,416 offered requests timed out, with no
+  errors and no rejections. They are excluded from the means above and listed here, not hidden. This is the same signature as the failed
+  2200/s transport probe, so the load-generation path (generator, proxy or the Docker network on Windows) seems to stall completely at
+  times. The cause is not diagnosed. It means the measurement rig itself is not fully reliable at these rates, and a failed repetition is
+  not evidence about the service.
+- Rejection never exceeded 5% and P95 stayed under 65 ms even at 2.6 times the originally estimated capacity.

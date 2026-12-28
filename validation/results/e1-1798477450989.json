@@ -1,0 +1,723 @@
+{
+  "kind": "E1 EXPLORATORY rates (not the registered design)",
+  "fingerprint": {
+    "node": "v22.20.0",
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "cores": 16,
+    "memGiB": 16,
+    "at": "2026-12-28T17:04:10.983Z"
+  },
+  "appConfig": {
+    "port": 3000,
+    "workers": 1,
+    "queue": 32,
+    "dbPool": 1,
+    "cacheSize": 0,
+    "cacheTtlMs": 60000,
+    "keepSamples": 20000
+  },
+  "capacityEstimate": 334.78406427854037,
+  "runs": [
+    {
+      "fraction": 1.4934999999999998,
+      "rate": 500,
+      "rep": 0,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 500,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 100
+      },
+      "offered": 60156,
+      "offeredPerS": 501.3,
+      "successPerS": 501.26666666666665,
+      "rejected": 4,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.00006649378283130527,
+      "latencyMs": {
+        "mean": 14.115503506673686,
+        "p50": 9.305854663281934,
+        "p95": 43.18105859741627,
+        "p99": 69.593444906699
+      }
+    },
+    {
+      "fraction": 1.4934999999999998,
+      "rate": 500,
+      "rep": 1,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 500,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 101
+      },
+      "offered": 59927,
+      "offeredPerS": 499.39166666666665,
+      "successPerS": 499.3833333333333,
+      "rejected": 1,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.00001668696914579405,
+      "latencyMs": {
+        "mean": 10.41205032092801,
+        "p50": 7.069694031903055,
+        "p95": 32.091866799775744,
+        "p99": 53.85768958974222
+      }
+    },
+    {
+      "fraction": 1.4934999999999998,
+      "rate": 500,
+      "rep": 2,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 500,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 102
+      },
+      "offered": 59647,
+      "offeredPerS": 497.05833333333334,
+      "successPerS": 496.98333333333335,
+      "rejected": 9,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.00015088772276895736,
+      "latencyMs": {
+        "mean": 9.72289035830553,
+        "p50": 6.506999180826824,
+        "p95": 31.754292459358112,
+        "p99": 57.96248482998635
+      }
+    },
+    {
+      "fraction": 1.4934999999999998,
+      "rate": 500,
+      "rep": 3,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 500,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 103
+      },
+      "offered": 59974,
+      "offeredPerS": 499.78333333333336,
+      "successPerS": 499.60833333333335,
+      "rejected": 21,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.00035015173241738086,
+      "latencyMs": {
+        "mean": 16.95740122650315,
+        "p50": 11.43577030709639,
+        "p95": 50.68668343158788,
+        "p99": 74.5878128096665
+      }
+    },
+    {
+      "fraction": 1.4934999999999998,
+      "rate": 500,
+      "rep": 4,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 500,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 104
+      },
+      "offered": 60394,
+      "offeredPerS": 503.28333333333336,
+      "successPerS": 502.725,
+      "rejected": 67,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.001109381726661589,
+      "latencyMs": {
+        "mean": 19.30781295624144,
+        "p50": 13.008677532765432,
+        "p95": 55.13054220456979,
+        "p99": 83.71723486192059
+      }
+    },
+    {
+      "fraction": 1.7921999999999998,
+      "rate": 600,
+      "rep": 0,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 600,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 100
+      },
+      "offered": 72102,
+      "offeredPerS": 600.85,
+      "successPerS": 600.7083333333334,
+      "rejected": 17,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.0002357770935618984,
+      "latencyMs": {
+        "mean": 13.654788446671812,
+        "p50": 8.484394011946279,
+        "p95": 43.60707775861374,
+        "p99": 69.61892897827784
+      }
+    },
+    {
+      "fraction": 1.7921999999999998,
+      "rate": 600,
+      "rep": 1,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 600,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 101
+      },
+      "offered": 71920,
+      "offeredPerS": 599.3333333333334,
+      "successPerS": 596.8416666666667,
+      "rejected": 299,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.004157397107897664,
+      "latencyMs": {
+        "mean": 19.309573362659457,
+        "p50": 12.475343847545446,
+        "p95": 57.68786380907113,
+        "p99": 94.12453173084941
+      }
+    },
+    {
+      "fraction": 1.7921999999999998,
+      "rate": 600,
+      "rep": 2,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 600,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 102
+      },
+      "offered": 71683,
+      "offeredPerS": 597.3583333333333,
+      "successPerS": 595.6416666666667,
+      "rejected": 206,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.002873763653864933,
+      "latencyMs": {
+        "mean": 19.856239472906122,
+        "p50": 12.992343252612045,
+        "p95": 60.12259739151341,
+        "p99": 84.48701901525783
+      }
+    },
+    {
+      "fraction": 1.7921999999999998,
+      "rate": 600,
+      "rep": 3,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 600,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 103
+      },
+      "offered": 71982,
+      "offeredPerS": 599.85,
+      "successPerS": 599.2583333333333,
+      "rejected": 71,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.000986357700536245,
+      "latencyMs": {
+        "mean": 12.867890107879388,
+        "p50": 7.528405731412931,
+        "p95": 44.92183122775168,
+        "p99": 74.92461159721279
+      }
+    },
+    {
+      "fraction": 1.7921999999999998,
+      "rate": 600,
+      "rep": 4,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 600,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 104
+      },
+      "offered": 72324,
+      "offeredPerS": 602.7,
+      "successPerS": 602.6916666666667,
+      "rejected": 1,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.000013826668878933687,
+      "latencyMs": {
+        "mean": 10.769921832382458,
+        "p50": 6.889240410440834,
+        "p95": 35.33658324385033,
+        "p99": 60.25505343668556
+      }
+    },
+    {
+      "fraction": 2.0909,
+      "rate": 700,
+      "rep": 0,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 700,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 100
+      },
+      "offered": 84152,
+      "offeredPerS": 701.2666666666667,
+      "successPerS": 0,
+      "rejected": 0,
+      "errors": 0,
+      "timeouts": 84152,
+      "rejectedFraction": 0,
+      "latencyMs": {
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "p99": null
+      }
+    },
+    {
+      "fraction": 2.0909,
+      "rate": 700,
+      "rep": 1,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 700,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 101
+      },
+      "offered": 84148,
+      "offeredPerS": 701.2333333333333,
+      "successPerS": 690.2583333333333,
+      "rejected": 1317,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.015650995864429338,
+      "latencyMs": {
+        "mean": 16.047883718862284,
+        "p50": 11.166268547793152,
+        "p95": 46.98865786695387,
+        "p99": 63.22372057029861
+      }
+    },
+    {
+      "fraction": 2.0909,
+      "rate": 700,
+      "rep": 2,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 700,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 102
+      },
+      "offered": 83582,
+      "offeredPerS": 696.5166666666667,
+      "successPerS": 687.4916666666667,
+      "rejected": 1083,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.01295733531143069,
+      "latencyMs": {
+        "mean": 16.487220622290717,
+        "p50": 12.284820932516595,
+        "p95": 45.39774364697223,
+        "p99": 60.939433049585205
+      }
+    },
+    {
+      "fraction": 2.0909,
+      "rate": 700,
+      "rep": 3,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 700,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 103
+      },
+      "offered": 84071,
+      "offeredPerS": 700.5916666666667,
+      "successPerS": 690.175,
+      "rejected": 1250,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.014868385055488813,
+      "latencyMs": {
+        "mean": 16.712646622782607,
+        "p50": 12.779662482091226,
+        "p95": 45.62820597620157,
+        "p99": 61.91056170909724
+      }
+    },
+    {
+      "fraction": 2.0909,
+      "rate": 700,
+      "rep": 4,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 700,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 104
+      },
+      "offered": 83998,
+      "offeredPerS": 699.9833333333333,
+      "successPerS": 693.1666666666666,
+      "rejected": 818,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.009738327103026263,
+      "latencyMs": {
+        "mean": 14.201330728734922,
+        "p50": 9.865066650643712,
+        "p95": 42.709781784011284,
+        "p99": 58.37633292847022
+      }
+    },
+    {
+      "fraction": 2.3895999999999997,
+      "rate": 800,
+      "rep": 0,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 800,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 100
+      },
+      "offered": 96159,
+      "offeredPerS": 801.325,
+      "successPerS": 775.95,
+      "rejected": 3045,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.03166630268617602,
+      "latencyMs": {
+        "mean": 16.552155085635366,
+        "p50": 11.610603747802088,
+        "p95": 48.855652772515896,
+        "p99": 64.66907061294478
+      }
+    },
+    {
+      "fraction": 2.3895999999999997,
+      "rate": 800,
+      "rep": 1,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 800,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 101
+      },
+      "offered": 96146,
+      "offeredPerS": 801.2166666666667,
+      "successPerS": 787.8416666666667,
+      "rejected": 1605,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.016693362178353755,
+      "latencyMs": {
+        "mean": 16.045815718158973,
+        "p50": 8.588234016264323,
+        "p95": 58.249329956946895,
+        "p99": 90.68671056114545
+      }
+    },
+    {
+      "fraction": 2.3895999999999997,
+      "rate": 800,
+      "rep": 2,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 800,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 102
+      },
+      "offered": 95546,
+      "offeredPerS": 796.2166666666667,
+      "successPerS": 790.875,
+      "rejected": 641,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.006708810415925313,
+      "latencyMs": {
+        "mean": 14.47585768574763,
+        "p50": 8.725507581431884,
+        "p95": 48.42038183864497,
+        "p99": 77.2975083962665
+      }
+    },
+    {
+      "fraction": 2.3895999999999997,
+      "rate": 800,
+      "rep": 3,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 800,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 103
+      },
+      "offered": 95913,
+      "offeredPerS": 799.275,
+      "successPerS": 797.95,
+      "rejected": 159,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.0016577523380563637,
+      "latencyMs": {
+        "mean": 10.14335567172663,
+        "p50": 6.383064393943641,
+        "p95": 32.026232495656586,
+        "p99": 58.2344420675945
+      }
+    },
+    {
+      "fraction": 2.3895999999999997,
+      "rate": 800,
+      "rep": 4,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 800,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 104
+      },
+      "offered": 96034,
+      "offeredPerS": 800.2833333333333,
+      "successPerS": 793.5416666666666,
+      "rejected": 809,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.008424099797988213,
+      "latencyMs": {
+        "mean": 15.241445938005235,
+        "p50": 8.614308955555316,
+        "p95": 53.23110635842022,
+        "p99": 83.08922655141214
+      }
+    },
+    {
+      "fraction": 2.6883,
+      "rate": 900,
+      "rep": 0,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 900,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 100
+      },
+      "offered": 108089,
+      "offeredPerS": 900.7416666666667,
+      "successPerS": 881.2833333333333,
+      "rejected": 2335,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.021602568253938883,
+      "latencyMs": {
+        "mean": 17.21843170823196,
+        "p50": 9.492800639745838,
+        "p95": 64.11759832047392,
+        "p99": 95.81490360229509
+      }
+    },
+    {
+      "fraction": 2.6883,
+      "rate": 900,
+      "rep": 1,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 900,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 101
+      },
+      "offered": 108416,
+      "offeredPerS": 903.4666666666667,
+      "successPerS": 0,
+      "rejected": 0,
+      "errors": 0,
+      "timeouts": 108416,
+      "rejectedFraction": 0,
+      "latencyMs": {
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "p99": null
+      }
+    },
+    {
+      "fraction": 2.6883,
+      "rate": 900,
+      "rep": 2,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 900,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 102
+      },
+      "offered": 107625,
+      "offeredPerS": 896.875,
+      "successPerS": 864.6416666666667,
+      "rejected": 3868,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.035939605110336816,
+      "latencyMs": {
+        "mean": 20.357982189122815,
+        "p50": 11.721032049084897,
+        "p95": 71.01045045856154,
+        "p99": 102.10270884414786
+      }
+    },
+    {
+      "fraction": 2.6883,
+      "rate": 900,
+      "rep": 3,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 900,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 103
+      },
+      "offered": 107740,
+      "offeredPerS": 897.8333333333334,
+      "successPerS": 863.1083333333333,
+      "rejected": 4167,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.03867644328940041,
+      "latencyMs": {
+        "mean": 18.179697517925458,
+        "p50": 10.773778345770552,
+        "p95": 58.331672469867044,
+        "p99": 93.07062290333852
+      }
+    },
+    {
+      "fraction": 2.6883,
+      "rate": 900,
+      "rep": 4,
+      "config": {
+        "url": "http://127.0.0.1:8081/item/",
+        "rate": 900,
+        "seconds": 150,
+        "warmup": 30,
+        "arrival": "poisson",
+        "keys": 100,
+        "skew": 1,
+        "seed": 104
+      },
+      "offered": 108004,
+      "offeredPerS": 900.0333333333333,
+      "successPerS": 855.075,
+      "rejected": 5395,
+      "errors": 0,
+      "timeouts": 0,
+      "rejectedFraction": 0.04995185363505055,
+      "latencyMs": {
+        "mean": 16.737111615414257,
+        "p50": 11.68107380719448,
+        "p95": 50.85936563879659,
+        "p99": 67.23137749001035
+      }
+    }
+  ]
+}
