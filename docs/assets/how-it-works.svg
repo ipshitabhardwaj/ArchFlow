@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="1200" height="330" role="img" aria-labelledby="t d">
+<title id="t">How ArchFlow works</title>
+<desc id="d">Four steps: design an architecture graph, run a deterministic simulation, inspect results, then break it with faults and compare variants.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker>
+<style>.box{fill:#fff;stroke:#0f766e;stroke-width:2}.n{font:700 15px Inter,Segoe UI,Helvetica,Arial,sans-serif;fill:#0f766e}.h{font:700 21px Inter,Segoe UI,Helvetica,Arial,sans-serif;fill:#0b1f1c}.p{font:14px Inter,Segoe UI,Helvetica,Arial,sans-serif;fill:#334e48}.m{font:12px ui-monospace,Consolas,Menlo,monospace;fill:#0f766e}</style></defs>
+<rect width="1200" height="330" rx="16" fill="#f3faf8"/>
+<rect class="box" x="30" y="40" width="250" height="250" rx="14"/>
+<text class="n" x="50" y="76">1</text><text class="h" x="50" y="106">Design</text>
+<text class="p" x="50" y="138">Drag components onto a</text>
+<text class="p" x="50" y="160">canvas: sources, balancers,</text>
+<text class="p" x="50" y="182">pools, caches, SQL, queues,</text>
+<text class="p" x="50" y="204">breakers. Edit in the inspector.</text>
+<text class="m" x="50" y="256">manifest.json (Zod-validated)</text>
+<rect class="box" x="320" y="40" width="250" height="250" rx="14"/>
+<text class="n" x="340" y="76">2</text><text class="h" x="340" y="106">Simulate</text>
+<text class="p" x="340" y="138">A discrete-event engine runs</text>
+<text class="p" x="340" y="160">the graph under a workload,</text>
+<text class="p" x="340" y="182">on virtual time. Same seed,</text>
+<text class="p" x="340" y="204">same result, every time.</text>
+<text class="m" x="340" y="256">seed 42 → replayable</text>
+<rect class="box" x="610" y="40" width="250" height="250" rx="14"/>
+<text class="n" x="630" y="76">3</text><text class="h" x="630" y="106">Inspect</text>
+<text class="p" x="630" y="138">Throughput, P50/P95/P99,</text>
+<text class="p" x="630" y="160">rejections, queue depth,</text>
+<text class="p" x="630" y="182">utilisation and per-request</text>
+<text class="p" x="630" y="204">trace waterfalls.</text>
+<text class="m" x="630" y="256">observation window</text>
+<rect class="box" x="900" y="40" width="250" height="250" rx="14"/>
+<text class="n" x="920" y="76">4</text><text class="h" x="920" y="106">Break it</text>
+<text class="p" x="920" y="138">Inject outages, sweep load,</text>
+<text class="p" x="920" y="160">compare variants, find the</text>
+<text class="p" x="920" y="182">capacity edge. Share and</text>
+<text class="p" x="920" y="204">edit with teammates live.</text>
+<text class="m" x="920" y="256">experiments + collab</text>
+<path d="M282 165 H318" stroke="#0f766e" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<path d="M572 165 H608" stroke="#0f766e" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<path d="M862 165 H898" stroke="#0f766e" stroke-width="3" fill="none" marker-end="url(#a)"/>
+</svg>

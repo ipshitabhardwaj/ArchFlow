@@ -10,13 +10,13 @@ section 6 of the pre-registration. The engine was not changed.
 
 ## Result against the registered criteria
 
-| Metric                      | Structural variant                                | Collapsed variant                      |
-| --------------------------- | ------------------------------------------------- | -------------------------------------- |
-| Throughput (within 5%)      | 9 of 10 rates agree; fails at 435/s (10.8% off)   | 9 of 10; fails at 435/s (23.1% off)    |
-| P50 (within 15%)            | **0 of 10**                                       | **0 of 10**                            |
-| P95 (within 25%)            | 6 of 10                                           | 4 of 10                                |
-| Rejection (within 2 points)| 10 of 10                                          | 8 of 10                                |
-| Saturation point (within 10%)| **fails**: simulated 335/s, measured none observed | **fails**: simulated 301/s, none observed |
+| Metric                        | Structural variant                                 | Collapsed variant                         |
+| ----------------------------- | -------------------------------------------------- | ----------------------------------------- |
+| Throughput (within 5%)        | 9 of 10 rates agree; fails at 435/s (10.8% off)    | 9 of 10; fails at 435/s (23.1% off)       |
+| P50 (within 15%)              | **0 of 10**                                        | **0 of 10**                               |
+| P95 (within 25%)              | 6 of 10                                            | 4 of 10                                   |
+| Rejection (within 2 points)   | 10 of 10                                           | 8 of 10                                   |
+| Saturation point (within 10%) | **fails**: simulated 335/s, measured none observed | **fails**: simulated 301/s, none observed |
 
 The throughput agreement at 67 to 335/s is not evidence of anything: below saturation both the system and the model deliver the offered load, so
 the two agree by construction.

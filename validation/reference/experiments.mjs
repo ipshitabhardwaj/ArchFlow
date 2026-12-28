@@ -160,7 +160,9 @@ if (cmd === "components") {
   for (const f of fractions)
     for (let k = 0; k < reps; k++) {
       await ctl("/reset");
-      const rate = explicitRates ? Math.round(f * capacity) : Math.round(capacity * f);
+      const rate = explicitRates
+        ? Math.round(f * capacity)
+        : Math.round(capacity * f);
       const r = load(rate, seconds, warmup, 100 + k);
       console.log(
         `rate ${rate}/s (x${f}) rep ${k + 1}/${reps}: success ${r.successPerS.toFixed(1)}/s p95 ${r.latencyMs.p95?.toFixed(1)} ms rejected ${(r.rejectedFraction * 100).toFixed(1)}%`,
