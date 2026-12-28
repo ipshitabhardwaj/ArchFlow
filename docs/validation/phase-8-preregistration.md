@@ -188,3 +188,36 @@ the answer, before any such measurement exists.
    and the result stands as a negative one.
 5. E2 to E7 keep their registered designs but take their parameters at the load they are run at (item 3), not at 20/s. No E2 to E7
    prediction is committed until this check is done.
+
+## Addendum E (written after the first `loadcurve` run and before any further measurement)
+
+Result of the first `loadcurve` (`validation/results/loadcurve-1798478091878.json`), application time mean, 1 worker:
+
+| Offered rate | 20/s (first) | 100/s | 200/s | 300/s | 400/s | 500/s | 20/s (last) |
+| ------------ | ------------ | ----- | ----- | ----- | ----- | ----- | ----------- |
+| App mean, ms | 1.371        | 1.552 | 1.285 | 1.281 | 1.001 | 0.960 | 1.543       |
+
+Applying the Addendum D rule as written: the two 20/s runs differ by 12.5%, which is above 10%, so **the check is inconclusive** (drift). Nothing
+is concluded about load dependence from this run, and E1b is not authorised by it.
+
+Observations recorded without drawing a conclusion from them: the means fall with load (the 400 and 500/s values are 27 to 30% below the first
+20/s value, about twice the 12.5% drift seen between the two 20/s runs), but the highest rate is also the one furthest from the first 20/s run
+in time. More important, the same 20/s load measured **2.99 ms** at 16:55 local time on the same configuration (`components-1798457136841.json`)
+and **1.37 ms** at 22:45. That is a change of more than a factor of two in about six hours at an unchanged load. The 2.99 ms figure was taken minutes
+after the stack was rebuilt, so cold-start effects (JIT, connection and cache warm-up, host state) are a third candidate explanation next to
+load dependence. All parameter measurements in this study are therefore of unproven stability.
+
+Decision, registered before the next measurement:
+
+1. **Repeat `loadcurve` in a different order** on the same warm stack: `--rates 500,20,400,100,300,200,20`. The Addendum D rule is applied
+   unchanged to each session, taking the mean of that session's two 20/s runs as the reference. Load dependence is concluded only if both sessions
+   satisfy the rule (both 20/s runs within 10%, and at least one other rate more than 10% from the reference) with the **same sign**.
+   If the sessions disagree, or either is inconclusive, no conclusion is drawn and E1b is not run.
+2. **If concluded: E1b**, with these registered choices. Rates 100, 300, 500, 700, 800, 900 and 1000 offered requests/s (up to about 115% of the
+   exploratory capacity, since the transport probe passed at 2000/s and not above). Parameters per rate from the mean of the two `loadcurve`
+   sessions at the nearest measured rate, and the transport mean from the same sessions' 20/s client latency. 5 repetitions of 150 s with the same
+   tolerances, seeds and variants. A repetition in which every request times out is a measurement-rig failure (three have been seen:
+   the 2200/s probe, 700/s repetition 1 and 900/s repetition 2 of the exploratory run), is reported, excluded from means and rerun once.
+3. **Predictions for E1b are committed before E1b is measured**, and E1b is reported next to E1.
+4. If not concluded, the study states that the isolated component times of this reference system were not stable enough on this machine to
+   calibrate the model, and E2 to E7 are not run with parameters from isolated measurement on this machine.
