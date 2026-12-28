@@ -2,6 +2,7 @@
   "name": "@archflow/simulation-engine",
   "type": "module",
   "version": "0.1.1",
+  "license": "MIT",
   "private": true,
   "exports": "./dist/index.js",
   "dependencies": {

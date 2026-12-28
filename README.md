@@ -74,3 +74,7 @@ See the [Phase 3 review](docs/phase-3-report.md), [models](docs/simulation/compo
 
 Optional shared projects at `/?collab`; local mode is unchanged. See `docs/collab/README.md`. `pnpm verify` runs every stage and
 reports blocked ones explicitly.
+
+## License
+
+ArchFlow is released under the [MIT License](LICENSE) (OSI-approved). Copyright (c) 2026 Ipshita Bhardwaj.
