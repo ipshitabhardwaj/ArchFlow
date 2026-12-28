@@ -27,18 +27,22 @@
     "test:perf": "vitest run --config vitest.perf.config.ts",
     "test:persistence": "node scripts/compose-persistence.mjs all",
     "test:browser": "node scripts/collab-browser.mjs",
-    "test:visual": "node scripts/visual-baseline.mjs"
+    "test:visual": "node scripts/visual-baseline.mjs",
+    "demo:gif": "node scripts/demo-gif.mjs"
   },
   "devDependencies": {
     "@archflow/collab": "workspace:*",
     "@archflow/contracts": "workspace:*",
     "@archflow/simulation-engine": "workspace:*",
     "@types/node": "22.19.11",
+    "@types/pngjs": "6.0.5",
     "@vitest/coverage-v8": "4.1.9",
     "ajv": "8.20.0",
     "esbuild": "0.27.3",
     "fast-check": "4.5.3",
+    "gifenc": "1.0.3",
     "playwright-core": "1.58.2",
+    "pngjs": "7.0.0",
     "prettier": "3.8.1",
     "typescript": "5.9.3",
     "vitest": "4.1.9"

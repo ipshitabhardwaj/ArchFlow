@@ -59,3 +59,17 @@ docker compose up --wait
 `stop` followed by `up` keeps the `pgdata` volume. Then open http://127.0.0.1:8080, sign in with an account created before the
 restart and confirm the project, versions and archives are still present. Only `docker compose down -v` deletes data.
 Smoke script: `node scripts\compose-smoke.mjs` (checks `/api/readyz`, `/collab/healthz`, and that `/api/internal/` is 404).
+
+## Demo GIF
+
+`docs/assets/demo.gif` is recorded from the production build by `scripts/demo-gif.mjs`: the distributed studio in the dark theme, idle, a run,
+then the Stations and Trace tabs of the results dock. It needs Chrome and no backend.
+
+```
+corepack pnpm install
+corepack pnpm build
+corepack pnpm demo:gif
+```
+
+The encoder is covered by `tests/demo-gif.test.ts`; the browser part runs only on a machine with Chrome. Open the GIF before committing it
+and check that every frame is complete and the file is under 9 MB (the script refuses a larger one).

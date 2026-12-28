@@ -75,7 +75,7 @@ review of every dialog and drawer; light and dark themes; 1280, 1440 and 1920 px
    have no baselines; the browser suite captures some of them at one width.
 2. **Open.** Reviewed by the author against the images only; no owner checklist sign-off yet. Review found and fixed eight layout defects (see
    `docs/collab/phase-6-report.md` section 23.5). One known cosmetic issue remains: at 800 px the "Result" top-bar label is clipped.
-3. **Met** on Windows, Chrome (browser suite all steps, persistence 29/29) and in the sandbox (311 unit tests, typecheck, prettier). No assertion was weakened.
+3. **Met** on Windows, Chrome (browser suite all steps, persistence 29/29) and in the sandbox (313 unit tests, typecheck, prettier). No assertion was weakened.
 4. **Partly met.** A baseline and a compare mode exist and an immediate re-run matched 0.000% on all 16 captures. That a deliberate small token change is caught has
    **not been demonstrated yet**.
 
