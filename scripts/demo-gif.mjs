@@ -19,7 +19,7 @@ const { GIFEncoder, quantize, applyPalette } = createRequire(import.meta.url)(
 
 const OUT = "docs/assets/demo.gif";
 const MAX_BYTES = 9 * 1024 * 1024;
-const SIZE = { width: 1280, height: 720 };
+const SIZE = { width: 1440, height: 900 };
 
 /** Encode PNG buffers with per-frame delays (ms) into one looping GIF. */
 export function encodeGif(frames) {
