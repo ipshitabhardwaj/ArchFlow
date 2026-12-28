@@ -1858,3 +1858,13 @@ input[type="file"]::file-selector-button:hover {
   width: 100%;
   height: 100%;
 }
+
+/* Unit suffixes ("workers", "ms") never wrap; the input gives way instead. */
+.entry small {
+  white-space: nowrap;
+  flex: none;
+}
+.entry input {
+  min-width: 0;
+  flex: 1 1 auto;
+}

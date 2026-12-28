@@ -201,4 +201,9 @@ describe("layout regressions", () => {
       /\.react-flow__minimap > svg\s*\{[^}]*width:\s*100%[^}]*height:\s*100%/,
     );
   });
+
+  test("input unit suffixes never wrap", () => {
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    expect(r).toMatch(/\n\.entry small\s*\{[^}]*white-space:\s*nowrap/);
+  });
 });
