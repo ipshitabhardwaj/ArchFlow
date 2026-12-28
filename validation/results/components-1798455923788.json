@@ -1,0 +1,106 @@
+{
+  "kind": "isolated component measurement, low load, cache disabled",
+  "fingerprint": {
+    "node": "v22.20.0",
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "cores": 16,
+    "memGiB": 16,
+    "at": "2026-12-28T11:05:23.569Z"
+  },
+  "appConfig": {
+    "port": 3000,
+    "workers": 2,
+    "queue": 32,
+    "dbPool": 2,
+    "cacheSize": 0,
+    "cacheTtlMs": 60000,
+    "keepSamples": 20000
+  },
+  "loadgen": {
+    "config": {
+      "url": "http://127.0.0.1:8081/item/",
+      "rate": 20,
+      "seconds": 120,
+      "warmup": 0,
+      "arrival": "poisson",
+      "keys": 100,
+      "skew": 1,
+      "seed": 7
+    },
+    "offered": 2483,
+    "offeredPerS": 20.691666666666666,
+    "successPerS": 20.691666666666666,
+    "rejected": 0,
+    "errors": 0,
+    "timeouts": 0,
+    "rejectedFraction": 0,
+    "latencyMs": {
+      "mean": 18.20586125936369,
+      "p50": 15.765129370709474,
+      "p95": 31.714807179341733,
+      "p99": 87.1552606558962
+    }
+  },
+  "transportRoundTripMs": {
+    "mean": 14.662899816769803,
+    "p50": 13.934544889336394,
+    "p95": 27.1107614098446,
+    "p99": 33.76251917357922
+  },
+  "transportRun": {
+    "config": {
+      "url": "http://127.0.0.1:8081/healthz?k=",
+      "rate": 20,
+      "seconds": 60,
+      "warmup": 0,
+      "arrival": "poisson",
+      "keys": 100,
+      "skew": 1,
+      "seed": 8
+    },
+    "offered": 1177,
+    "offeredPerS": 19.616666666666667,
+    "successPerS": 19.616666666666667,
+    "rejected": 0,
+    "errors": 0,
+    "timeouts": 0,
+    "rejectedFraction": 0,
+    "latencyMs": {
+      "mean": 14.662899816769803,
+      "p50": 13.934544889336394,
+      "p95": 27.1107614098446,
+      "p99": 33.76251917357922
+    }
+  },
+  "appServiceTime": {
+    "n": 2483,
+    "meanMs": 2.2219529005234135,
+    "cv": 0.9426571455602053,
+    "p50": 1.7007079999893904,
+    "p95": 4.544160999823362,
+    "p99": 5.627882999833673,
+    "ksExponential": 0.2281454186825733,
+    "ksLognormal": 0.12784880139889448,
+    "lognormal": {
+      "mu": 0.5545430627393464,
+      "sigma": 0.6964039905273929
+    },
+    "family": "empirical"
+  },
+  "databaseTime": {
+    "n": 2483,
+    "meanMs": 1.9375783781734068,
+    "cv": 1.0134119341780636,
+    "p50": 1.4957870000507683,
+    "p95": 3.9731140001676977,
+    "p99": 4.828044000081718,
+    "ksExponential": 0.23070230214462284,
+    "ksLognormal": 0.13134594156037505,
+    "lognormal": {
+      "mu": 0.41622895467494925,
+      "sigma": 0.6947844691283579
+    },
+    "family": "empirical"
+  }
+}
