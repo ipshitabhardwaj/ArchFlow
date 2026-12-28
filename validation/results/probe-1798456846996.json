@@ -1,0 +1,37 @@
+{
+  "kind": "transport ceiling probe",
+  "fingerprint": {
+    "node": "v22.20.0",
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "cores": 16,
+    "memGiB": 16,
+    "at": "2026-12-28T11:20:46.995Z"
+  },
+  "run": {
+    "config": {
+      "url": "http://127.0.0.1:8081/healthz?k=",
+      "rate": 1200,
+      "seconds": 20,
+      "warmup": 5,
+      "arrival": "poisson",
+      "keys": 100,
+      "skew": 1,
+      "seed": 11
+    },
+    "offered": 18067,
+    "offeredPerS": 1204.4666666666667,
+    "successPerS": 1204.4666666666667,
+    "rejected": 0,
+    "errors": 0,
+    "timeouts": 0,
+    "rejectedFraction": 0,
+    "latencyMs": {
+      "mean": 9.308105491965597,
+      "p50": 6.745179772795382,
+      "p95": 27.183805256685446,
+      "p99": 40.190139905316755
+    }
+  },
+  "pass": true
+}
