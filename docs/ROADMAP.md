@@ -5,7 +5,7 @@
 | 0-5   | Kernel, studio, distributed execution, experiments, simulated resilience | done and reviewed                                                                                                                                                                                                                                                                     |
 | 6     | Collaboration verification and closure                                   | **PASS within its documented scope and limitations** (2026-12-20): full browser suite and automated persistence passed on Windows (user-reported)                                                                                                                                     |
 | 7.5   | UI visual acceptance and remaining polish                                | **IN PROGRESS**: fixes for minimap/zoom proportions and archive drawer clipping are implemented and statically tested; **Windows browser acceptance pending** (`docs/collab/phase-6-report.md` section 23.3). Still open: access-ended page styling, presence label overlap, Lab tabs |
-| 8     | Empirical validation against reference infrastructure                    | planned, not started                                                                                                                                                                                                                                                                  |
+| 8     | Empirical validation against reference infrastructure                    | **IN PROGRESS**: pre-registration, reference system and E1 done; E1 **not reproduced** beyond the light-load regime (`docs/validation/phase-8-e1-report.md`). E2 to E7, a second machine and the final report remain                                                                  |
 | 9     | OpenTelemetry ingestion and model calibration                            | planned, not started                                                                                                                                                                                                                                                                  |
 | 10    | Architecture regression testing and CI integration                       | planned, not started                                                                                                                                                                                                                                                                  |
 | 11    | Automated architecture optimization and failure discovery                | planned, not started                                                                                                                                                                                                                                                                  |
@@ -14,7 +14,7 @@
 
 Objectives, scope, dependencies, acceptance criteria, verification methodology and non-goals for each planned phase:
 **`docs/roadmap-next-stages.md`**. That plan puts empirical grounding (8, 9) before automation built on the model (10-12):
-no simulation result has been compared with a real system yet.
+the first comparison with a real system (Phase 8, E1, single machine) found that the simulator does not yet reproduce the saturation point or the median latency under load; see `docs/validation/phase-8-e1-report.md`.
 
 ## Phase 6 closure (recorded 2026-12-20)
 

@@ -5,7 +5,7 @@ run uvicorn, `pnpm --filter @archflow/collab-service start (after pnpm build)`, 
 
 **Compose**: `cp .env.example .env`, fill every blank secret (compose refuses to start otherwise), then
 `docker compose up --wait`. Services db, migrate, api, collab, web; ports bound to 127.0.0.1; volume `pgdata`; health
-checks on each. **Compose was written but NOT executed here (no Docker). Treat it as unverified.**
+checks on each. Compose has been built and run on Windows (user-reported, healthy stack; persistence check 29/29 on 2026-12-20). It was not run in the assistant's Linux sandbox, which has no Docker.
 Troubleshooting: `migrate` failing -> check `DATABASE_URL`; `collab` exits at start -> read the config problem list;
 401 on WS -> clock/ticket expiry; 404 on `/api/internal` is intended.
 

@@ -149,3 +149,12 @@ per flood) was found and fixed with a regression test. Serial mutation harness f
 `--bail=1` racing the JSON reporter, fixed. Minimap, zoom and archive drawer fixes are implemented and unit-tested but not
 seen in a browser; they need the Windows suite (new step 2b and drawer assertions). `backend/.env.example` is placeholder-only.
 New `docs/engineering-guide.md`. Details: `docs/collab/phase-6-report.md` section 23.
+
+## License, README and Phase 8 (2026-12-28)
+
+MIT `LICENSE` added (commit `bf998d2`); `package.json` files declare `"license": "MIT"`. README rewritten with illustrations, screenshots
+and tabbed setup (`8a4a767`); `CONTRIBUTING.md` and `SECURITY.md` added. Phase 8 has begun: pre-registration with addenda A to C, a reference
+service (`validation/reference`), measurement drivers and a prediction script, all under `docs/validation/` and `validation/`.
+E1 (one worker, run twice) is a negative result: the real service did not saturate at 130% of the capacity estimated from the isolated
+component measurement, its median latency fell as load rose while the model's rose, and run-to-run noise on one machine exceeded the 15%
+median tolerance. Report: `docs/validation/phase-8-e1-report.md`. No engine change was made. E2 to E7 and a second-machine run are not done.
