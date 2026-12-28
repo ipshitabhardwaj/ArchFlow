@@ -191,4 +191,14 @@ describe("layout regressions", () => {
     const shell = readFileSync(join(dir, "collab/Shell.tsx"), "utf8");
     expect(shell).toMatch(/role="alert"\s+data-testid="access-lost"/);
   });
+
+  test("the minimap cannot scroll and its svg fits the bordered box", () => {
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    expect(r).toMatch(
+      /\.react-flow \.react-flow__panel\.react-flow__minimap\s*\{\s*overflow:\s*hidden/,
+    );
+    expect(r).toMatch(
+      /\.react-flow__minimap > svg\s*\{[^}]*width:\s*100%[^}]*height:\s*100%/,
+    );
+  });
 });
