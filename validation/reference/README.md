@@ -34,6 +34,35 @@ curl http://127.0.0.1:8081/reset        # between conditions
 `/metrics` returns the application's own service times (`serviceMs`) and database times (`dbMs`); use them for the
 isolated component measurements the pre-registration requires, at low load, before any end-to-end comparison.
 
+## Measuring (what to run, in this order)
+
+The compose stack was confirmed to come up healthy on the owner's Windows machine on 2026-12-28 (images pulled, db, app and
+proxy healthy). No measurement has been run yet.
+
+```
+cd validation/reference
+npm install
+node experiments.mjs components --base http://127.0.0.1:8081 --rate 20 --seconds 120
+```
+
+This writes `validation/results/components-<time>.json`: service-time statistics (mean, coefficient of variation,
+P50/P95/P99, Kolmogorov-Smirnov distance to exponential and lognormal fits, and the family chosen by the pre-registered rule:
+smaller KS distance, or `empirical` when both exceed 0.1) for the application and for the database, with the machine
+fingerprint. Run it with the cache disabled (`CACHE_SIZE=0`, the default).
+
+Then the E1 load sweep (10 offered rates, 5 repetitions each; about 2 hours at the registered 150 s per run):
+
+```
+node experiments.mjs e1 --base http://127.0.0.1:8081 --service-ms <app mean from components>
+```
+
+Capacity is estimated as `WORKERS / mean service time`; pass `--capacity` instead to set it directly. Use `--seconds` and
+`--warmup` only for a smoke test, never for evidence. Close other heavy programs while measuring, and do not run the load
+generator on a machine that is also running the stack unless you accept that the generator competes for the same CPUs
+(state it in the report if so).
+
+The comparison with ArchFlow is a later step and uses parameters from the components file only.
+
 ## Notes
 
 - The database password in `docker-compose.yml` is a local-only development value; the database is not published to the host
