@@ -28,13 +28,13 @@ const fingerprint = () => ({
 const ctl = async (p) =>
   (await fetch(base + p, { headers: { connection: "close" } })).text();
 const get = async (p) => JSON.parse(await ctl(p));
-const load = (rate, seconds, warmup, seed, extra = []) => {
+const load = (rate, seconds, warmup, seed, path = "/item/") => {
   const r = spawnSync(
     process.execPath,
     [
       join(here, "loadgen.mjs"),
       "--url",
-      base + "/item/",
+      base + path,
       "--rate",
       String(rate),
       "--seconds",
@@ -43,7 +43,6 @@ const load = (rate, seconds, warmup, seed, extra = []) => {
       String(warmup),
       "--seed",
       String(seed),
-      ...extra,
     ],
     { encoding: "utf8", maxBuffer: 1 << 26 },
   );
@@ -123,6 +122,9 @@ if (cmd === "components") {
   await ctl("/reset");
   const run = load(rate, seconds, 0, 7);
   const m = await get("/metrics");
+  // Isolated transport measurement: the same path (load generator, proxy, HTTP) to an endpoint that does no work.
+  await ctl("/reset");
+  const transport = load(rate, Math.min(seconds, 60), 0, 8, "/healthz?k=");
   save("components", {
     kind: "isolated component measurement, low load, cache disabled",
     fingerprint: fingerprint(),
@@ -132,6 +134,8 @@ if (cmd === "components") {
       m.cfg.cacheSize === 0
         ? undefined
         : "WARNING: cache was enabled; db times exclude hits",
+    transportRoundTripMs: transport.latencyMs,
+    transportRun: transport,
     appServiceTime: describe(m.serviceMs),
     databaseTime: describe(m.dbMs),
   });

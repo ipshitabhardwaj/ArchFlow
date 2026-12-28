@@ -88,3 +88,35 @@ network queueing, connection-setup cost, warm-up of caches inside the database.
 ## 9. Not covered
 
 Cloud providers, multi-region, other hardware, workloads outside the table above, automatic calibration (Phase 9).
+
+---
+
+## Addendum A (2026-12-28, before any end-to-end comparison was run)
+
+First isolated component measurement (owner's Windows machine, Docker Desktop, i7-12650H, results file
+`validation/results/components-1798452728580.json`, 2,483 requests at 20 requests/s, cache off) and the decisions it forces.
+Nothing below uses an end-to-end comparison result; none exists yet.
+
+1. **Measured service times.** Application: mean 2.66 ms, CV 1.12, P95 5.1 ms. Database portion (included in the application
+   figure): mean 2.26 ms, CV 1.27. Kolmogorov-Smirnov distance to an exponential fit 0.19, to a lognormal fit 0.10. By the
+   section 3 rule (both above 0.1 means `empirical`) the family is **empirical**, although lognormal is a near miss
+   (0.1025 against the 0.1 threshold). The distribution is not exponential.
+2. **Model limitation (missing mechanism, registered now).** `distributed-v2` supports only `fixed` and `exponential` service
+   times (`packages/contracts/src/distributed.ts`). It cannot express the measured family. Decision: E1 to E3 are run with
+   `exponential` at the measured mean (its CV of 1 is the closest supported value to the measured 1.1 to 1.3), and every
+   discrepancy attributable to the shape of the service-time distribution is classified **missing mechanism** and tracked
+   rather than fixed in passing. Adding lognormal or empirical service times is a possible later engine change; it would be
+   its own commit, with a recorded reason, and all train and holdout comparisons would be re-run from scratch (section 8).
+3. **Application and database are not additive in the model.** The database time is part of the application's measured time
+   (the application waits for it). In ArchFlow they are separate nodes in series; the application node's own service time
+   is therefore (application time minus database time) = about 0.4 ms, and the database node carries about 2.26 ms.
+4. **Transport overhead is real and must be measured separately.** At 20 requests/s the client sees a mean of 16.4 ms (P50
+   16.0 ms, P95 28.2 ms) while the application's own service time is 2.7 ms: about 13.7 ms is not in the application. It
+   comes from the load generator on the Windows host, Docker Desktop's network path, the proxy and HTTP handling, none of
+   which are in the model unless given as link delay. The link delay parameter is taken from an isolated round-trip
+   measurement through the same path to an endpoint that does no work (`/healthz`), added to the `components` command; it is
+   **not** taken by subtracting from the end-to-end numbers. Until that measurement exists no comparison is run.
+5. **Placement of the load generator.** It runs on the same machine as the stack, so it competes for CPU. This is accepted for
+   a first single-machine run and will be stated in the report; the stack's CPU limits (1 CPU for the application and for the
+   database, 0.5 for the proxy) and the machine's 16 logical cores make heavy contention unlikely at the loads below 130% of
+   the estimated capacity, but it is not excluded.
