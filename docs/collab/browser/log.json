@@ -1,85 +1,90 @@
 {
-  "startedAt": "2026-12-20T15:05:41.588Z",
+  "startedAt": "2026-12-28T17:58:56.795Z",
   "node": "v22.20.0",
   "steps": [
     {
       "name": "1 two users authenticate (and a third, for the viewer role)",
       "ok": true,
-      "ms": 4012
+      "ms": 2512
     },
     {
       "name": "2 owner creates a collaborative project from the example graph",
       "ok": true,
-      "ms": 1398
+      "ms": 658
+    },
+    {
+      "name": "2b canvas furniture keeps its proportions and the page does not overflow at each viewport size",
+      "ok": true,
+      "ms": 297
     },
     {
       "name": "3 owner grants editor and viewer access through the share dialog",
       "ok": true,
-      "ms": 487
+      "ms": 395
     },
     {
       "name": "4 both users open the same project",
       "ok": true,
-      "ms": 1779
+      "ms": 2281
     },
     {
       "name": "5 both create components concurrently and 7 observe convergence",
       "ok": true,
-      "ms": 401
+      "ms": 178
     },
     {
       "name": "6 both modify different component configurations",
       "ok": true,
-      "ms": 663
+      "ms": 291
     },
     {
       "name": "viewer cannot modify: library, inspector and keyboard are inert, and nothing reaches the document",
       "ok": true,
-      "ms": 140
+      "ms": 87
     },
     {
       "name": "8 editor disconnects and edits offline, 9 reconnects and the changes merge",
       "ok": true,
-      "ms": 828
+      "ms": 367
     },
     {
       "name": "10b the owner removes the unconnected test components; every client converges on a runnable graph",
       "ok": true,
-      "ms": 629
+      "ms": 330
     },
     {
       "name": "11 editor starts a simulation, 12 another editor changes the architecture, 13 the run stays isolated",
       "ok": true,
-      "ms": 444
+      "ms": 273
     },
     {
       "name": "14 a completed experiment is archived (after saving a version)",
       "ok": true,
-      "ms": 407
+      "ms": 362
     },
     {
       "name": "15 both users inspect the archive, 20 and it replays to the same fingerprint",
       "ok": true,
-      "ms": 497
+      "ms": 642
     },
     {
       "name": "archive shows an earlier-revision indicator once the architecture is saved again",
       "ok": true,
-      "ms": 196
+      "ms": 228
     },
     {
       "name": "18 the collaboration service restarts, 19 clients reconnect and recover the document",
       "ok": true,
-      "ms": 1808
+      "ms": 1850
     },
     {
       "name": "16 permission is revoked during an active connection, 17 the revoked client loses access",
       "ok": true,
-      "ms": 1277
+      "ms": 2761
     }
   ],
   "errors": [],
-  "chrome": "159.0.8154.110",
+  "chrome": "159.0.8154.113",
   "verdict": "all steps passed",
-  "finishedAt": "2026-12-20T15:06:14.350Z"
+  "finishedAt": "2026-12-28T17:59:31.622Z"
 }
