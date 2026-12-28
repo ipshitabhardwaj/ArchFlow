@@ -261,22 +261,23 @@ against pre-registered tolerances.
 - **Not reproduced:** the saturation point and the median latency under load. The reference service did not saturate where the
   model predicted, and its median latency fell as load rose while the model's rose. Run-to-run noise on one machine was larger than
   the median-latency tolerance.
-- **Not yet done:** a second machine, the other experiments (cache, pool size, dependency slowdown, retries, breaker, backlog),
-  and a load-dependent service-time model.
+- **Not done:** the other experiments (cache, pool size, dependency slowdown, retries, breaker, backlog), because the isolated component
+  timings turned out too unstable on this machine to calibrate from (the same load measured 2.99 ms and 1.37 ms hours apart). Continuing needs
+  a quieter dedicated host, a second machine and engine support for load-dependent service times.
 
-The results, including the negative ones, are in [docs/validation](docs/validation/) and
+The results, including the negative ones, are in the [Phase 8 report](docs/validation/phase-8-report.md), [docs/validation](docs/validation/) and
 [`validation/results`](validation/results/). Until the gaps are closed, treat ArchFlow's output as a tool for **comparing designs
 against each other**, not as a forecast of production numbers.
 
 ## Roadmap
 
-| Phase   | Scope                                                                                                    | Status                                          |
-| ------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| 0 to 5  | Kernel, studios, distributed execution, experiments, resilience                                          | Done and reviewed                               |
-| 6       | Collaboration                                                                                            | Done within its documented scope                |
-| 7.5     | UI visual acceptance and polish                                                                          | In progress; Windows browser acceptance pending |
-| 8       | Empirical validation against a reference system                                                          | In progress; first results negative (see above) |
-| 9 to 13 | OpenTelemetry calibration, regression testing in CI, optimisation, AI investigator, production hardening | Planned; they depend on Phase 8 evidence        |
+| Phase   | Scope                                                                                                    | Status                                             |
+| ------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| 0 to 5  | Kernel, studios, distributed execution, experiments, resilience                                          | Done and reviewed                                  |
+| 6       | Collaboration                                                                                            | Done within its documented scope                   |
+| 7.5     | UI visual acceptance and polish                                                                          | In progress; Windows browser acceptance pending    |
+| 8       | Empirical validation against a reference system                                                          | Stopped at a documented decision point; incomplete |
+| 9 to 13 | OpenTelemetry calibration, regression testing in CI, optimisation, AI investigator, production hardening | Planned; they depend on Phase 8 evidence           |
 
 Objectives, acceptance criteria and non-goals: [docs/ROADMAP.md](docs/ROADMAP.md) and
 [docs/roadmap-next-stages.md](docs/roadmap-next-stages.md).
@@ -291,7 +292,7 @@ Objectives, acceptance criteria and non-goals: [docs/ROADMAP.md](docs/ROADMAP.md
 | Collaboration         | [Overview](docs/collab/README.md), [operations](docs/collab/operations.md), [security](docs/collab/security.md)                                                                                                                   |
 | Engineering           | [Engineering guide](docs/engineering-guide.md), [architecture overview](docs/architecture/overview.md), [engine API](docs/architecture/engine.md), [ADRs](docs/adr/)                                                              |
 | Reports               | [Phase 1](docs/phase-1-report.md), [2](docs/phase-2-report.md), [3](docs/phase-3-report.md), [4](docs/phase-4-report.md), [5](docs/phase-5-report.md), [6](docs/collab/phase-6-report.md)                                         |
-| Validation            | [Pre-registration](docs/validation/phase-8-preregistration.md), [E1 report](docs/validation/phase-8-e1-report.md)                                                                                                                 |
+| Validation            | [Phase 8 report](docs/validation/phase-8-report.md), [pre-registration](docs/validation/phase-8-preregistration.md), [E1 report](docs/validation/phase-8-e1-report.md)                                                            |
 | Project records       | [Implementation plan](IMPLEMENTATION_PLAN.md), [progress and verification record](PROGRESS.md)                                                                                                                                    |
 
 ## Contributing

@@ -221,3 +221,14 @@ Decision, registered before the next measurement:
 3. **Predictions for E1b are committed before E1b is measured**, and E1b is reported next to E1.
 4. If not concluded, the study states that the isolated component times of this reference system were not stable enough on this machine to
    calibrate the model, and E2 to E7 are not run with parameters from isolated measurement on this machine.
+
+## Addendum F (result of the reordered `loadcurve`, applying Addendum E as written)
+
+`validation/results/loadcurve-1798478920008.json`, order 500, 20, 400, 100, 300, 200, 20 (application mean, ms): 0.917, 2.118, 1.557, 2.169, 1.504, 1.795,
+2.445. The two 20/s runs differ by 15.4%, above the 10% limit, so **this session is also inconclusive**. Neither session satisfies the rule, so
+**load dependence is not concluded, E1b is not run, and item 4 of Addendum E applies**: the isolated component times of this reference system were not
+stable enough on this machine to calibrate the model, and E2 to E7 are not run with parameters from isolated measurement here.
+
+Recorded without changing the decision: in both sessions, run in different orders, the mean falls with offered rate (2.1 to 2.4 ms near 20/s,
+about 0.9 ms at 500/s), and the 20/s means moved by 12 to 15% inside a session and by up to 54% between sessions. Both effects exist; the registered
+design cannot separate them on this machine.

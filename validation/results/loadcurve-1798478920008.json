@@ -1,0 +1,499 @@
+{
+  "kind": "component times versus offered rate",
+  "fingerprint": {
+    "node": "v22.20.0",
+    "os": "Windows_NT 10.0.26300 x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "cores": 16,
+    "memGiB": 16,
+    "at": "2026-12-28T17:28:40.006Z"
+  },
+  "seconds": 40,
+  "dropFraction": 0.25,
+  "note": "samples are the earliest KEEP_SAMPLES of each run; the first dropFraction are discarded as warm-up",
+  "points": [
+    {
+      "order": 0,
+      "rate": 500,
+      "appConfig": {
+        "port": 3000,
+        "workers": 1,
+        "queue": 32,
+        "dbPool": 1,
+        "cacheSize": 0,
+        "cacheTtlMs": 60000,
+        "keepSamples": 20000
+      },
+      "samplesKept": 19925,
+      "loadgen": {
+        "config": {
+          "url": "http://127.0.0.1:8081/item/",
+          "rate": 500,
+          "seconds": 40,
+          "warmup": 0,
+          "arrival": "poisson",
+          "keys": 100,
+          "skew": 1,
+          "seed": 200
+        },
+        "offered": 19949,
+        "offeredPerS": 498.725,
+        "successPerS": 498.125,
+        "rejected": 24,
+        "errors": 0,
+        "timeouts": 0,
+        "rejectedFraction": 0.0012030678229485187,
+        "latencyMs": {
+          "mean": 12.217451079117057,
+          "p50": 7.822470596191124,
+          "p95": 37.2150344950154,
+          "p99": 70.37660001326223
+        }
+      },
+      "appServiceTime": {
+        "n": 14944,
+        "meanMs": 0.9173373586171141,
+        "cv": 1.1798996611773307,
+        "p50": 0.6372750028967857,
+        "p95": 2.3851500004529953,
+        "p99": 3.4290880002081394,
+        "ksExponential": 0.28402886374657,
+        "ksLognormal": 0.09847879055930309,
+        "lognormal": {
+          "mu": -0.3040722686589409,
+          "sigma": 0.6054252404382642
+        },
+        "family": "lognormal"
+      },
+      "databaseTime": {
+        "n": 14944,
+        "meanMs": 0.7903784914510584,
+        "cv": 1.3008418339218173,
+        "p50": 0.5465789996087551,
+        "p95": 2.0575029999017715,
+        "p99": 3.0265330001711845,
+        "ksExponential": 0.27695919625045484,
+        "ksLognormal": 0.09743138369429621,
+        "lognormal": {
+          "mu": -0.46036999540228546,
+          "sigma": 0.6128314493627599
+        },
+        "family": "lognormal"
+      }
+    },
+    {
+      "order": 1,
+      "rate": 20,
+      "appConfig": {
+        "port": 3000,
+        "workers": 1,
+        "queue": 32,
+        "dbPool": 1,
+        "cacheSize": 0,
+        "cacheTtlMs": 60000,
+        "keepSamples": 20000
+      },
+      "samplesKept": 814,
+      "loadgen": {
+        "config": {
+          "url": "http://127.0.0.1:8081/item/",
+          "rate": 20,
+          "seconds": 40,
+          "warmup": 0,
+          "arrival": "poisson",
+          "keys": 100,
+          "skew": 1,
+          "seed": 201
+        },
+        "offered": 814,
+        "offeredPerS": 20.35,
+        "successPerS": 20.35,
+        "rejected": 0,
+        "errors": 0,
+        "timeouts": 0,
+        "rejectedFraction": 0,
+        "latencyMs": {
+          "mean": 20.09813530010407,
+          "p50": 16.374903869072114,
+          "p95": 31.510813570006576,
+          "p99": 142.72933129435336
+        }
+      },
+      "appServiceTime": {
+        "n": 611,
+        "meanMs": 2.118326058894786,
+        "cv": 0.6358514695623115,
+        "p50": 1.7831970006227493,
+        "p95": 4.378924001008272,
+        "p99": 5.303718000650406,
+        "ksExponential": 0.20162945967078325,
+        "ksLognormal": 0.126615839460688,
+        "lognormal": {
+          "mu": 0.5247772342064616,
+          "sigma": 0.6967910664754494
+        },
+        "family": "empirical"
+      },
+      "databaseTime": {
+        "n": 611,
+        "meanMs": 1.8435259491644203,
+        "cv": 0.6366507661310757,
+        "p50": 1.5478249974548817,
+        "p95": 3.8178090006113052,
+        "p99": 4.409886002540588,
+        "ksExponential": 0.19817826394532964,
+        "ksLognormal": 0.12276256157159848,
+        "lognormal": {
+          "mu": 0.38685419835657,
+          "sigma": 0.695225547349723
+        },
+        "family": "empirical"
+      }
+    },
+    {
+      "order": 2,
+      "rate": 400,
+      "appConfig": {
+        "port": 3000,
+        "workers": 1,
+        "queue": 32,
+        "dbPool": 1,
+        "cacheSize": 0,
+        "cacheTtlMs": 60000,
+        "keepSamples": 20000
+      },
+      "samplesKept": 15963,
+      "loadgen": {
+        "config": {
+          "url": "http://127.0.0.1:8081/item/",
+          "rate": 400,
+          "seconds": 40,
+          "warmup": 0,
+          "arrival": "poisson",
+          "keys": 100,
+          "skew": 1,
+          "seed": 202
+        },
+        "offered": 15963,
+        "offeredPerS": 399.075,
+        "successPerS": 399.075,
+        "rejected": 0,
+        "errors": 0,
+        "timeouts": 0,
+        "rejectedFraction": 0,
+        "latencyMs": {
+          "mean": 14.19248425757162,
+          "p50": 11.310751087925382,
+          "p95": 36.48301963742415,
+          "p99": 48.43288291623321
+        }
+      },
+      "appServiceTime": {
+        "n": 11973,
+        "meanMs": 1.5566511142877277,
+        "cv": 0.6679912074213291,
+        "p50": 1.2734830006957054,
+        "p95": 3.409451000392437,
+        "p99": 4.188076999038458,
+        "ksExponential": 0.19060842054635238,
+        "ksLognormal": 0.07952839194951655,
+        "lognormal": {
+          "mu": 0.2016674710524789,
+          "sigma": 0.7181015122446942
+        },
+        "family": "lognormal"
+      },
+      "databaseTime": {
+        "n": 11973,
+        "meanMs": 1.3328411803788274,
+        "cv": 0.6788566958490793,
+        "p50": 1.0723620019853115,
+        "p95": 2.945608999580145,
+        "p99": 3.689096998423338,
+        "ksExponential": 0.1883871689530074,
+        "ksLognormal": 0.07909465669999782,
+        "lognormal": {
+          "mu": 0.042393075217148905,
+          "sigma": 0.7226061205198824
+        },
+        "family": "lognormal"
+      }
+    },
+    {
+      "order": 3,
+      "rate": 100,
+      "appConfig": {
+        "port": 3000,
+        "workers": 1,
+        "queue": 32,
+        "dbPool": 1,
+        "cacheSize": 0,
+        "cacheTtlMs": 60000,
+        "keepSamples": 20000
+      },
+      "samplesKept": 3938,
+      "loadgen": {
+        "config": {
+          "url": "http://127.0.0.1:8081/item/",
+          "rate": 100,
+          "seconds": 40,
+          "warmup": 0,
+          "arrival": "poisson",
+          "keys": 100,
+          "skew": 1,
+          "seed": 203
+        },
+        "offered": 3938,
+        "offeredPerS": 98.45,
+        "successPerS": 98.45,
+        "rejected": 0,
+        "errors": 0,
+        "timeouts": 0,
+        "rejectedFraction": 0,
+        "latencyMs": {
+          "mean": 14.855973471713586,
+          "p50": 14.06229996498405,
+          "p95": 28.674857524712934,
+          "p99": 35.1851020766353
+        }
+      },
+      "appServiceTime": {
+        "n": 2954,
+        "meanMs": 2.16875474742748,
+        "cv": 0.565946393530522,
+        "p50": 2.290727000683546,
+        "p95": 3.9327239990234375,
+        "p99": 4.725043997168541,
+        "ksExponential": 0.16719305199870158,
+        "ksLognormal": 0.1551881650201946,
+        "lognormal": {
+          "mu": 0.5547639343782647,
+          "sigma": 0.7246074337001867
+        },
+        "family": "empirical"
+      },
+      "databaseTime": {
+        "n": 2954,
+        "meanMs": 1.8653427365922652,
+        "cv": 0.568066323953591,
+        "p50": 1.9940700009465218,
+        "p95": 3.3949339985847473,
+        "p99": 4.053615998476744,
+        "ksExponential": 0.16580443552529128,
+        "ksLognormal": 0.15789713519779147,
+        "lognormal": {
+          "mu": 0.4041278074112795,
+          "sigma": 0.7238687226711584
+        },
+        "family": "empirical"
+      }
+    },
+    {
+      "order": 4,
+      "rate": 300,
+      "appConfig": {
+        "port": 3000,
+        "workers": 1,
+        "queue": 32,
+        "dbPool": 1,
+        "cacheSize": 0,
+        "cacheTtlMs": 60000,
+        "keepSamples": 20000
+      },
+      "samplesKept": 11919,
+      "loadgen": {
+        "config": {
+          "url": "http://127.0.0.1:8081/item/",
+          "rate": 300,
+          "seconds": 40,
+          "warmup": 0,
+          "arrival": "poisson",
+          "keys": 100,
+          "skew": 1,
+          "seed": 204
+        },
+        "offered": 11919,
+        "offeredPerS": 297.975,
+        "successPerS": 297.975,
+        "rejected": 0,
+        "errors": 0,
+        "timeouts": 0,
+        "rejectedFraction": 0,
+        "latencyMs": {
+          "mean": 13.60903450955716,
+          "p50": 11.220484546889566,
+          "p95": 34.31101805069011,
+          "p99": 49.796686324843904
+        }
+      },
+      "appServiceTime": {
+        "n": 8940,
+        "meanMs": 1.5043253449652285,
+        "cv": 0.7161373315050863,
+        "p50": 1.1357880011200905,
+        "p95": 3.483626998960972,
+        "p99": 4.418398000299931,
+        "ksExponential": 0.2040569033751432,
+        "ksLognormal": 0.07135520890025349,
+        "lognormal": {
+          "mu": 0.15232604631672697,
+          "sigma": 0.7266667199146029
+        },
+        "family": "lognormal"
+      },
+      "databaseTime": {
+        "n": 8940,
+        "meanMs": 1.2949511673538976,
+        "cv": 0.7275717792618842,
+        "p50": 0.9637890011072159,
+        "p95": 3.0261340029537678,
+        "p99": 3.8926589973270893,
+        "ksExponential": 0.20196896449034452,
+        "ksLognormal": 0.07043792446813002,
+        "lognormal": {
+          "mu": -0.0015765993491114396,
+          "sigma": 0.7308601982377951
+        },
+        "family": "lognormal"
+      }
+    },
+    {
+      "order": 5,
+      "rate": 200,
+      "appConfig": {
+        "port": 3000,
+        "workers": 1,
+        "queue": 32,
+        "dbPool": 1,
+        "cacheSize": 0,
+        "cacheTtlMs": 60000,
+        "keepSamples": 20000
+      },
+      "samplesKept": 8000,
+      "loadgen": {
+        "config": {
+          "url": "http://127.0.0.1:8081/item/",
+          "rate": 200,
+          "seconds": 40,
+          "warmup": 0,
+          "arrival": "poisson",
+          "keys": 100,
+          "skew": 1,
+          "seed": 205
+        },
+        "offered": 8000,
+        "offeredPerS": 200,
+        "successPerS": 200,
+        "rejected": 0,
+        "errors": 0,
+        "timeouts": 0,
+        "rejectedFraction": 0,
+        "latencyMs": {
+          "mean": 13.421060443800531,
+          "p50": 12.040262247341161,
+          "p95": 28.52404999692908,
+          "p99": 38.918883673605706
+        }
+      },
+      "appServiceTime": {
+        "n": 6000,
+        "meanMs": 1.7953998114851615,
+        "cv": 0.6184568709605945,
+        "p50": 1.6063260026276112,
+        "p95": 3.6732909977436066,
+        "p99": 4.474208001047373,
+        "ksExponential": 0.18179685184390443,
+        "ksLognormal": 0.09608643940609818,
+        "lognormal": {
+          "mu": 0.359426432272375,
+          "sigma": 0.7107598931377997
+        },
+        "family": "lognormal"
+      },
+      "databaseTime": {
+        "n": 6000,
+        "meanMs": 1.5430816766489297,
+        "cv": 0.6242117286921579,
+        "p50": 1.3632950000464916,
+        "p95": 3.183373000472784,
+        "p99": 3.952753998339176,
+        "ksExponential": 0.18082032774460088,
+        "ksLognormal": 0.09584292983052034,
+        "lognormal": {
+          "mu": 0.2061391955715602,
+          "sigma": 0.712554331036459
+        },
+        "family": "lognormal"
+      }
+    },
+    {
+      "order": 6,
+      "rate": 20,
+      "appConfig": {
+        "port": 3000,
+        "workers": 1,
+        "queue": 32,
+        "dbPool": 1,
+        "cacheSize": 0,
+        "cacheTtlMs": 60000,
+        "keepSamples": 20000
+      },
+      "samplesKept": 802,
+      "loadgen": {
+        "config": {
+          "url": "http://127.0.0.1:8081/item/",
+          "rate": 20,
+          "seconds": 40,
+          "warmup": 0,
+          "arrival": "poisson",
+          "keys": 100,
+          "skew": 1,
+          "seed": 206
+        },
+        "offered": 802,
+        "offeredPerS": 20.05,
+        "successPerS": 20.05,
+        "rejected": 0,
+        "errors": 0,
+        "timeouts": 0,
+        "rejectedFraction": 0,
+        "latencyMs": {
+          "mean": 17.764925975541782,
+          "p50": 17.831817940295878,
+          "p95": 29.89295705726363,
+          "p99": 34.18288648461021
+        }
+      },
+      "appServiceTime": {
+        "n": 602,
+        "meanMs": 2.445324200994499,
+        "cv": 0.5675770971979297,
+        "p50": 2.584952000528574,
+        "p95": 4.395927000790834,
+        "p99": 5.319257002323866,
+        "ksExponential": 0.17630406974148252,
+        "ksLognormal": 0.15420679787241076,
+        "lognormal": {
+          "mu": 0.6803377165945262,
+          "sigma": 0.7093855707111367
+        },
+        "family": "empirical"
+      },
+      "databaseTime": {
+        "n": 602,
+        "meanMs": 2.117607210988668,
+        "cv": 0.5630378052742779,
+        "p50": 2.2543860003352165,
+        "p95": 3.8294790014624596,
+        "p99": 4.624823998659849,
+        "ksExponential": 0.17549608323359858,
+        "ksLognormal": 0.15788264553502152,
+        "lognormal": {
+          "mu": 0.538723366976963,
+          "sigma": 0.7058815105317509
+        },
+        "family": "empirical"
+      }
+    }
+  ]
+}
