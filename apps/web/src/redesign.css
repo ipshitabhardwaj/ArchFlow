@@ -1725,9 +1725,12 @@ summary {
 .drawer table.ledger th {
   max-width: none;
 }
-.drawer table.ledger button,
-.drawer table.ledger .revision {
+.drawer table.ledger button {
   white-space: normal;
+}
+.drawer table.ledger .revision {
+  white-space: nowrap;
+  display: inline-block;
 }
 /* The ledger fills the drawer exactly and wraps inside its cells, whatever text a verdict adds. */
 .drawer table.ledger {
@@ -1735,16 +1738,16 @@ summary {
   width: 100%;
 }
 .drawer table.ledger th:nth-child(1) {
-  width: 24%;
+  width: 21%;
 }
 .drawer table.ledger th:nth-child(2) {
   width: 9%;
 }
 .drawer table.ledger th:nth-child(3) {
-  width: 18%;
+  width: 21%;
 }
 .drawer table.ledger th:nth-child(4) {
-  width: 31%;
+  width: 29%;
 }
 .drawer table.ledger th:nth-child(5) {
   width: 18%;
@@ -1765,9 +1768,10 @@ summary {
   background: var(--raised);
   border: 1.5px solid var(--peer);
   box-shadow: var(--shadow);
-  margin-top: 14px;
-  margin-left: 2px;
-  opacity: 0.94;
+  margin-top: 26px;
+  margin-left: 14px;
+  opacity: 0.88;
+  pointer-events: none;
 }
 
 /* ---------- access-ended screen ---------- */

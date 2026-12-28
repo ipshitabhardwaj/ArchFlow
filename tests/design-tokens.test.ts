@@ -216,4 +216,14 @@ describe("layout regressions", () => {
       /\.drawer table\.ledger td,\s*\.drawer table\.ledger small\s*\{[^}]*white-space:\s*normal[^}]*overflow-wrap:\s*anywhere/,
     );
   });
+
+  test("the revision badge never splits across lines and the cursor label sits clear of the pointer", () => {
+    const r = css.find(([f]) => f.endsWith("redesign.css"))![1];
+    expect(r).toMatch(
+      /\.drawer table\.ledger \.revision\s*\{[^}]*white-space:\s*nowrap/,
+    );
+    expect(r).toMatch(
+      /\.cursors \.cursor span\s*\{[^}]*margin-top:\s*26px[^}]*pointer-events:\s*none/,
+    );
+  });
 });
