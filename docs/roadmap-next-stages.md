@@ -1,6 +1,6 @@
 # Roadmap: phases 7.5 to 13
 
-Status: **plan only. Nothing in this document is implemented.** Written at the closure of Phase 6 (2026-12-20).
+Status: written at the closure of Phase 6 (2026-12-20) as a plan. Progress since then is recorded per phase below (7.5 and 8) and in `docs/ROADMAP.md`; phases 9 to 13 are not started.
 
 ## Ordering principle
 
@@ -67,6 +67,17 @@ review of every dialog and drawer; light and dark themes; 1280, 1440 and 1920 px
    not by the author alone).
 3. The browser suite and the existing contrast, token and contract tests still pass; no assertion is weakened.
 4. A visual regression baseline exists and a deliberate one-pixel-class change to a token is caught by it.
+
+**Status against these criteria (2026-12-29).**
+
+1. **Not met.** Visual baselines exist for the distributed studio only (idle and after a run, 1440x900, 1024x768, 800x600, and 1280x720 at 125% scale,
+   both themes; `docs/visual-baselines/`). The other surfaces in `docs/ui-migration-plan.md` (serial studio, Lab, sign-in, projects, share, archives, access-ended)
+   have no baselines; the browser suite captures some of them at one width.
+2. **Open.** Reviewed by the author against the images only; no owner checklist sign-off yet. Review found and fixed eight layout defects (see
+   `docs/collab/phase-6-report.md` section 23.5). One known cosmetic issue remains: at 800 px the "Result" top-bar label is clipped.
+3. **Met** on Windows, Chrome (browser suite all steps, persistence 29/29) and in the sandbox (311 unit tests, typecheck, prettier). No assertion was weakened.
+4. **Partly met.** A baseline and a compare mode exist and an immediate re-run matched 0.000% on all 16 captures. That a deliberate small token change is caught has
+   **not been demonstrated yet**.
 
 **Verification methodology.** Screenshot capture script (Playwright, pinned browser version) runs on the Windows machine;
 pixel comparison against committed baselines with a stated tolerance; owner sign-off recorded per surface. Layout assertions

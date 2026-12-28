@@ -280,7 +280,7 @@ against each other**, not as a forecast of production numbers.
 | ------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | 0 to 5  | Kernel, studios, distributed execution, experiments, resilience                                          | Done and reviewed                                  |
 | 6       | Collaboration                                                                                            | Done within its documented scope                   |
-| 7.5     | UI visual acceptance and polish                                                                          | In progress; Windows browser acceptance pending    |
+| 7.5     | UI visual acceptance and polish                                                                          | Automated acceptance passes; owner sign-off open   |
 | 8       | Empirical validation against a reference system                                                          | Stopped at a documented decision point; incomplete |
 | 9 to 13 | OpenTelemetry calibration, regression testing in CI, optimisation, AI investigator, production hardening | Planned; they depend on Phase 8 evidence           |
 

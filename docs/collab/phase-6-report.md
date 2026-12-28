@@ -5,6 +5,9 @@
 
 ## 0. Windows execution evidence (reported by the user, run on their laptop; not reproduced in this sandbox)
 
+> **Historical.** This table records the first Windows runs, before the fixes described in sections 20 to 23. Its "pending" and
+> "failed" rows are superseded by section 22 (formal closure) and section 23.5 (the passing Windows runs of 2026-12-28).
+
 Environment: Windows, Node 22.20.0, Python 3.10.0, pnpm 10.28.2, Docker 29.6.2, Compose 5.3.1.
 
 | Item                                                               | Status                                                                                                                                                                                                                    |
@@ -311,7 +314,7 @@ size (168x104), a `wide` Dialog variant for archives (`Shell.tsx`), a single-tra
 
 Verified in the sandbox (static checks and unit tests only): `tests/design-tokens.test.ts` asserts the guard rules and the
 drawer rules exist, theme tokens match across light and dark, no hard-coded colours, WCAG contrast.
-**Requires Windows browser acceptance** (not executed, no browser in the sandbox): the actual zoom and minimap proportions,
+**Required Windows browser acceptance** (at the time of writing not executed, no browser in the sandbox; done, see 23.5): the actual zoom and minimap proportions,
 drawer clipping, the viewport sweep at 1440x900, 1280x720, 1024x768 and 800x600 (new suite step `2b`, plus drawer fit
 assertions in step 15), and a visual light and dark check. Not addressed: the unstyled access-ended page, cursor and presence
 label overlap, and the Lab tabs restructure.
@@ -360,3 +363,22 @@ Known limitations (none removed by this closure):
 latest commit that touches this section). Nothing is pushed.
 
 Next stages: `docs/roadmap-next-stages.md`.
+
+### 23.5 Windows acceptance of Phase 7.5 (2026-12-28, user-run on Windows, Chrome; reported logs)
+
+- `corepack.cmd pnpm test:persistence`: 29/29 checks passed; the database volume was the same one before and after.
+- `corepack.cmd pnpm test:browser`: first run **failed at step 15** (`archive drawer scrolls horizontally after replay`, scrollWidth 889 against
+  clientWidth 759). Cause: the replay verdict text widened the archive table past the drawer. Fixed with a fixed-layout ledger (`b80226a`) and a static
+  test. After rebuilding the stack, every step passed, including viewport step 2b and drawer step 15 (two complete passing runs, 23:16 and 23:29 local).
+  The `ws proxy error` lines in that output come from step 18, which restarts the collaboration service on purpose.
+- Cosmetic defects found in those screenshots and fixed with static tests: the revision badge split across two lines, and the presence label sat on the
+  pointer (`b1e3dba`; the label now sits clear of it, but it can still cover node text when a peer's pointer is over a node).
+- `corepack.cmd pnpm test:visual` (new, `scripts/visual-baseline.mjs`): baselines for the distributed studio, idle and after a run, at 1440x900,
+  1024x768, 800x600 and 1280x720 at 125% display scale, in both themes (16 images in `docs/visual-baselines/`). Reviewing them found four more
+  defects, all fixed with static tests (`cc3607a`, `3437f5c`, `8b2fb91`): the example picker painted under Undo and Redo on narrow windows, the minimap
+  stayed visible below 900 px, the canvas was not refitted after the results dock opened (nodes ended under the dock), and the canvas buttons covered a
+  node. A second comparison right after generating the baselines matched 0.000% on all 16 captures.
+
+Still not covered: other browsers and operating systems (baselines are only comparable on the kind of machine that produced them), the serial studio
+and Lab at these sizes, the collaboration shell in the visual baselines (only the browser suite looks at it), and owner sign-off. Known cosmetic issue:
+at 800 px wide the last top-bar label ("Result") is clipped.
