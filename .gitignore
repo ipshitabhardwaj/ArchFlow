@@ -19,3 +19,4 @@ backend/.pytest_cache/
 .venv-backend/
 .persistence-state.json
 scratch/
+validation/reference/node_modules/

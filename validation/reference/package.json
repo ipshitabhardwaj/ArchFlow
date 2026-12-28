@@ -1,0 +1,10 @@
+{
+  "name": "archflow-reference-system",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Phase 8 reference system: a small real stack the simulator is validated against. See docs/validation/phase-8-preregistration.md.",
+  "dependencies": {
+    "pg": "8.13.1"
+  }
+}
