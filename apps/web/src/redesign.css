@@ -1824,3 +1824,27 @@ button.edgelink span:first-child {
 button.edgelink b {
   font-weight: 600;
 }
+
+/* ---------- native controls follow the theme ---------- */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+input[type="file"] {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-s);
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover {
+  border-color: var(--accent);
+}
